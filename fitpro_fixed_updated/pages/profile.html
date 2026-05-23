@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FitPro – My Profile</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <style>
+    body{background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:240px;height:100vh;overflow-y:auto;background:#0f0f0f;border-right:1px solid #1e1e1e;position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;}
+    .nav-group{padding:16px 12px 5px;font-size:.62rem;text-transform:uppercase;letter-spacing:1.2px;color:#555;}
+    .nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:#777;text-decoration:none;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;}
+    .nav-a:hover{color:#eee;background:rgba(255,255,255,.06);}
+    .nav-a.active{color:var(--accent);background:rgba(198,241,53,.1);}
+    .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid #1e1e1e;}
+    .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1a1a1a;border-radius:10px;}
+    .user-av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+    .main{margin-left:240px;flex:1;padding:32px;}
+    .page-title{font-size:1.8rem;font-weight:800;margin-bottom:4px;}.page-title span{color:var(--accent);}
+    .page-sub{color:var(--muted);font-size:.88rem;margin-bottom:28px;}
+    .fitcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:18px;}
+    .card-title{font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    /* Avatar */
+    .profile-hero{background:linear-gradient(135deg,#0a1a00,#141f00);border:1px solid rgba(198,241,53,.15);border-radius:20px;padding:32px;margin-bottom:24px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;}
+    .avatar-big{width:90px;height:90px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:900;color:#000;flex-shrink:0;position:relative;cursor:pointer;}
+    .avatar-edit{position:absolute;bottom:0;right:0;width:26px;height:26px;background:#333;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;border:2px solid var(--bg);}
+    .profile-name{font-size:1.5rem;font-weight:800;margin-bottom:4px;}
+    .profile-email{font-size:.84rem;color:var(--muted);margin-bottom:8px;}
+    .profile-badge{display:inline-block;background:rgba(198,241,53,.15);border:1px solid rgba(198,241,53,.3);color:var(--accent);padding:4px 12px;border-radius:20px;font-size:.74rem;font-weight:700;}
+    /* Form */
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:16px;}
+    .form-field label{font-size:.76rem;color:var(--muted);margin-bottom:5px;display:block;}
+    .form-field input,.form-field select{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:9px;padding:10px 12px;color:var(--text);font-size:.86rem;outline:none;transition:.2s;}
+    .form-field input:focus,.form-field select:focus{border-color:var(--accent);}
+    .btn-save{background:var(--accent);border:none;border-radius:10px;padding:11px 28px;color:#000;font-weight:700;font-size:.88rem;cursor:pointer;}
+    .btn-save:hover{filter:brightness(1.1);}
+    /* Stats grid */
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:20px;}
+    .stat-mini{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;}
+    .stat-mini-val{font-size:1.4rem;font-weight:800;color:var(--accent);}
+    .stat-mini-lbl{font-size:.7rem;color:var(--muted);margin-top:3px;}
+    /* BMI meter */
+    .bmi-bar{height:12px;border-radius:20px;background:linear-gradient(to right,#60a5fa 0%,#4ade80 25%,#c6f135 40%,#fbbf24 60%,#f87171 80%);margin:10px 0;position:relative;}
+    .bmi-needle{position:absolute;top:-4px;width:4px;height:20px;background:#fff;border-radius:2px;transform:translateX(-50%);}
+    ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo-wrap"><div class="logo-box">⚡</div><div class="logo-txt">Fit<span>Pro</span></div></div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div><div style="font-size:.82rem;font-weight:600;" id="userName">User</div><div style="font-size:.7rem;color:#555;">Member</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="page-title">👤 My <span>Profile</span></div>
+  <div class="page-sub">Manage your personal info, fitness goals and body stats</div>
+
+  <!-- Hero -->
+  <div class="profile-hero">
+    <div class="avatar-big" id="avatarBig">U<div class="avatar-edit"><i class="bi bi-pencil-fill"></i></div></div>
+    <div>
+      <div class="profile-name" id="heroName">Your Name</div>
+      <div class="profile-email" id="heroEmail">your@email.com</div>
+      <span class="profile-badge" id="heroBadge">🏋️ Member</span>
+    </div>
+    <div class="stats-row" style="margin:0;margin-left:auto;">
+      <div class="stat-mini"><div class="stat-mini-val" id="statBMI">–</div><div class="stat-mini-lbl">BMI</div></div>
+      <div class="stat-mini"><div class="stat-mini-val" id="statBMR">–</div><div class="stat-mini-lbl">BMR kcal</div></div>
+      <div class="stat-mini"><div class="stat-mini-val" id="statTDEE">–</div><div class="stat-mini-lbl">TDEE kcal</div></div>
+      <div class="stat-mini"><div class="stat-mini-val" id="statIdeal">–</div><div class="stat-mini-lbl">Ideal Weight</div></div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <!-- Personal Info -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-person-fill" style="color:var(--accent)"></i> Personal Information</div>
+        <div class="form-grid">
+          <div class="form-field"><label>Full Name</label><input id="fName" placeholder="Your full name"/></div>
+          <div class="form-field"><label>Email</label><input id="fEmail" type="email" placeholder="your@email.com"/></div>
+          <div class="form-field"><label>Age</label><input id="fAge" type="number" placeholder="e.g. 22" min="10" max="100"/></div>
+          <div class="form-field"><label>Gender</label>
+            <select id="fGender"><option value="">Select</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select>
+          </div>
+          <div class="form-field"><label>Height (cm)</label><input id="fHeight" type="number" placeholder="e.g. 175"/></div>
+          <div class="form-field"><label>Weight (kg)</label><input id="fWeight" type="number" placeholder="e.g. 70" step="0.1"/></div>
+          <div class="form-field"><label>Activity Level</label>
+            <select id="fActivity">
+              <option value="1.2">Sedentary (desk job)</option>
+              <option value="1.375">Lightly Active (1-3 days/week)</option>
+              <option value="1.55" selected>Moderately Active (3-5 days/week)</option>
+              <option value="1.725">Very Active (6-7 days/week)</option>
+              <option value="1.9">Extra Active (athlete)</option>
+            </select>
+          </div>
+          <div class="form-field"><label>Fitness Goal</label>
+            <select id="fGoal">
+              <option value="lose">Lose Weight</option>
+              <option value="maintain">Maintain Weight</option>
+              <option value="gain">Gain Muscle</option>
+              <option value="endurance">Build Endurance</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-save" onclick="saveProfile()"><i class="bi bi-check-circle"></i> Save Profile</button>
+        <button onclick="logout()" style="margin-left:10px;background:none;border:1px solid #f87171;color:#f87171;border-radius:10px;padding:11px 20px;font-size:.86rem;cursor:pointer;"><i class="bi bi-box-arrow-right"></i> Logout</button>
+      </div>
+
+      <!-- Password Change -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-shield-lock-fill" style="color:var(--accent)"></i> Change Password</div>
+        <div class="form-grid">
+          <div class="form-field"><label>Current Password</label><input id="pCurrent" type="password" placeholder="Current password"/></div>
+          <div class="form-field"><label>New Password</label><input id="pNew" type="password" placeholder="New password"/></div>
+          <div class="form-field"><label>Confirm New Password</label><input id="pConfirm" type="password" placeholder="Confirm new password"/></div>
+        </div>
+        <button class="btn-save" onclick="changePassword()"><i class="bi bi-lock"></i> Update Password</button>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <!-- Body Stats & BMI -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-activity" style="color:var(--accent)"></i> Body Stats & BMI</div>
+        <div id="bmiSection">
+          <div style="color:var(--muted);font-size:.84rem;">Enter your height and weight to see your stats.</div>
+        </div>
+      </div>
+
+      <!-- Fitness Summary -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-bar-chart-fill" style="color:var(--accent)"></i> Fitness Summary</div>
+        <div class="stats-row" style="margin-bottom:0;">
+          <div class="stat-mini"><div class="stat-mini-val" id="sumWorkouts">0</div><div class="stat-mini-lbl">Workouts</div></div>
+          <div class="stat-mini"><div class="stat-mini-val" id="sumStreak">0</div><div class="stat-mini-lbl">Streak 🔥</div></div>
+          <div class="stat-mini"><div class="stat-mini-val" id="sumBadges">0</div><div class="stat-mini-lbl">Badges</div></div>
+          <div class="stat-mini"><div class="stat-mini-val" id="sumPoints">0</div><div class="stat-mini-lbl">Points</div></div>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="fitcard" style="border-color:rgba(248,113,113,.2);">
+        <div class="card-title"><i class="bi bi-exclamation-triangle-fill" style="color:#f87171"></i> Danger Zone</div>
+        <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px;">Permanently delete all your progress data. This cannot be undone.</p>
+        <button onclick="clearAllData()" style="background:rgba(248,113,113,.1);border:1px solid #f87171;color:#f87171;border-radius:10px;padding:10px 20px;font-size:.84rem;cursor:pointer;">🗑️ Clear All My Data</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  loadProfile();
+  loadSummary();
+});
+
+function loadProfile(){
+  const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+  if(!user.name && !user.fullname) return;
+  const name = user.fullname || user.name || '';
+  document.getElementById('fName').value    = name;
+  document.getElementById('fEmail').value   = user.email || '';
+  document.getElementById('fAge').value     = user.age || '';
+  document.getElementById('fGender').value  = user.gender || '';
+  document.getElementById('fHeight').value  = user.height || '';
+  document.getElementById('fWeight').value  = user.weight || '';
+  document.getElementById('fGoal').value    = user.goal || 'maintain';
+  document.getElementById('fActivity').value = user.activity || '1.55';
+  document.getElementById('userAv').textContent  = name[0]?.toUpperCase() || 'U';
+  document.getElementById('userName').textContent = name;
+  document.getElementById('avatarBig').childNodes[0].textContent = name[0]?.toUpperCase() || 'U';
+  document.getElementById('heroName').textContent  = name;
+  document.getElementById('heroEmail').textContent = user.email || '';
+  document.getElementById('heroBadge').textContent = '🏋️ ' + (user.role === 'admin' ? 'Admin' : user.role === 'trainer' ? 'Trainer' : 'Member');
+  if(user.height && user.weight) calcStats(parseFloat(user.height), parseFloat(user.weight), user.age, user.gender, parseFloat(user.activity||1.55));
+}
+
+function saveProfile(){
+  const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+  const name = document.getElementById('fName').value.trim();
+  Object.assign(user, {
+    fullname: name, name,
+    email:    document.getElementById('fEmail').value,
+    age:      document.getElementById('fAge').value,
+    gender:   document.getElementById('fGender').value,
+    height:   document.getElementById('fHeight').value,
+    weight:   document.getElementById('fWeight').value,
+    goal:     document.getElementById('fGoal').value,
+    activity: document.getElementById('fActivity').value,
+  });
+  localStorage.setItem('fitpro_user', JSON.stringify(user));
+  // Also update in users array
+  const users = JSON.parse(localStorage.getItem('fitpro_users') || '[]');
+  const idx   = users.findIndex(u => u.email === user.email);
+  if(idx >= 0) users[idx] = { ...users[idx], ...user };
+  localStorage.setItem('fitpro_users', JSON.stringify(users));
+  loadProfile();
+  showToast('✅ Profile saved!');
+}
+
+function changePassword(){
+  const cur  = document.getElementById('pCurrent').value;
+  const nw   = document.getElementById('pNew').value;
+  const conf = document.getElementById('pConfirm').value;
+  if(!cur || !nw){ alert('Please fill all password fields.'); return; }
+  if(nw !== conf){ alert('New passwords do not match!'); return; }
+  if(nw.length < 6){ alert('Password must be at least 6 characters.'); return; }
+  const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+  if(user.password && user.password !== btoa(cur)){ alert('Current password is incorrect.'); return; }
+  user.password = btoa(nw);
+  localStorage.setItem('fitpro_user', JSON.stringify(user));
+  document.getElementById('pCurrent').value = document.getElementById('pNew').value = document.getElementById('pConfirm').value = '';
+  showToast('🔒 Password updated!');
+}
+
+function calcStats(h, w, age, gender, activity){
+  const hm  = h / 100;
+  const bmi = (w / (hm * hm)).toFixed(1);
+  let bmr;
+  if(gender === 'female') bmr = 10*w + 6.25*h - 5*(age||25) - 161;
+  else                     bmr = 10*w + 6.25*h - 5*(age||25) + 5;
+  const tdee  = Math.round(bmr * activity);
+  const ideal = gender === 'female' ? (45.5 + 0.91*(h-152.4)).toFixed(1) : (50 + 0.91*(h-152.4)).toFixed(1);
+  const bmiCat = bmi < 18.5 ? 'Underweight' : bmi < 25 ? '✅ Normal' : bmi < 30 ? 'Overweight' : '⚠️ Obese';
+  const bmiPct = Math.min(95, Math.max(5, ((bmi - 15) / 25) * 100));
+
+  document.getElementById('statBMI').textContent  = bmi;
+  document.getElementById('statBMR').textContent  = Math.round(bmr);
+  document.getElementById('statTDEE').textContent = tdee;
+  document.getElementById('statIdeal').textContent = ideal + ' kg';
+
+  document.getElementById('bmiSection').innerHTML = `
+    <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:6px;">
+      <span>BMI: <strong style="color:var(--accent)">${bmi}</strong></span>
+      <span style="color:var(--muted)">${bmiCat}</span>
+    </div>
+    <div class="bmi-bar"><div class="bmi-needle" style="left:${bmiPct}%"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:.64rem;color:var(--muted);margin-bottom:16px;">
+      <span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span>
+    </div>
+    <div style="font-size:.82rem;color:var(--muted);line-height:1.6;">
+      <div>⚡ <b>BMR:</b> ${Math.round(bmr)} kcal/day (calories at complete rest)</div>
+      <div>🔥 <b>TDEE:</b> ${tdee} kcal/day (maintenance calories)</div>
+      <div>⚖️ <b>Ideal Weight:</b> ${ideal} kg (Devine formula)</div>
+      <div style="margin-top:8px;padding:10px;background:var(--card2);border-radius:8px;font-size:.78rem;">
+        ${document.getElementById('fGoal').value === 'lose' ? `🎯 <b>To lose weight:</b> Eat ${tdee-500} kcal/day (-500 deficit)`
+        : document.getElementById('fGoal').value === 'gain' ? `🎯 <b>To gain muscle:</b> Eat ${tdee+300} kcal/day (+300 surplus)`
+        : `🎯 <b>To maintain weight:</b> Eat ${tdee} kcal/day`}
+      </div>
+    </div>`;
+}
+
+function loadSummary(){
+  const progress = JSON.parse(localStorage.getItem('fitpro_progress') || '[]');
+  const rewards  = JSON.parse(localStorage.getItem('fitpro_rewards_data') || '{}');
+  const checks   = JSON.parse(localStorage.getItem('fitpro_habit_checks') || '{}');
+  const today    = new Date();
+  let streak = 0;
+  for(let i=0;i<365;i++){
+    const k = new Date(today.getTime()-i*86400000).toDateString();
+    if(checks[k]?.length) streak++; else if(i>0) break;
+  }
+  document.getElementById('sumWorkouts').textContent = progress.reduce((a,l)=>a+(l.workouts||0),0);
+  document.getElementById('sumStreak').textContent   = streak;
+  document.getElementById('sumBadges').textContent   = (rewards.badges||[]).length;
+  document.getElementById('sumPoints').textContent   = (rewards.pts||0).toLocaleString();
+}
+
+function clearAllData(){
+  if(!confirm('Delete ALL your progress, habits, rewards, and meal data? This cannot be undone!')) return;
+  ['fitpro_progress','fitpro_habit_checks','fitpro_habits_v2','fitpro_rewards_data','fitpro_meals','fitpro_mood_log','fitpro_smoothies','fitpro_saved_recipes','fitpro_breath_sessions_today'].forEach(k => localStorage.removeItem(k));
+  showToast('🗑️ All data cleared');
+  loadSummary();
+}
+
+function logout(){
+  localStorage.removeItem('fitpro_user');
+  window.location.href = '../index.html';
+}
+
+function showToast(msg){
+  let t = document.getElementById('toast');
+  if(!t){ t=document.createElement('div'); t.id='toast'; t.style.cssText='position:fixed;bottom:80px;right:24px;background:var(--accent);color:#000;padding:10px 20px;border-radius:10px;font-size:.84rem;font-weight:700;z-index:9999;opacity:0;transition:opacity .3s;'; document.body.appendChild(t); }
+  t.textContent=msg; t.style.opacity='1';
+  setTimeout(()=>{t.style.opacity='0';},2500);
+}
+</script>
+<script src="../js/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FitPro – Rewards</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <style>
+    body{background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:240px;height:100vh;overflow-y:auto;background:#0f0f0f;border-right:1px solid #1e1e1e;position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;}
+    .nav-group{padding:16px 12px 5px;font-size:.62rem;text-transform:uppercase;letter-spacing:1.2px;color:#555;}
+    .nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:#777;text-decoration:none;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;}
+    .nav-a:hover{color:#eee;background:rgba(255,255,255,.06);}
+    .nav-a.active{color:var(--accent);background:rgba(198,241,53,.1);}
+    .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid #1e1e1e;}
+    .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1a1a1a;border-radius:10px;}
+    .user-av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+    .main{margin-left:240px;flex:1;padding:32px;}
+    .page-title{font-size:1.8rem;font-weight:800;margin-bottom:4px;}.page-title span{color:var(--accent);}
+    .page-sub{color:var(--muted);font-size:.88rem;margin-bottom:28px;}
+    .fitcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:18px;}
+    .card-title{font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    /* Level hero */
+    .level-hero{background:linear-gradient(135deg,#0a1a00,#141f00,#0a1400);border:1px solid rgba(198,241,53,.2);border-radius:20px;padding:28px;margin-bottom:24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+    .level-badge{width:80px;height:80px;border-radius:50%;background:var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:#000;flex-shrink:0;}
+    .level-badge-sub{font-size:.55rem;font-weight:700;letter-spacing:.5px;}
+    .level-name{font-size:1.4rem;font-weight:800;margin-bottom:4px;}
+    .xp-bar-wrap{flex:1;min-width:200px;}
+    .xp-bar-bg{background:var(--card2);border-radius:20px;height:10px;overflow:hidden;margin:8px 0;}
+    .xp-bar-fill{height:100%;background:var(--accent);border-radius:20px;transition:width .8s ease;}
+    .pts-row{display:flex;gap:20px;flex-wrap:wrap;margin-top:10px;}
+    .pts-item{text-align:center;}
+    .pts-val{font-size:1.4rem;font-weight:800;color:var(--accent);}
+    .pts-lbl{font-size:.7rem;color:var(--muted);}
+    /* Badge grid */
+    .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;}
+    .badge-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:16px 10px;text-align:center;transition:.2s;}
+    .badge-card.unlocked{border-color:var(--gold);background:rgba(245,158,11,.06);}
+    .badge-card.locked{opacity:.4;filter:grayscale(.8);}
+    .badge-emoji{font-size:2.2rem;margin-bottom:8px;}
+    .badge-name{font-size:.78rem;font-weight:700;margin-bottom:3px;}
+    .badge-desc{font-size:.68rem;color:var(--muted);line-height:1.3;}
+    .badge-pts{font-size:.68rem;color:var(--gold);font-weight:700;margin-top:5px;}
+    /* Challenges */
+    .challenge-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px;}
+    .chal-icon{font-size:1.6rem;width:40px;text-align:center;flex-shrink:0;}
+    .chal-name{font-weight:700;font-size:.88rem;margin-bottom:2px;}
+    .chal-desc{font-size:.74rem;color:var(--muted);}
+    .chal-pts{margin-left:auto;text-align:center;flex-shrink:0;}
+    .chal-pts-val{font-size:1rem;font-weight:800;color:var(--accent);}
+    .chal-pts-lbl{font-size:.64rem;color:var(--muted);}
+    .chal-bar{height:5px;background:var(--card2);border-radius:4px;margin-top:6px;overflow:hidden;}
+    .chal-bar-fill{height:100%;background:var(--accent);border-radius:4px;}
+    ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+    @keyframes shine{0%{left:-100%;}100%{left:200%;}}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo-wrap"><div class="logo-box">⚡</div><div class="logo-txt">Fit<span>Pro</span></div></div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a active" href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div><div style="font-size:.82rem;font-weight:600;" id="userName">User</div><div style="font-size:.7rem;color:#555;">Member</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="page-title">🏆 Rewards &amp; <span>Achievements</span></div>
+  <div class="page-sub">Earn points, unlock badges and level up your fitness journey</div>
+
+  <!-- Level Hero -->
+  <div class="level-hero">
+    <div class="level-badge"><div id="levelNum">1</div><div class="level-badge-sub">LEVEL</div></div>
+    <div style="flex:1;">
+      <div class="level-name" id="levelName">Fitness Rookie</div>
+      <div style="font-size:.8rem;color:var(--muted);">Keep going — every rep counts!</div>
+      <div class="xp-bar-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);">
+          <span id="xpCur">0 XP</span><span id="xpNext">500 XP to next level</span>
+        </div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBar" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="pts-row">
+      <div class="pts-item"><div class="pts-val" id="totalPts">0</div><div class="pts-lbl">Total Points</div></div>
+      <div class="pts-item"><div class="pts-val" id="badgeCount" style="color:var(--gold)">0</div><div class="pts-lbl">Badges Earned</div></div>
+      <div class="pts-item"><div class="pts-val" id="challengesDone" style="color:var(--info)">0</div><div class="pts-lbl">Challenges Done</div></div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <!-- Badges -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-patch-check-fill" style="color:var(--gold)"></i> Badges
+          <span style="font-size:.72rem;color:var(--muted);margin-left:auto;font-weight:400;" id="badgeProgress"></span>
+        </div>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <!-- Daily Challenges -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-lightning-charge-fill" style="color:var(--accent)"></i> Daily Challenges</div>
+        <div id="challengeList"></div>
+        <button onclick="claimAll()" style="width:100%;background:var(--accent);border:none;border-radius:10px;padding:11px;color:#000;font-weight:700;font-size:.86rem;cursor:pointer;margin-top:12px;">⚡ Claim All Completed</button>
+      </div>
+
+      <!-- Points History -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-clock-history" style="color:var(--accent)"></i> Points History</div>
+        <div id="ptHistory" style="font-size:.82rem;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const REWARDS_KEY = 'fitpro_rewards_data';
+
+const LEVELS = [
+  {lvl:1,name:'Fitness Rookie',   min:0,    next:500},
+  {lvl:2,name:'Active Starter',   min:500,  next:1200},
+  {lvl:3,name:'Iron Beginner',    min:1200, next:2500},
+  {lvl:4,name:'Fit Warrior',      min:2500, next:4500},
+  {lvl:5,name:'Power Athlete',    min:4500, next:7500},
+  {lvl:6,name:'Elite Performer',  min:7500, next:12000},
+  {lvl:7,name:'Champion',         min:12000,next:20000},
+  {lvl:8,name:'FitPro Legend',    min:20000,next:20000},
+];
+
+const BADGES = [
+  {id:'first_log',   name:'First Step',     emoji:'👟', desc:'Log your first workout',             pts:50,  cond:'workouts>=1'},
+  {id:'week1',       name:'Week Warrior',   emoji:'📅', desc:'Complete 7 days active',             pts:100, cond:'days>=7'},
+  {id:'streak7',     name:'Streak Master',  emoji:'🔥', desc:'7-day habit streak',                 pts:150, cond:'streak>=7'},
+  {id:'workouts10',  name:'Committed',      emoji:'💪', desc:'Log 10 workouts',                    pts:200, cond:'workouts>=10'},
+  {id:'workouts25',  name:'Dedicated',      emoji:'🏋️', desc:'Log 25 workouts',                   pts:300, cond:'workouts>=25'},
+  {id:'workouts50',  name:'Half Century',   emoji:'🎯', desc:'Log 50 workouts',                    pts:500, cond:'workouts>=50'},
+  {id:'habits5',     name:'Habit Hero',     emoji:'✅', desc:'Complete all habits for 5 days',     pts:200, cond:'habitdays>=5'},
+  {id:'nutrition10', name:'Clean Eater',    emoji:'🥗', desc:'Log nutrition 10 times',             pts:150, cond:'nutrition>=10'},
+  {id:'smoothie5',   name:'Smoothie Pro',   emoji:'🥤', desc:'Save 5 smoothies',                   pts:100, cond:'smoothies>=5'},
+  {id:'streak30',    name:'Month Master',   emoji:'🗓️', desc:'30-day activity streak',             pts:500, cond:'streak>=30'},
+  {id:'weight_loss', name:'Shape Shifter',  emoji:'⚖️', desc:'Log 10 weight entries',              pts:200, cond:'weightlogs>=10'},
+  {id:'perfect_week',name:'Perfect Week',   emoji:'🌟', desc:'Complete all habits every day for 7 days',pts:400,cond:'perfectweek>=1'},
+];
+
+const CHALLENGES = [
+  {id:'c1', name:'Log a Workout',          emoji:'🏋️',  pts:20,  desc:'Complete any workout today'},
+  {id:'c2', name:'Drink 8 Glasses Water',  emoji:'💧',  pts:15,  desc:'Stay hydrated throughout the day'},
+  {id:'c3', name:'Complete All Habits',    emoji:'✅',  pts:30,  desc:'Check off every habit for today'},
+  {id:'c4', name:'Log Your Meals',         emoji:'🥗',  pts:20,  desc:'Track breakfast, lunch and dinner'},
+  {id:'c5', name:'Walk 10,000 Steps',      emoji:'🚶',  pts:25,  desc:'Hit your daily step goal'},
+  {id:'c6', name:'10-Minute Meditation',   emoji:'🧘',  pts:15,  desc:'Take a mindfulness break'},
+  {id:'c7', name:'Check Your Posture',     emoji:'🧍',  pts:10,  desc:'Do a posture check today'},
+];
+
+function getData(){ return JSON.parse(localStorage.getItem(REWARDS_KEY) || '{"pts":0,"badges":[],"done_challenges":{},"history":[]}'); }
+function saveData(d){ localStorage.setItem(REWARDS_KEY, JSON.stringify(d)); }
+
+function computeStats(){
+  const progress  = JSON.parse(localStorage.getItem('fitpro_progress') || '[]');
+  const habits    = JSON.parse(localStorage.getItem('fitpro_habit_checks') || '{}');
+  const nutrition = JSON.parse(localStorage.getItem('fitpro_meals') || '{}');
+  const smoothies = JSON.parse(localStorage.getItem('fitpro_smoothies') || '[]');
+  const workouts  = progress.reduce((a,l) => a+(l.workouts||0), 0);
+  const habitDays = Object.keys(habits).length;
+  // Streak
+  let streak = 0;
+  const today = new Date();
+  for(let i=0;i<365;i++){
+    const key = new Date(today.getTime()-i*86400000).toDateString();
+    if(habits[key] && habits[key].length > 0) streak++;
+    else if(i>0) break;
+  }
+  return { workouts, days: habitDays, streak, habitdays: habitDays, nutrition: Object.keys(nutrition).length*3, smoothies: smoothies.length, weightlogs: progress.filter(p=>p.weight).length, perfectweek: 0 };
+}
+
+function checkBadges(){
+  const data  = getData();
+  const stats = computeStats();
+  let earned  = 0;
+  BADGES.forEach(b => {
+    if(data.badges.includes(b.id)) return;
+    const [key,op,val] = b.cond.match(/(\w+)(>=|==)(\d+)/).slice(1);
+    if(stats[key] >= parseInt(val)){
+      data.badges.push(b.id);
+      data.pts += b.pts;
+      data.history.unshift({text:`🏅 Badge unlocked: ${b.name} +${b.pts}pts`, ts:Date.now()});
+      earned++;
+    }
+  });
+  if(earned) saveData(data);
+  return data;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+  if(user.name){ document.getElementById('userName').textContent = user.name; document.getElementById('userAv').textContent = user.name[0].toUpperCase(); }
+  renderAll();
+});
+
+function renderAll(){
+  const data  = checkBadges();
+  const level = LEVELS.reduce((l,x) => data.pts >= x.min ? x : l, LEVELS[0]);
+  const nextL = LEVELS[Math.min(LEVELS.indexOf(level)+1, LEVELS.length-1)];
+  const prog  = level.next > level.min ? ((data.pts-level.min)/(nextL.min-level.min)*100).toFixed(0) : 100;
+
+  document.getElementById('levelNum').textContent   = level.lvl;
+  document.getElementById('levelName').textContent  = level.name;
+  document.getElementById('xpCur').textContent      = data.pts + ' XP';
+  document.getElementById('xpNext').textContent     = nextL.min > data.pts ? (nextL.min-data.pts)+' XP to next level' : 'MAX LEVEL!';
+  document.getElementById('xpBar').style.width      = Math.min(100,prog) + '%';
+  document.getElementById('totalPts').textContent   = data.pts.toLocaleString();
+  document.getElementById('badgeCount').textContent = data.badges.length;
+  document.getElementById('badgeProgress').textContent = data.badges.length + '/' + BADGES.length + ' unlocked';
+
+  // Badges
+  document.getElementById('badgeGrid').innerHTML = BADGES.map(b => {
+    const unlocked = data.badges.includes(b.id);
+    return `<div class="badge-card ${unlocked?'unlocked':'locked'}" title="${b.desc}">
+      <div class="badge-emoji">${b.emoji}</div>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-desc">${b.desc}</div>
+      <div class="badge-pts">+${b.pts} pts</div>
+    </div>`;
+  }).join('');
+
+  // Challenges
+  const today     = new Date().toDateString();
+  const todayDone = data.done_challenges[today] || [];
+  document.getElementById('challengesDone').textContent = todayDone.length;
+  document.getElementById('challengeList').innerHTML = CHALLENGES.map(c => {
+    const done = todayDone.includes(c.id);
+    return `<div class="challenge-card">
+      <div class="chal-icon">${c.emoji}</div>
+      <div style="flex:1;">
+        <div class="chal-name" style="${done?'text-decoration:line-through;opacity:.5;':''}">${c.name}</div>
+        <div class="chal-desc">${c.desc}</div>
+        <div class="chal-bar"><div class="chal-bar-fill" style="width:${done?100:0}%"></div></div>
+      </div>
+      <div class="chal-pts">
+        <div class="chal-pts-val ${done?'':''}" style="${done?'color:var(--muted)':''}">${done?'✓':'+'+c.pts}</div>
+        <div class="chal-pts-lbl">${done?'done':'pts'}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // History
+  const hist = data.history.slice(0,8);
+  document.getElementById('ptHistory').innerHTML = hist.length ? hist.map(h => `
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:.8rem;">${h.text}</span>
+      <span style="font-size:.68rem;color:var(--muted);">${new Date(h.ts).toLocaleDateString('en-IN')}</span>
+    </div>`).join('')
+  : '<div style="color:var(--muted);font-size:.82rem;padding:10px 0;">No points earned yet. Complete challenges to start!</div>';
+}
+
+function claimAll(){
+  const data  = getData();
+  const today = new Date().toDateString();
+  if(!data.done_challenges[today]) data.done_challenges[today] = [];
+  let claimed = 0;
+  CHALLENGES.forEach(c => {
+    if(!data.done_challenges[today].includes(c.id)){
+      data.done_challenges[today].push(c.id);
+      data.pts += c.pts;
+      data.history.unshift({text:`⚡ Challenge: ${c.name} +${c.pts}pts`, ts:Date.now()});
+      claimed++;
+    }
+  });
+  saveData(data);
+  renderAll();
+  if(claimed) alert(`🎉 Claimed ${claimed} challenges! +${CHALLENGES.reduce((a,c)=>a+c.pts,0)} pts total`);
+  else        alert('All challenges already claimed today!');
+}
+</script>
+<script src="../js/theme.js"></script>
+</body>
+</html>

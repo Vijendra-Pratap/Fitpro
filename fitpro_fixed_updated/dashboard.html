@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitPro — Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<link rel="stylesheet" href="css/fitproglobal.css">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/dark-theme.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-box">⚡</div>
+    <div class="logo-txt">Fit<span>Pro</span></div>
+  </div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a active" href="dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a" href="pages/workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a" href="pages/exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a" href="pages/tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a" href="pages/nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a" href="pages/recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a" href="pages/smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a" href="pages/mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a" href="pages/posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a" href="pages/chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a" href="pages/habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a" href="pages/rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a" href="admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a" href="trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+  <!-- TOP NAVBAR -->
+  <div class="top-navbar mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+      <div>
+        <div id="greetingText" style="font-family:'Rajdhani',sans-serif;font-size:1.2rem;font-weight:700;color:var(--text-bright)">Good Morning! 💪</div>
+        <div style="font-size:.78rem;color:var(--text-muted)" id="todayDate"></div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <button onclick="enableNotifications()" class="btn-fitpro-outline" style="padding:6px 14px;font-size:.78rem"><i class="bi bi-bell me-1"></i>Enable Alerts</button>
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1rem;color:#000;font-weight:800;cursor:pointer" id="avatarCircle" onclick="window.location.href='pages/profile.html'">A</div>
+    </div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="row g-3 mb-4" id="statsRow">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div style="font-size:1.8rem;margin-bottom:6px">🔥</div>
+        <div class="stat-value" id="statCalories">0</div>
+        <div class="stat-label">Calories Today</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div style="font-size:1.8rem;margin-bottom:6px">💪</div>
+        <div class="stat-value" id="statWorkouts">0</div>
+        <div class="stat-label">Workouts This Week</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div style="font-size:1.8rem;margin-bottom:6px">💧</div>
+        <div class="stat-value" id="statWater">0</div>
+        <div class="stat-label">Water Glasses Today</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div style="font-size:1.8rem;margin-bottom:6px">🔁</div>
+        <div class="stat-value" id="statStreak">0</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- TODAY'S WORKOUT -->
+    <div class="col-lg-5">
+      <div class="fitpro-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;margin:0">📅 Today's Workout</h5>
+          <span class="badge-accent" id="todayDayBadge">Monday</span>
+        </div>
+        <div id="todayWorkoutList"></div>
+        <a href="pages/workout.html" class="btn-fitpro w-100 mt-3 text-center" style="display:block">View Full Plan</a>
+      </div>
+    </div>
+
+    <!-- GOALS RINGS -->
+    <div class="col-lg-4">
+      <div class="fitpro-card h-100">
+        <h5 style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:20px">🎯 Daily Goals</h5>
+        <div class="d-flex justify-content-around mb-3">
+          <div class="text-center">
+            <div class="goal-ring">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="40"/>
+                <circle class="ring-fill" id="calRing" cx="50" cy="50" r="40" stroke-dasharray="251" stroke-dashoffset="251"/>
+              </svg>
+              <div class="ring-label">
+                <div class="ring-pct" id="calPct">0%</div>
+                <div class="ring-text">Calories</div>
+              </div>
+            </div>
+          </div>
+          <div class="text-center">
+            <div class="goal-ring">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="40"/>
+                <circle class="ring-fill" id="waterRing" cx="50" cy="50" r="40" stroke-dasharray="251" stroke-dashoffset="251" stroke="#00bcd4"/>
+              </svg>
+              <div class="ring-label">
+                <div class="ring-pct" id="waterPct" style="color:var(--accent)">0%</div>
+                <div class="ring-text">Water</div>
+              </div>
+            </div>
+          </div>
+          <div class="text-center">
+            <div class="goal-ring">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="40"/>
+                <circle class="ring-fill" id="proteinRing" cx="50" cy="50" r="40" stroke-dasharray="251" stroke-dashoffset="251" stroke="#3498db"/>
+              </svg>
+              <div class="ring-label">
+                <div class="ring-pct" id="proteinPct" style="color:#3498db">0%</div>
+                <div class="ring-text">Protein</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WATER TRACKER -->
+        <div style="margin-top:10px">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span style="font-size:.85rem;color:var(--text-muted)">💧 Water Intake</span>
+            <span style="font-size:.85rem;color:var(--accent)" id="waterCount">0/8 glasses</span>
+          </div>
+          <div id="waterGlasses" class="d-flex gap-1 flex-wrap justify-content-center">
+          </div>
+          <button class="btn-fitpro-outline w-100 mt-2" style="padding:6px" onclick="addWater()">+ Add Glass</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="col-lg-3">
+      <div class="fitpro-card h-100">
+        <h5 style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:16px">⚡ Quick Actions</h5>
+        <div class="d-flex flex-column gap-2">
+          <a href="pages/nutrition.html" class="quick-action-card">
+            <div class="qa-icon">🍎</div><div class="qa-label">Log Meal</div>
+          </a>
+          <a href="pages/tracker.html" class="quick-action-card">
+            <div class="qa-icon">⚖️</div><div class="qa-label">Log Weight</div>
+          </a>
+          <a href="pages/chatbot.html" class="quick-action-card">
+            <div class="qa-icon">🤖</div><div class="qa-label">AI Coach</div>
+          </a>
+          <a href="pages/mental-wellness.html" class="quick-action-card">
+            <div class="qa-icon">🧘</div><div class="qa-label">Meditate</div>
+          </a>
+          <a href="pages/posture-check.html" class="quick-action-card">
+            <div class="qa-icon">📹</div><div class="qa-label">Check Posture</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW -->
+  <div class="row g-4 mt-2">
+    <div class="col-md-6">
+      <div class="fitpro-card">
+        <h5 style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:16px">📊 Calorie Trend (7 Days)</h5>
+        <div style="height:220px"><canvas id="calChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="fitpro-card">
+        <h5 style="font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;margin-bottom:16px">🥗 Today's Macros</h5>
+        <div style="height:180px"><canvas id="macroChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="fitpro-card">
+        <h5 style="font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;margin-bottom:16px">🔥 Streak</h5>
+        <div class="text-center py-3">
+          <div class="streak-counter" id="streakDisplay">0</div>
+          <div style="font-size:.8rem;color:var(--text-muted);margin-top:4px">Day Streak</div>
+          <div class="mt-3">
+            <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:8px">Today's Habits</div>
+            <div id="habitChecklist"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT ACTIVITY -->
+  <div class="row g-4 mt-2 mb-4">
+    <div class="col-md-6">
+      <div class="fitpro-card">
+        <h5 style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:16px">📋 Recent Activity</h5>
+        <div id="recentActivity">
+          <div class="activity-item"><div class="activity-icon icon-circle-green">💪</div><div class="activity-meta"><div class="activity-title">No workouts logged yet</div><div class="activity-time">Start your first workout!</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="fitpro-card">
+        <h5 style="font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:16px">💡 Today's Tip</h5>
+        <div id="dailyTip" class="alert-custom alert-info-custom"></div>
+        <div class="mt-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span style="font-size:.85rem;color:var(--text-muted)">BMI Status</span>
+            <span class="badge-primary" id="bmiStatus">-</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span style="font-size:.85rem;color:var(--text-muted)">Daily Calorie Goal</span>
+            <span style="font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--primary)" id="calorieGoal">0 kcal</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <span style="font-size:.85rem;color:var(--text-muted)">Protein Goal</span>
+            <span style="font-family:'Rajdhani',sans-serif;font-weight:700;color:#3498db" id="proteinGoal">0g</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-container-custom" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/nutrition.js"></script>
+<script src="js/workout.js"></script>
+<script src="js/tracker.js"></script>
+<script src="js/rewards.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+const TIPS = [
+  '💧 Drink 500ml water first thing in the morning to boost metabolism by up to 30%!',
+  '🛌 Sleep 7-9 hours — growth hormone peaks during deep sleep, essential for muscle recovery.',
+  '🥗 Eat protein with every meal to stay fuller longer and preserve muscle mass.',
+  '🧘 Take 5 deep breaths before each meal to reduce cortisol and improve digestion.',
+  '⏱️ Rest 60-90 seconds between sets for hypertrophy, 2-3 minutes for strength.',
+  '🎯 Set specific, measurable goals. "Work out 3x a week" beats "exercise more".',
+  '🌅 Morning workouts boost metabolism all day and improve mental clarity.',
+  '🔄 Progressive overload is the #1 key to building muscle — add weight or reps each week.',
+  '🥜 Almonds and walnuts make perfect pre-workout snacks — healthy fats + protein.',
+  '📱 Track your food for just 2 weeks — it creates lasting awareness of your eating habits.',
+];
+
+const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function init() {
+  const user = Storage.currentUser();
+  if (!user) { window.location.href = 'index.html'; return; }
+
+  // Greeting
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening';
+  document.getElementById('greetingText').textContent = `${greet}, ${user.name.split(' ')[0]}! 💪`;
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  document.getElementById('avatarCircle').textContent = user.name[0].toUpperCase();
+
+  // Stats
+  const today = new Date().toISOString().split('T')[0];
+  const todayMeals = getDailyMealLog(user.id, today);
+  const totalCal = todayMeals.reduce((s, m) => s + (m.calories || 0), 0);
+  const totalProtein = todayMeals.reduce((s, m) => s + (m.protein || 0), 0);
+  document.getElementById('statCalories').textContent = Math.round(totalCal);
+  document.getElementById('statWorkouts').textContent = getWeeklyWorkoutCount(user.id);
+  const streak = getStreak(user.id, 'workout');
+  document.getElementById('statStreak').textContent = streak;
+  document.getElementById('streakDisplay').textContent = streak;
+
+  // Water
+  const waterLog = Storage.get('waterLog') || {};
+  const todayWater = (waterLog[user.id] && waterLog[user.id][today]) || 0;
+  document.getElementById('statWater').textContent = todayWater;
+  renderWaterGlasses(todayWater);
+
+  // Goals
+  const bmr = calculateBMR(user.weight || 70, user.height || 170, user.age || 25, user.gender || 'male');
+  const tdee = calculateTDEE(bmr, user.activity || 'moderate');
+  const proteinGoal = Math.round((user.weight || 70) * 1.8);
+  const waterGoal = 8;
+  document.getElementById('calorieGoal').textContent = `${tdee} kcal`;
+  document.getElementById('proteinGoal').textContent = `${proteinGoal}g`;
+
+  // Rings
+  setRing('calRing', 'calPct', totalCal, tdee);
+  setRing('waterRing', 'waterPct', todayWater, waterGoal);
+  setRing('proteinRing', 'proteinPct', totalProtein, proteinGoal);
+  document.getElementById('waterCount').textContent = `${todayWater}/8 glasses`;
+
+  // BMI
+  if (user.weight && user.height) {
+    const { bmi, category } = calculateBMI(user.weight, user.height);
+    document.getElementById('bmiStatus').textContent = `${bmi} — ${category}`;
+  }
+
+  // Today's workout
+  const todayDay = days[new Date().getDay()];
+  document.getElementById('todayDayBadge').textContent = todayDay;
+  const plan = WORKOUT_DATA.beginner.schedule[todayDay] || [];
+  const list = document.getElementById('todayWorkoutList');
+  if (plan.length === 0) {
+    list.innerHTML = '<div class="text-center py-3" style="color:var(--text-muted)">🌴 Rest day! Recovery is growth.</div>';
+  } else {
+    list.innerHTML = plan.slice(0, 4).map(e => `
+      <div class="today-workout-item">
+        <div class="workout-checkbox" onclick="toggleWorkoutItem(this)"><i class="bi bi-check" style="color:#000;font-size:.8rem;display:none"></i></div>
+        <div style="flex:1"><div class="workout-name">${e.name}</div><div class="workout-sets">${e.sets} sets × ${e.reps} • ${e.muscle}</div></div>
+      </div>`).join('');
+  }
+
+  // Tip
+  document.getElementById('dailyTip').innerHTML = TIPS[new Date().getDay() % TIPS.length];
+
+  // Charts
+  renderCalorieChart('calChart', user.id);
+  renderMacroChart('macroChart', totalProtein, todayMeals.reduce((s,m) => s+(m.carbs||0),0), todayMeals.reduce((s,m) => s+(m.fat||0),0));
+
+  // Habits
+  renderHabitChecklist(user.id);
+
+  // Recent Activity
+  renderRecentActivity(user.id);
+}
+
+function setRing(ringId, pctId, value, max) {
+  const pct = Math.min(100, Math.round((value / max) * 100));
+  const circumference = 251;
+  const offset = circumference - (pct / 100) * circumference;
+  document.getElementById(ringId).style.strokeDashoffset = offset;
+  document.getElementById(pctId).textContent = `${pct}%`;
+}
+
+function renderWaterGlasses(filled) {
+  const container = document.getElementById('waterGlasses');
+  container.innerHTML = Array.from({ length: 8 }, (_, i) => `
+    <div onclick="addWater()" style="width:28px;height:36px;border:2px solid ${i < filled ? '#00bcd4' : 'rgba(255,255,255,0.15)'};border-top:none;border-radius:0 0 8px 8px;background:${i < filled ? 'rgba(0,188,212,0.3)' : 'transparent'};cursor:pointer;transition:all .3s" title="Click to log water"></div>
+  `).join('');
+}
+
+function addWater() {
+  const user = Storage.currentUser(); if (!user) return;
+  const today = new Date().toISOString().split('T')[0];
+  const waterLog = Storage.get('waterLog') || {};
+  if (!waterLog[user.id]) waterLog[user.id] = {};
+  waterLog[user.id][today] = (waterLog[user.id][today] || 0) + 1;
+  if (waterLog[user.id][today] > 8) { showToast('info', 'Great! You\'ve exceeded your water goal! 💧'); return; }
+  Storage.set('waterLog', waterLog);
+  const count = waterLog[user.id][today];
+  document.getElementById('statWater').textContent = count;
+  document.getElementById('waterCount').textContent = `${count}/8 glasses`;
+  renderWaterGlasses(count);
+  markHabitDone(user.id, 'water');
+  setRing('waterRing', 'waterPct', count, 8);
+  showToast('success', `Glass ${count}/8 logged! Keep hydrating 💧`);
+}
+
+function toggleWorkoutItem(el) {
+  el.classList.toggle('checked');
+  const icon = el.querySelector('i');
+  icon.style.display = el.classList.contains('checked') ? 'block' : 'none';
+  if (el.classList.contains('checked')) {
+    const user = Storage.currentUser();
+    if (user) { markHabitDone(user.id, 'workout'); showToast('success', 'Exercise completed! Great work! 💪'); }
+  }
+}
+
+function renderHabitChecklist(userId) {
+  const status = getHabitStatus(userId);
+  const habits = [{ key: 'workout', label: 'Workout', icon: '💪' }, { key: 'water', label: 'Water Goal', icon: '💧' }, { key: 'diet', label: 'Healthy Eating', icon: '🥗' }, { key: 'sleep', label: '7+ Hours Sleep', icon: '😴' }];
+  document.getElementById('habitChecklist').innerHTML = habits.map(h => `
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <div style="width:18px;height:18px;border-radius:4px;border:1px solid ${status[h.key] ? 'var(--primary)' : 'var(--border-subtle)'};background:${status[h.key] ? 'var(--primary)' : 'transparent'};display:flex;align-items:center;justify-content:center;font-size:.6rem;cursor:pointer" onclick="quickLogHabit('${h.key}')">${status[h.key] ? '✓' : ''}</div>
+      <span style="font-size:.8rem;color:${status[h.key] ? 'var(--text-main)' : 'var(--text-muted)'}">${h.icon} ${h.label}</span>
+    </div>`).join('');
+}
+
+function quickLogHabit(habit) {
+  const user = Storage.currentUser(); if (!user) return;
+  markHabitDone(user.id, habit);
+  renderHabitChecklist(user.id);
+  const newStreak = getStreaks(user.id);
+  document.getElementById('statStreak').textContent = newStreak.workout || 0;
+  document.getElementById('streakDisplay').textContent = newStreak.workout || 0;
+  showToast('success', `${habit.charAt(0).toUpperCase()+habit.slice(1)} habit logged! 🎯`);
+}
+
+function renderRecentActivity(userId) {
+  const log = Storage.get('workoutLog') || [];
+  const recent = log.filter(w => w.userId === userId).slice(-5).reverse();
+  const mealLog = Storage.get('mealLog') || [];
+  const recentMeals = mealLog.filter(m => m.userId === userId).slice(-3).reverse();
+  const all = [...recent.map(w => ({ type: 'workout', title: w.name || 'Workout', sub: w.date, icon: '💪', color: 'icon-circle-green' })), ...recentMeals.map(m => ({ type: 'meal', title: m.foodName || 'Meal logged', sub: `${m.calories || 0} cal`, icon: '🍎', color: 'icon-circle-orange' }))];
+  const el = document.getElementById('recentActivity');
+  if (!all.length) { el.innerHTML = '<div class="activity-item"><div class="activity-icon icon-circle-green">💪</div><div class="activity-meta"><div class="activity-title">No activity yet</div><div class="activity-time">Start your first workout!</div></div></div>'; return; }
+  el.innerHTML = all.slice(0, 5).map(a => `<div class="activity-item"><div class="activity-icon ${a.color}">${a.icon}</div><div class="activity-meta"><div class="activity-title">${a.title}</div><div class="activity-time">${a.sub}</div></div></div>`).join('');
+}
+
+async function enableNotifications() {
+  const granted = await requestNotificationPermission();
+  if (granted) { showToast('success', 'Notifications enabled! ✅'); applyReminderSettings(); sendDailyMotivation(); }
+  else showToast('warning', 'Please allow notifications in browser settings');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+}
+
+window.onload = init;
+</script>
+<script src="js/theme.js"></script>
+</body>
+</html>

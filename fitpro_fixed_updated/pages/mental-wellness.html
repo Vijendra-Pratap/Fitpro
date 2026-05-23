@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FitPro – Mental Wellness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── ALL CSS VARS INLINED — no external CSS needed ── */
+    :root,[data-theme="dark"]{
+      --bg:#080808; --surface:#111; --card:#171717; --card2:#1d1d1d;
+      --border:#252525; --border2:#2e2e2e;
+      --accent:#c6f135; --accent2:#a8d424; --accent-glow:rgba(198,241,53,.13);
+      --text:#efefef; --text2:#b0b0b0; --muted:#666;
+      --danger:#f87171; --success:#4ade80; --info:#60a5fa; --warn:#fbbf24;
+    }
+    [data-theme="light"]{
+      --bg:#f2f5ee; --surface:#fff; --card:#fff; --card2:#f0f4ea;
+      --border:#dde5d4; --border2:#cdd7c4;
+      --accent:#6a9a00; --accent2:#547a00; --accent-glow:rgba(90,140,0,.1);
+      --text:#1a1a1a; --text2:#444; --muted:#888;
+      --danger:#dc2626; --success:#15803d; --info:#2563eb; --warn:#d97706;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html,body{background:var(--bg) !important;color:var(--text) !important;}
+    body{font-family:'DM Sans',sans-serif;display:flex;min-height:100vh;background:var(--bg) !important;}
+    [class*="col-"],.row{background:transparent !important;color:#efefef !important;}
+
+    /* ── SIDEBAR ── */
+    .sidebar{width:240px;height:100vh;overflow-y:auto;background:#0a0a0a !important;border-right:1px solid #1e1e1e;position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;}
+    .logo-wrap{padding:20px 18px;border-bottom:1px solid #1e1e1e;display:flex;align-items:center;gap:10px;}
+    .logo-icon{width:34px;height:34px;background:#c6f135;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;color:#000;font-weight:900;}
+    .logo-text{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:#efefef;}
+    .logo-text span{color:#c6f135;}
+    .nav-group{padding:16px 12px 5px;font-size:.62rem;text-transform:uppercase;letter-spacing:1.2px;color:#555;}
+    .nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:#777 !important;text-decoration:none !important;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;}
+    .nav-a:hover{color:#eee !important;background:rgba(255,255,255,.06) !important;}
+    .nav-a.active{color:#c6f135 !important;background:rgba(198,241,53,.1) !important;font-weight:600;}
+    .nav-a i{width:16px;font-size:.9rem;}
+    .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid #1e1e1e;}
+    .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1a1a1a;border-radius:10px;}
+    .user-av{width:32px;height:32px;border-radius:50%;background:#c6f135;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+
+    /* ── MAIN ── */
+    .main{margin-left:240px;flex:1;padding:32px;background:var(--bg) !important;}
+    .page-title{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:4px;color:var(--text);}
+    .page-title span{color:var(--accent);}
+    .page-sub{color:var(--muted);font-size:.88rem;margin-bottom:24px;}
+
+    /* ── TAB BAR ── */
+    .tab-bar{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px;margin-bottom:24px;width:fit-content;flex-wrap:wrap;}
+    .tab-btn{background:none;border:none;color:var(--muted);border-radius:8px;padding:9px 18px;font-size:.84rem;cursor:pointer;transition:.18s;font-family:'DM Sans',sans-serif;}
+    .tab-btn:hover{color:var(--text);}
+    .tab-btn.active{background:var(--accent);color:#000;font-weight:700;}
+    .tab-panel{display:none;animation:fadeUp .3s ease;}.tab-panel.active{display:block;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+    /* ── CARDS ── */
+    .fitcard{background:var(--card) !important;border:1px solid var(--border) !important;border-radius:16px;padding:22px;margin-bottom:18px;}
+    .card-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;color:var(--text);}
+
+    /* ── TWO COL GRID ── */
+    .two-col{display:grid;grid-template-columns:5fr 7fr;gap:18px;align-items:start;}
+    .two-col-eq{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;}
+    @media(max-width:900px){.two-col,.two-col-eq{grid-template-columns:1fr;}}
+
+    /* ── BREATHING ── */
+    .breath-circle{width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(198,241,53,.18) 0%,rgba(198,241,53,.05) 70%);border:3px solid #c6f135;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 20px;transition:transform 3s ease,background 2s ease;}
+    .breath-count{font-family:'Syne',sans-serif;font-size:2.4rem;font-weight:800;color:#c6f135;line-height:1;}
+    .breath-text{font-size:.9rem;font-weight:600;color:#c6f135;margin-top:4px;}
+    .breath-sub{font-size:.78rem;color:#666;margin-bottom:14px;text-align:center;}
+    .breath-select{background:#111 !important;border:1px solid #2e2e2e !important;border-radius:8px;padding:9px 12px;color:#efefef !important;font-size:.84rem;outline:none;width:100%;margin-bottom:14px;font-family:'DM Sans',sans-serif;}
+    .breath-btn{background:#c6f135;border:none;border-radius:10px;padding:11px 28px;color:#000;font-weight:700;font-size:.88rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.2s;margin:3px;}
+    .breath-btn:hover{background:#a8d424;}
+    .breath-btn.stop{background:#111;border:1px solid #2e2e2e;color:#888;}
+    .breath-btn.stop:hover{background:#1d1d1d;color:#efefef;}
+
+    /* ── MEDITATION GRID ── */
+    .med-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+    .med-card{background:#111 !important;border:1px solid #252525;border-radius:14px;padding:18px;cursor:pointer;transition:.2s;text-align:center;}
+    .med-card:hover{transform:translateY(-2px);border-color:#2e2e2e;}
+    .med-card.active-med{border-color:#c6f135 !important;background:rgba(198,241,53,.08) !important;}
+    .med-icon{font-size:2.4rem;margin-bottom:10px;}
+    .med-name{font-weight:700;font-size:.9rem;margin-bottom:4px;color:#efefef;}
+    .med-dur{font-size:.76rem;color:#666;}
+    .timer-num{font-family:'Syne',sans-serif;font-size:4rem;font-weight:900;color:#c6f135;line-height:1;}
+    .timer-label{font-size:.88rem;color:#666;margin-top:6px;}
+
+    /* ── MOOD ── */
+    .mood-grid{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+    .mood-btn{background:#111 !important;border:1.5px solid #252525;border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;flex:1;min-width:70px;transition:.2s;}
+    .mood-btn:hover{transform:scale(1.05);}
+    .mood-btn.selected{border-color:#c6f135 !important;background:rgba(198,241,53,.1) !important;}
+    .mood-emoji{font-size:1.8rem;margin-bottom:4px;}
+    .mood-label{font-size:.72rem;font-weight:600;color:#efefef;}
+    .mood-entry{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #252525;font-size:.82rem;}
+    .mood-entry:last-child{border:none;}
+    .mood-history{max-height:240px;overflow-y:auto;}
+    .mood-input{width:100%;background:#111 !important;border:1px solid #2e2e2e !important;border-radius:8px;padding:9px 12px;color:#efefef !important;font-size:.84rem;outline:none;font-family:'DM Sans',sans-serif;}
+    .mood-input::placeholder{color:#555;}
+    .mood-input:focus{border-color:#c6f135 !important;}
+    .btn-accent{background:#c6f135;border:none;border-radius:10px;padding:11px 28px;color:#000;font-weight:700;font-size:.86rem;cursor:pointer;font-family:'DM Sans',sans-serif;}
+    .btn-accent:hover{background:#a8d424;}
+
+    /* ── TIP CARDS ── */
+    .tip-card{background:#111;border-left:3px solid #c6f135;border-radius:0 10px 10px 0;padding:14px 16px;margin-bottom:10px;}
+    .tip-title{font-weight:700;font-size:.88rem;margin-bottom:4px;color:#efefef;}
+    .tip-text{font-size:.8rem;color:#888;line-height:1.6;}
+    .tip-card.purple{border-color:#c084fc;}
+    .tip-card.blue{border-color:#60a5fa;}
+    .tip-card.gold{border-color:#fbbf24;}
+
+    ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:#2e2e2e;border-radius:4px;}
+
+    /* ── THEME BTN ── */
+    #themeToggleBtn{position:fixed;bottom:24px;right:24px;z-index:9999;width:46px;height:46px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,.4);transition:transform .25s;}
+    #themeToggleBtn:hover{transform:scale(1.12) rotate(15deg);}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-box">⚡</div>
+    <div class="logo-txt">Fit<span>Pro</span></div>
+  </div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a active" href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div>
+        <div style="font-size:.82rem;font-weight:600;color:#efefef;" id="userName">User</div>
+        <div style="font-size:.7rem;color:#555;">Member</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══════════════════════════════════════════ -->
+<div class="main">
+  <div class="page-title">🧠 Mental <span>Wellness</span></div>
+  <div class="page-sub">Take care of your mind as much as your body — breathing, meditation, mood and stress tips</div>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('breathing',this)">🌬️ Breathing</button>
+    <button class="tab-btn" onclick="switchTab('meditation',this)">🧘 Meditation</button>
+    <button class="tab-btn" onclick="switchTab('mood',this)">😊 Mood Log</button>
+    <button class="tab-btn" onclick="switchTab('tips',this)">💡 Wellness Tips</button>
+  </div>
+
+  <!-- ══ BREATHING TAB ══ -->
+  <div class="tab-panel active" id="tab-breathing">
+    <div class="two-col">
+      <!-- Left: Breathing Exercise -->
+      <div class="fitcard" style="text-align:center;">
+        <div class="card-title" style="justify-content:center;"><i class="bi bi-wind" style="color:#c6f135"></i>Breathing Exercise</div>
+        <div class="breath-circle" id="breathCircle">
+          <div class="breath-count" id="breathCount">4</div>
+          <div class="breath-text" id="breathText">Inhale</div>
+        </div>
+        <div class="breath-sub" id="breathSub">Press Start to begin your breathing session</div>
+        <select id="breathPattern" class="breath-select">
+          <option value="4-4-4-4">Box Breathing (4-4-4-4) — Stress Relief</option>
+          <option value="4-7-8">4-7-8 Breathing — Deep Relaxation</option>
+          <option value="5-5">5-5 Rhythmic — Calm &amp; Focus</option>
+          <option value="2-1-4-1">2-1-4-1 — Quick De-stress</option>
+        </select>
+        <div>
+          <button class="breath-btn" id="breathStartBtn" onclick="startBreathing()">▶ Start Breathing</button>
+          <button class="breath-btn stop" id="breathStopBtn" onclick="stopBreathing()" style="display:none;">⏹ Stop</button>
+        </div>
+        <div style="margin-top:14px;font-size:.78rem;color:#666;">Sessions today: <span id="sessionCount" style="color:#c6f135;font-weight:700;">0</span></div>
+      </div>
+
+      <!-- Right: Guide -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-info-circle-fill" style="color:#c6f135"></i>Breathing Techniques Guide</div>
+        <div class="tip-card"><div class="tip-title">📦 Box Breathing (4-4-4-4)</div><div class="tip-text">Inhale 4s → Hold 4s → Exhale 4s → Hold 4s. Used by Navy SEALs to stay calm under pressure. Ideal before workouts, exams or stressful situations.</div></div>
+        <div class="tip-card blue"><div class="tip-title">😴 4-7-8 Breathing (Sleep Aid)</div><div class="tip-text">Inhale 4s → Hold 7s → Exhale 8s. Activates the parasympathetic nervous system. The extended exhale calms the heart rate. Best used at bedtime or during anxiety.</div></div>
+        <div class="tip-card gold"><div class="tip-title">🎯 5-5 Rhythmic (Focus)</div><div class="tip-text">Inhale 5s → Exhale 5s. Simple coherent breathing that synchronises your heart rate variability (HRV). Improves focus, reduces anxiety and enhances mental clarity.</div></div>
+        <div class="tip-card purple"><div class="tip-title">⚡ 2-1-4-1 (Quick Reset)</div><div class="tip-text">Inhale 2s → Hold 1s → Exhale 4s → Hold 1s. A quick technique for instant de-stressing during a busy day. Can be done anywhere in just 2–3 minutes.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MEDITATION TAB ══ -->
+  <div class="tab-panel" id="tab-meditation">
+    <div class="fitcard">
+      <div class="card-title"><i class="bi bi-peace-fill" style="color:#c6f135"></i>Choose a Meditation Session</div>
+      <div class="med-grid" id="medGrid"></div>
+    </div>
+    <div class="fitcard" id="medTimerCard" style="display:none;text-align:center;">
+      <div class="card-title" style="justify-content:center;" id="medTimerTitle"></div>
+      <div style="padding:20px 0;">
+        <div class="timer-num" id="timerNum">00:00</div>
+        <div class="timer-label" id="timerLabel">Session in progress…</div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;margin-bottom:14px;">
+        <button onclick="pauseTimer()" id="pauseBtn" style="background:#1d1d1d;border:1px solid #2e2e2e;border-radius:10px;padding:10px 22px;color:#efefef;cursor:pointer;font-size:.84rem;font-family:'DM Sans',sans-serif;">⏸ Pause</button>
+        <button onclick="stopTimer()" style="background:none;border:1px solid #2e2e2e;border-radius:10px;padding:10px 22px;color:#666;cursor:pointer;font-size:.84rem;font-family:'DM Sans',sans-serif;">⏹ Stop</button>
+      </div>
+      <div style="font-size:.8rem;color:#666;max-width:420px;margin:0 auto;" id="medTip"></div>
+    </div>
+  </div>
+
+  <!-- ══ MOOD TAB ══ -->
+  <div class="tab-panel" id="tab-mood">
+    <div class="two-col">
+      <!-- Log Mood -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-emoji-smile-fill" style="color:#c6f135"></i>How are you feeling today?</div>
+        <div class="mood-grid">
+          <div class="mood-btn" onclick="selectMood(this,'😄','Amazing')"><div class="mood-emoji">😄</div><div class="mood-label">Amazing</div></div>
+          <div class="mood-btn" onclick="selectMood(this,'😊','Good')"><div class="mood-emoji">😊</div><div class="mood-label">Good</div></div>
+          <div class="mood-btn" onclick="selectMood(this,'😐','Okay')"><div class="mood-emoji">😐</div><div class="mood-label">Okay</div></div>
+          <div class="mood-btn" onclick="selectMood(this,'😔','Low')"><div class="mood-emoji">😔</div><div class="mood-label">Low</div></div>
+          <div class="mood-btn" onclick="selectMood(this,'😫','Stressed')"><div class="mood-emoji">😫</div><div class="mood-label">Stressed</div></div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="font-size:.78rem;color:#888;display:block;margin-bottom:6px;">Add a note (optional)</label>
+          <input class="mood-input" id="moodNote" placeholder="What's on your mind?"/>
+        </div>
+        <button class="btn-accent" onclick="logMood()">Log Mood</button>
+        <div style="margin-top:16px;">
+          <div style="font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;margin-bottom:10px;color:#efefef;">Weekly Mood Summary</div>
+          <div id="moodSummary" style="font-size:.82rem;color:#666;">Log a few days to see your mood patterns here.</div>
+        </div>
+      </div>
+      <!-- Mood History -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-clock-history" style="color:#c6f135"></i>Mood History</div>
+        <div class="mood-history" id="moodHistory">
+          <div style="color:#666;font-size:.84rem;padding:10px 0;">No mood entries yet. Start tracking how you feel each day!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ WELLNESS TIPS TAB ══ -->
+  <div class="tab-panel" id="tab-tips">
+    <div class="two-col-eq">
+      <!-- Stress Management -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-lightning-fill" style="color:#c6f135"></i>Stress Management</div>
+        <div class="tip-card"><div class="tip-title">🏃 Exercise is the Best Medicine</div><div class="tip-text">Physical exercise releases endorphins — your brain's natural mood elevators. Even a 20-minute walk significantly reduces cortisol (stress hormone) levels. Consistent training is as effective as antidepressants for mild-to-moderate depression.</div></div>
+        <div class="tip-card blue"><div class="tip-title">😴 Prioritise Sleep Above Everything</div><div class="tip-text">Sleep deprivation amplifies emotional reactivity by up to 60%. Aim for 7–9 hours. Keep a consistent sleep schedule — even on weekends. A cool, dark, quiet room optimises deep sleep quality significantly.</div></div>
+        <div class="tip-card gold"><div class="tip-title">📵 Reduce Screen Time Before Bed</div><div class="tip-text">Blue light from screens suppresses melatonin production by up to 50%. Put your phone away 60 minutes before sleep. Replace scrolling with reading, journaling or light stretching for dramatically better sleep quality.</div></div>
+        <div class="tip-card purple"><div class="tip-title">🤝 Social Connection is Essential</div><div class="tip-text">Strong social bonds are one of the strongest predictors of mental health and longevity. Schedule regular time with people who energise you. Even brief positive interactions significantly boost oxytocin and mood throughout the day.</div></div>
+      </div>
+      <!-- Mind-Body -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-brain" style="color:#c084fc"></i>Mind-Body Connection</div>
+        <div class="tip-card purple"><div class="tip-title">🧘 Meditation Builds the Brain</div><div class="tip-text">8 weeks of regular meditation measurably increases grey matter density in the prefrontal cortex (decision-making) and reduces the amygdala (fear response). Even 10 minutes daily makes a profound difference over months.</div></div>
+        <div class="tip-card"><div class="tip-title">✍️ Journaling Clears Mental Clutter</div><div class="tip-text">Writing about your thoughts and feelings for just 15 minutes reduces mental load and anxiety. Gratitude journaling (listing 3 things you're grateful for) is one of the most evidence-backed wellbeing interventions available.</div></div>
+        <div class="tip-card gold"><div class="tip-title">🥗 Gut Health = Mental Health</div><div class="tip-text">90% of serotonin (your mood molecule) is produced in the gut. A diet rich in fermented foods, fibre and probiotics directly improves mood, anxiety and cognitive function. Ultra-processed food is strongly linked to depression.</div></div>
+        <div class="tip-card blue"><div class="tip-title">🌊 Cold Exposure for Resilience</div><div class="tip-text">Cold showers trigger norepinephrine release — increasing focus, energy and mood for hours. Start with 30 seconds of cold at the end of your shower and gradually increase. It also builds mental toughness and stress tolerance.</div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ══════════════════════════════════════════
+// MEDITATIONS DATA
+// ══════════════════════════════════════════
+const MEDITATIONS = [
+  {id:'morning', name:'Morning Energy',   icon:'🌅', dur:5,  tip:'Focus on gratitude and set a positive intention for the day. Breathe deeply and visualise a productive day ahead.'},
+  {id:'focus',   name:'Deep Focus',       icon:'🎯', dur:10, tip:'Clear your mind of distractions. Focus only on your breath. When thoughts arise, gently return to the breath.'},
+  {id:'stress',  name:'Stress Relief',    icon:'💆', dur:7,  tip:'Consciously relax each muscle group from toes to head. Release tension with every exhale.'},
+  {id:'sleep',   name:'Sleep Prep',       icon:'😴', dur:15, tip:'Slow your breathing. Visualise a calm, peaceful place. Let go of the day with each exhale.'},
+  {id:'power',   name:'Power Nap',        icon:'⚡', dur:20, tip:'Set an intention to feel refreshed. Allow your body to rest fully. Trust that you will wake feeling energised.'},
+  {id:'yoga',    name:'Mindful Movement', icon:'🧘', dur:12, tip:'Combine gentle movement with breath awareness. Move slowly and intentionally, feeling every sensation.'},
+];
+
+const PATTERNS = {
+  '4-4-4-4': [{label:'Inhale',dur:4},{label:'Hold',dur:4},{label:'Exhale',dur:4},{label:'Hold',dur:4}],
+  '4-7-8':   [{label:'Inhale',dur:4},{label:'Hold',dur:7},{label:'Exhale',dur:8}],
+  '5-5':     [{label:'Inhale',dur:5},{label:'Exhale',dur:5}],
+  '2-1-4-1': [{label:'Inhale',dur:2},{label:'Hold',dur:1},{label:'Exhale',dur:4},{label:'Hold',dur:1}],
+};
+
+let breathInterval = null;
+let medTimer = null, medSeconds = 0, medPaused = false;
+let selectedMood = null;
+const MOOD_KEY = 'fitpro_mood_log';
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+// Apply saved theme immediately
+(function(){var t=localStorage.getItem('fitpro_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();
+
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+    if (user.name) {
+      document.getElementById('userName').textContent = user.name;
+      document.getElementById('userAv').textContent   = user.name[0].toUpperCase();
+    }
+  } catch(e) {}
+  renderMeditations();
+  renderMoodHistory();
+  document.getElementById('sessionCount').textContent =
+    localStorage.getItem('fitpro_breath_sessions_today') || '0';
+  buildThemeBtn();
+});
+
+// ══════════════════════════════════════════
+// TAB SWITCHING
+// ══════════════════════════════════════════
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// BREATHING
+// ══════════════════════════════════════════
+function startBreathing() {
+  stopBreathing();
+  const pattern  = PATTERNS[document.getElementById('breathPattern').value];
+  let phaseIdx   = 0;
+  let counter    = pattern[0].dur;
+  document.getElementById('breathStartBtn').style.display = 'none';
+  document.getElementById('breathStopBtn').style.display  = 'inline-block';
+  document.getElementById('breathSub').textContent = 'Follow the circle with your breath…';
+
+  const updateCircle = (phase) => {
+    const isIn  = phase.label === 'Inhale';
+    const isOut = phase.label === 'Exhale';
+    document.getElementById('breathText').textContent = phase.label;
+    const circle = document.getElementById('breathCircle');
+    circle.style.transform  = isIn ? 'scale(1.22)' : isOut ? 'scale(.85)' : 'scale(1)';
+    circle.style.background = isIn
+      ? 'radial-gradient(circle,rgba(198,241,53,.4) 0%,rgba(198,241,53,.1) 70%)'
+      : 'radial-gradient(circle,rgba(198,241,53,.1) 0%,rgba(198,241,53,.03) 70%)';
+  };
+  updateCircle(pattern[0]);
+  document.getElementById('breathCount').textContent = counter;
+
+  breathInterval = setInterval(() => {
+    counter--;
+    document.getElementById('breathCount').textContent = counter;
+    if (counter <= 0) {
+      phaseIdx = (phaseIdx + 1) % pattern.length;
+      counter  = pattern[phaseIdx].dur;
+      updateCircle(pattern[phaseIdx]);
+    }
+  }, 1000);
+}
+
+function stopBreathing() {
+  if (breathInterval) { clearInterval(breathInterval); breathInterval = null; }
+  document.getElementById('breathStartBtn').style.display = 'inline-block';
+  document.getElementById('breathStopBtn').style.display  = 'none';
+  const circle = document.getElementById('breathCircle');
+  circle.style.transform  = '';
+  circle.style.background = 'radial-gradient(circle,rgba(198,241,53,.18) 0%,rgba(198,241,53,.05) 70%)';
+  document.getElementById('breathText').textContent  = 'Inhale';
+  document.getElementById('breathCount').textContent = '4';
+  document.getElementById('breathSub').textContent   = 'Press Start to begin your breathing session';
+  const s = parseInt(localStorage.getItem('fitpro_breath_sessions_today') || '0') + 1;
+  localStorage.setItem('fitpro_breath_sessions_today', s);
+  document.getElementById('sessionCount').textContent = s;
+}
+
+// ══════════════════════════════════════════
+// MEDITATION TIMER
+// ══════════════════════════════════════════
+function renderMeditations() {
+  document.getElementById('medGrid').innerHTML = MEDITATIONS.map(m => `
+    <div class="med-card" id="mc_${m.id}" onclick="startMeditation('${m.id}')">
+      <div class="med-icon">${m.icon}</div>
+      <div class="med-name">${m.name}</div>
+      <div class="med-dur">${m.dur} minutes</div>
+    </div>`).join('');
+}
+
+function startMeditation(id) {
+  const m = MEDITATIONS.find(x => x.id === id);
+  document.querySelectorAll('.med-card').forEach(c => c.classList.remove('active-med'));
+  document.getElementById('mc_' + id).classList.add('active-med');
+  medSeconds = m.dur * 60; medPaused = false;
+  document.getElementById('medTimerCard').style.display   = 'block';
+  document.getElementById('medTimerTitle').innerHTML       = `${m.icon} ${m.name}`;
+  document.getElementById('medTip').textContent            = m.tip;
+  document.getElementById('pauseBtn').textContent          = '⏸ Pause';
+  if (medTimer) clearInterval(medTimer);
+  updateTimerDisplay();
+  medTimer = setInterval(() => {
+    if (!medPaused) {
+      medSeconds--;
+      updateTimerDisplay();
+      if (medSeconds <= 0) {
+        stopTimer();
+        showToast('🎉 Meditation session complete! Great job.');
+      }
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(medSeconds / 60).toString().padStart(2,'0');
+  const s = (medSeconds % 60).toString().padStart(2,'0');
+  document.getElementById('timerNum').textContent   = m + ':' + s;
+  document.getElementById('timerLabel').textContent = medSeconds > 0 ? 'Session in progress… take it slow 🧘' : 'Session complete! 🎉';
+}
+
+function pauseTimer() {
+  medPaused = !medPaused;
+  document.getElementById('pauseBtn').textContent = medPaused ? '▶ Resume' : '⏸ Pause';
+}
+
+function stopTimer() {
+  if (medTimer) { clearInterval(medTimer); medTimer = null; }
+  document.getElementById('medTimerCard').style.display = 'none';
+  document.querySelectorAll('.med-card').forEach(c => c.classList.remove('active-med'));
+}
+
+// ══════════════════════════════════════════
+// MOOD LOG
+// ══════════════════════════════════════════
+function selectMood(el, emoji, label) {
+  selectedMood = { emoji, label };
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function logMood() {
+  if (!selectedMood) { showToast('⚠️ Please select a mood first!', 'warn'); return; }
+  const entry = {
+    ...selectedMood,
+    note: document.getElementById('moodNote').value.trim(),
+    date: new Date().toLocaleDateString('en-IN'),
+    ts:   Date.now(),
+  };
+  const logs = JSON.parse(localStorage.getItem(MOOD_KEY) || '[]');
+  logs.unshift(entry);
+  localStorage.setItem(MOOD_KEY, JSON.stringify(logs));
+  document.getElementById('moodNote').value = '';
+  selectedMood = null;
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  renderMoodHistory();
+  showToast('✅ Mood logged!');
+}
+
+function renderMoodHistory() {
+  const logs = JSON.parse(localStorage.getItem(MOOD_KEY) || '[]');
+  const hist = document.getElementById('moodHistory');
+  hist.innerHTML = logs.length
+    ? logs.slice(0,15).map(l => `
+        <div class="mood-entry">
+          <span style="font-size:1.3rem;">${l.emoji}</span>
+          <div style="flex:1;">
+            <div style="font-weight:600;color:#efefef;">${l.label}</div>
+            ${l.note ? `<div style="font-size:.74rem;color:#666;">${l.note}</div>` : ''}
+          </div>
+          <div style="font-size:.72rem;color:#555;">${l.date}</div>
+        </div>`).join('')
+    : '<div style="color:#666;font-size:.84rem;padding:10px 0;">No mood entries yet. Start tracking how you feel each day!</div>';
+
+  // Weekly summary
+  if (logs.length >= 3) {
+    const counts = {};
+    logs.slice(0,7).forEach(l => { counts[l.label] = (counts[l.label]||0)+1; });
+    const top = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+    document.getElementById('moodSummary').innerHTML = `
+      <div style="font-weight:700;margin-bottom:8px;">Most common this week: <span style="color:#c6f135;">${top[0]}</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${Object.entries(counts).map(([k,v]) =>
+          `<div style="background:#1d1d1d;border-radius:8px;padding:5px 12px;font-size:.78rem;color:#efefef;"><b>${k}</b>: ${v}×</div>`
+        ).join('')}
+      </div>`;
+  }
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function showToast(msg, type) {
+  let t = document.getElementById('toastEl');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toastEl';
+    t.style.cssText = 'position:fixed;bottom:28px;right:28px;padding:10px 20px;border-radius:10px;font-size:.84rem;font-weight:700;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.background = type === 'warn' ? '#fbbf24' : '#c6f135';
+  t.style.color = '#000';
+  t.style.opacity = '1';
+  setTimeout(() => { t.style.opacity = '0'; }, 2800);
+}
+
+// ══════════════════════════════════════════
+// THEME TOGGLE
+// ══════════════════════════════════════════
+function buildThemeBtn() {
+  const btn = document.createElement('button');
+  btn.id = 'themeToggleBtn';
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  btn.innerHTML = cur === 'dark' ? '☀️' : '🌙';
+  btn.title = 'Toggle theme';
+  btn.onclick = () => {
+    const c  = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = c === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('fitpro_theme', next);
+    btn.innerHTML = next === 'dark' ? '☀️' : '🌙';
+  };
+  document.body.appendChild(btn);
+}
+</script>
+</body>
+</html>

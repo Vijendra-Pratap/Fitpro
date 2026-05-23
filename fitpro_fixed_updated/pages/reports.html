@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FitPro – Reports</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <style>
+    body{background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:240px;height:100vh;overflow-y:auto;background:#0f0f0f;border-right:1px solid #1e1e1e;position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;}
+    .nav-group{padding:16px 12px 5px;font-size:.62rem;text-transform:uppercase;letter-spacing:1.2px;color:#555;}
+    .nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:#777;text-decoration:none;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;}
+    .nav-a:hover{color:#eee;background:rgba(255,255,255,.06);}
+    .nav-a.active{color:var(--accent);background:rgba(198,241,53,.1);}
+    .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid #1e1e1e;}
+    .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1a1a1a;border-radius:10px;}
+    .user-av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+    .main{margin-left:240px;flex:1;padding:32px;}
+    .page-title{font-size:1.8rem;font-weight:800;margin-bottom:4px;}.page-title span{color:var(--accent);}
+    .page-sub{color:var(--muted);font-size:.88rem;margin-bottom:28px;}
+    .fitcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:18px;}
+    .card-title{font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    /* Stats */
+    .stats-hero{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:28px;}
+    .stat-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;}
+    .stat-val{font-size:1.8rem;font-weight:800;color:var(--accent);}
+    .stat-lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:4px;}
+    /* Report preview */
+    .report-preview{background:#0a0a0a;border:1px solid var(--border);border-radius:14px;padding:28px;font-family:'Courier New',monospace;font-size:.8rem;line-height:1.7;color:#ccc;max-height:460px;overflow-y:auto;}
+    .rp-header{color:var(--accent);font-size:1rem;font-weight:700;margin-bottom:10px;}
+    .rp-section{margin:14px 0;border-top:1px solid #222;padding-top:10px;}
+    .rp-key{color:#888;}
+    .rp-val{color:#fff;font-weight:700;}
+    /* Export buttons */
+    .export-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:12px;border:none;font-weight:700;font-size:.88rem;cursor:pointer;transition:.2s;margin:4px;}
+    .export-txt{background:var(--card);border:1px solid var(--border2);color:var(--text);}
+    .export-txt:hover{border-color:var(--accent);color:var(--accent);}
+    .export-json{background:rgba(198,241,53,.1);border:1px solid rgba(198,241,53,.3);color:var(--accent);}
+    .export-json:hover{background:rgba(198,241,53,.2);}
+    .export-print{background:var(--accent);border:none;color:#000;}
+    .export-print:hover{filter:brightness(1.1);}
+    /* Bar chart */
+    .chart-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:.8rem;}
+    .chart-label{width:110px;text-align:right;color:var(--muted);flex-shrink:0;}
+    .chart-bar-bg{flex:1;background:var(--card2);border-radius:4px;height:16px;overflow:hidden;}
+    .chart-bar-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .6s ease;}
+    .chart-val{width:50px;color:var(--accent);font-weight:700;}
+    ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+    @media print{.sidebar,.page-title,.page-sub,.export-btns{display:none!important;}.main{margin:0!important;padding:20px!important;}}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo-wrap"><div class="logo-box">⚡</div><div class="logo-txt">Fit<span>Pro</span></div></div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div><div style="font-size:.82rem;font-weight:600;" id="userName">User</div><div style="font-size:.7rem;color:#555;">Member</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="page-title">📄 Fitness <span>Reports</span></div>
+  <div class="page-sub">Your complete fitness summary — view, analyse and export your progress data</div>
+
+  <!-- Stats Hero -->
+  <div class="stats-hero" id="statsHero"></div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <!-- Weekly Activity Chart -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-bar-chart-fill" style="color:var(--accent)"></i> Weekly Workout Activity</div>
+        <div id="weeklyChart"></div>
+      </div>
+
+      <!-- Habit Completion Chart -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-check2-all" style="color:var(--accent)"></i> Habit Completion Rate (Last 7 Days)</div>
+        <div id="habitChart"></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <!-- Report Preview -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-file-text-fill" style="color:var(--accent)"></i> Full Report Preview</div>
+        <div class="report-preview" id="reportPreview"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export -->
+  <div class="fitcard export-btns">
+    <div class="card-title"><i class="bi bi-download" style="color:var(--accent)"></i> Export Your Report</div>
+    <p style="font-size:.84rem;color:var(--muted);margin-bottom:14px;">Download your fitness data in different formats</p>
+    <button class="export-btn export-txt"  onclick="exportTXT()"><i class="bi bi-file-text"></i> Export as TXT</button>
+    <button class="export-btn export-json" onclick="exportJSON()"><i class="bi bi-file-code"></i> Export as JSON</button>
+    <button class="export-btn export-print" onclick="window.print()"><i class="bi bi-printer"></i> Print / Save PDF</button>
+  </div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+  if(user.name){ document.getElementById('userName').textContent = user.name; document.getElementById('userAv').textContent = user.name[0].toUpperCase(); }
+  buildReport();
+});
+
+function gatherData(){
+  const user     = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+  const progress = JSON.parse(localStorage.getItem('fitpro_progress') || '[]');
+  const habits   = JSON.parse(localStorage.getItem('fitpro_habits_v2') || '[]');
+  const checks   = JSON.parse(localStorage.getItem('fitpro_habit_checks') || '{}');
+  const rewards  = JSON.parse(localStorage.getItem('fitpro_rewards_data') || '{}');
+  const moods    = JSON.parse(localStorage.getItem('fitpro_mood_log') || '[]');
+  const membership = JSON.parse(localStorage.getItem('fitpro_membership') || 'null');
+
+  const totalWorkouts = progress.reduce((a,l)=>a+(l.workouts||0),0);
+  const wLogs         = progress.filter(p=>p.weight);
+  const latestWeight  = wLogs[0]?.weight || null;
+  const firstWeight   = wLogs[wLogs.length-1]?.weight || null;
+  const weightChange  = (latestWeight && firstWeight) ? (latestWeight - firstWeight).toFixed(1) : null;
+
+  let streak = 0;
+  const today = new Date();
+  for(let i=0;i<365;i++){
+    const k = new Date(today.getTime()-i*86400000).toDateString();
+    if(checks[k]?.length) streak++; else if(i>0) break;
+  }
+
+  // Last 7 days workout counts
+  const weekly = [];
+  for(let i=6;i>=0;i--){
+    const d   = new Date(today.getTime()-i*86400000);
+    const key = d.toLocaleDateString('en-IN');
+    const cnt = progress.filter(p=>p.date===key).reduce((a,l)=>a+(l.workouts||0),0);
+    weekly.push({ day: d.toLocaleDateString('en-IN',{weekday:'short'}), cnt });
+  }
+
+  // Last 7 days habit completion
+  const habitWeekly = [];
+  for(let i=6;i>=0;i--){
+    const k   = new Date(today.getTime()-i*86400000).toDateString();
+    const d   = new Date(today.getTime()-i*86400000).toLocaleDateString('en-IN',{weekday:'short'});
+    const done = checks[k]?.length || 0;
+    const total = habits.length || 1;
+    habitWeekly.push({ day:d, pct: Math.round((done/total)*100) });
+  }
+
+  const moodCounts = {};
+  moods.slice(0,7).forEach(m=>{ moodCounts[m.label]=(moodCounts[m.label]||0)+1; });
+  const topMood = Object.entries(moodCounts).sort((a,b)=>b[1]-a[1])[0]?.[0] || 'Not logged';
+
+  return { user, progress, totalWorkouts, latestWeight, weightChange, streak,
+           badges:(rewards.badges||[]).length, pts:(rewards.pts||0),
+           weekly, habitWeekly, topMood, membership };
+}
+
+function buildReport(){
+  const d = gatherData();
+  const name = d.user.fullname || d.user.name || 'User';
+
+  // Stats hero
+  document.getElementById('statsHero').innerHTML = [
+    {v:d.totalWorkouts, l:'Workouts Logged'},
+    {v:(d.latestWeight||'–')+(d.latestWeight?' kg':''), l:'Current Weight'},
+    {v:(d.weightChange ? (d.weightChange>0?'+':'')+d.weightChange+' kg' : '–'), l:'Weight Change'},
+    {v:d.streak+'🔥', l:'Day Streak'},
+    {v:d.badges, l:'Badges Earned'},
+    {v:d.pts.toLocaleString(), l:'Total Points'},
+  ].map(s=>`<div class="stat-box"><div class="stat-val">${s.v}</div><div class="stat-lbl">${s.l}</div></div>`).join('');
+
+  // Weekly workout chart
+  const maxW = Math.max(...d.weekly.map(w=>w.cnt), 1);
+  document.getElementById('weeklyChart').innerHTML = d.weekly.map(w=>`
+    <div class="chart-row">
+      <div class="chart-label">${w.day}</div>
+      <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${(w.cnt/maxW*100)}%"></div></div>
+      <div class="chart-val">${w.cnt} 💪</div>
+    </div>`).join('');
+
+  // Habit chart
+  document.getElementById('habitChart').innerHTML = d.habitWeekly.map(h=>`
+    <div class="chart-row">
+      <div class="chart-label">${h.day}</div>
+      <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:${h.pct}%"></div></div>
+      <div class="chart-val">${h.pct}%</div>
+    </div>`).join('');
+
+  // Text report
+  const now = new Date().toLocaleString('en-IN');
+  document.getElementById('reportPreview').innerHTML = `
+    <div class="rp-header">═══════════════════════════════════<br>
+    ⚡ FITPRO — FITNESS REPORT<br>
+    ═══════════════════════════════════</div>
+    <div><span class="rp-key">Generated : </span><span class="rp-val">${now}</span></div>
+    <div><span class="rp-key">Name      : </span><span class="rp-val">${name}</span></div>
+    <div><span class="rp-key">Email     : </span><span class="rp-val">${d.user.email||'–'}</span></div>
+    <div><span class="rp-key">Goal      : </span><span class="rp-val">${d.user.goal||'–'}</span></div>
+    <div class="rp-section">
+      <div style="color:var(--accent);margin-bottom:8px;">📊 PROGRESS SUMMARY</div>
+      <div><span class="rp-key">Total Workouts   : </span><span class="rp-val">${d.totalWorkouts}</span></div>
+      <div><span class="rp-key">Current Weight   : </span><span class="rp-val">${d.latestWeight ? d.latestWeight+' kg' : 'Not logged'}</span></div>
+      <div><span class="rp-key">Weight Change    : </span><span class="rp-val">${d.weightChange ? (d.weightChange>0?'+':'')+d.weightChange+' kg' : 'N/A'}</span></div>
+      <div><span class="rp-key">Height           : </span><span class="rp-val">${d.user.height ? d.user.height+' cm' : '–'}</span></div>
+    </div>
+    <div class="rp-section">
+      <div style="color:var(--accent);margin-bottom:8px;">🔥 STREAKS & REWARDS</div>
+      <div><span class="rp-key">Current Streak   : </span><span class="rp-val">${d.streak} days</span></div>
+      <div><span class="rp-key">Badges Earned    : </span><span class="rp-val">${d.badges}</span></div>
+      <div><span class="rp-key">Total Points     : </span><span class="rp-val">${d.pts.toLocaleString()}</span></div>
+    </div>
+    <div class="rp-section">
+      <div style="color:var(--accent);margin-bottom:8px;">😊 MENTAL WELLNESS</div>
+      <div><span class="rp-key">Most Common Mood : </span><span class="rp-val">${d.topMood}</span></div>
+    </div>
+    <div class="rp-section">
+      <div style="color:var(--accent);margin-bottom:8px;">💳 MEMBERSHIP</div>
+      <div><span class="rp-key">Plan             : </span><span class="rp-val">${d.membership ? d.membership.name+' ('+d.membership.price+')' : 'No active plan'}</span></div>
+    </div>
+    <div class="rp-section" style="color:#555;font-size:.72rem;">
+    Generated by FitPro App · Keep pushing! 💪
+    </div>`;
+}
+
+function getReportText(){
+  const d = gatherData();
+  const name = d.user.fullname || d.user.name || 'User';
+  const now  = new Date().toLocaleString('en-IN');
+  return `═══════════════════════════════════
+⚡ FITPRO — FITNESS REPORT
+═══════════════════════════════════
+Generated : ${now}
+Name      : ${name}
+Email     : ${d.user.email||'–'}
+Goal      : ${d.user.goal||'–'}
+
+📊 PROGRESS SUMMARY
+────────────────────
+Total Workouts   : ${d.totalWorkouts}
+Current Weight   : ${d.latestWeight ? d.latestWeight+' kg' : 'Not logged'}
+Weight Change    : ${d.weightChange ? (d.weightChange>0?'+':'')+d.weightChange+' kg' : 'N/A'}
+Height           : ${d.user.height ? d.user.height+' cm' : '–'}
+
+🔥 STREAKS & REWARDS
+──────────────────────
+Current Streak   : ${d.streak} days
+Badges Earned    : ${d.badges}
+Total Points     : ${d.pts.toLocaleString()}
+
+😊 MENTAL WELLNESS
+────────────────────
+Most Common Mood : ${d.topMood}
+
+💳 MEMBERSHIP
+────────────────
+Plan : ${d.membership ? d.membership.name+' ('+d.membership.price+')' : 'No active plan'}
+
+═══════════════════════════════════
+Generated by FitPro App · Keep pushing! 💪`;
+}
+
+function exportTXT(){
+  const blob = new Blob([getReportText()], {type:'text/plain'});
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = 'fitpro-report-'+new Date().toISOString().slice(0,10)+'.txt';
+  a.click();
+}
+
+function exportJSON(){
+  const d    = gatherData();
+  const blob = new Blob([JSON.stringify({
+    generated: new Date().toISOString(),
+    user:      { name: d.user.fullname||d.user.name, email: d.user.email, goal: d.user.goal },
+    summary:   { totalWorkouts: d.totalWorkouts, currentWeight: d.latestWeight, weightChange: d.weightChange, streak: d.streak, badges: d.badges, points: d.pts },
+    mood:      { topMood: d.topMood },
+    membership: d.membership,
+  }, null, 2)], {type:'application/json'});
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = 'fitpro-data-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+}
+</script>
+<script src="../js/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+/* ============================================================
+   FITPRO – dark-theme.css
+   Extra dark-mode overrides, toast notifications, modals,
+   badges, progress rings, and shared UI components.
+   ============================================================ */
+
+/* ── BOOTSTRAP OVERRIDES ── */
+.modal-content {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+}
+.modal-header {
+  border-bottom: 1px solid var(--border) !important;
+  padding: 18px 22px !important;
+}
+.modal-title {
+  font-family: 'Bebas Neue', sans-serif !important;
+  font-size: 1.5rem !important; letter-spacing: 2px !important;
+  color: var(--white) !important;
+}
+.modal-footer { border-top: 1px solid var(--border) !important; padding: 14px 22px !important; }
+.btn-close { filter: invert(1) !important; }
+.modal-body { padding: 22px !important; }
+
+/* ── TOAST NOTIFICATION ── */
+.fitpro-toast {
+  position: fixed; top: 20px; right: 20px; z-index: 9999;
+  background: var(--card); border: 1px solid var(--lime);
+  border-radius: 14px; padding: 14px 20px;
+  display: flex; align-items: flex-start; gap: 12px;
+  max-width: 340px; min-width: 260px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.5);
+  animation: toastIn .35s cubic-bezier(.4,0,.2,1);
+}
+.fitpro-toast.hide { animation: toastOut .3s ease forwards; }
+.toast-icon { font-size: 1.3rem; flex-shrink: 0; }
+.toast-body { flex: 1; }
+.toast-title { font-weight: 700; font-size: .9rem; margin-bottom: 2px; }
+.toast-msg   { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+.toast-close { color: var(--muted); cursor: pointer; font-size: .9rem; transition: color .2s; }
+.toast-close:hover { color: var(--white); }
+
+@keyframes toastIn  { from { opacity:0; transform: translateX(40px); } to { opacity:1; transform: translateX(0); } }
+@keyframes toastOut { from { opacity:1; transform: translateX(0); }   to { opacity:0; transform: translateX(40px); } }
+
+.toast-success { border-color: var(--lime);  }
+.toast-error   { border-color: #e74c3c; }
+.toast-info    { border-color: #3498db; }
+
+/* ── PROGRESS RING (SVG) ── */
+.progress-ring-wrap { display: flex; align-items: center; justify-content: center; position: relative; }
+.progress-ring-label {
+  position: absolute; font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem; color: var(--lime); line-height: 1;
+}
+.ring-track { stroke: var(--card2); fill: none; }
+.ring-fill  { stroke: var(--lime); fill: none; stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+
+/* ── BADGES ── */
+.badge-lime    { background: var(--lime-dim); color: var(--lime); padding: 3px 10px; border-radius: 100px; font-size: .7rem; font-weight: 700; letter-spacing: .5px; }
+.badge-success { background: rgba(46,204,113,.14); color: #2ecc71; padding: 3px 10px; border-radius: 100px; font-size: .7rem; font-weight: 700; }
+.badge-warn    { background: rgba(243,156,18,.14);  color: #f39c12; padding: 3px 10px; border-radius: 100px; font-size: .7rem; font-weight: 700; }
+.badge-danger  { background: rgba(231,76,60,.14);   color: #e74c3c; padding: 3px 10px; border-radius: 100px; font-size: .7rem; font-weight: 700; }
+.badge-blue    { background: rgba(52,152,219,.14);  color: #3498db; padding: 3px 10px; border-radius: 100px; font-size: .7rem; font-weight: 700; }
+
+/* ── TABLE ── */
+.fitpro-table { width: 100%; border-collapse: collapse; }
+.fitpro-table th {
+  text-align: left; padding: 10px 14px;
+  font-size: .68rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+}
+.fitpro-table td {
+  padding: 12px 14px; font-size: .86rem;
+  border-bottom: 1px solid var(--border);
+}
+.fitpro-table tr:last-child td { border-bottom: none; }
+.fitpro-table tbody tr:hover { background: rgba(255,255,255,.025); }
+
+/* ── LOADING SPINNER ── */
+.fitpro-spinner {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 3px solid var(--border);
+  border-top-color: var(--lime);
+  animation: spin .8s linear infinite;
+  margin: 0 auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center; padding: 48px 20px; color: var(--muted);
+}
+.empty-state-icon { font-size: 3rem; margin-bottom: 14px; }
+.empty-state-title { font-size: 1rem; font-weight: 600; color: var(--white); margin-bottom: 6px; }
+.empty-state-desc  { font-size: .85rem; line-height: 1.5; }
+
+/* ── ALERT BOXES ── */
+.alert-lime {
+  background: rgba(200,245,59,.08); border: 1px solid rgba(200,245,59,.25);
+  border-radius: 12px; padding: 14px 18px; color: var(--lime); font-size: .88rem;
+}
+.alert-info {
+  background: rgba(52,152,219,.08); border: 1px solid rgba(52,152,219,.25);
+  border-radius: 12px; padding: 14px 18px; color: #3498db; font-size: .88rem;
+}
+.alert-danger {
+  background: rgba(231,76,60,.08); border: 1px solid rgba(231,76,60,.25);
+  border-radius: 12px; padding: 14px 18px; color: #e74c3c; font-size: .88rem;
+}
+
+/* ── HORIZONTAL DIVIDER ── */
+.divider-h { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* ── PAGE TITLE BLOCK ── */
+.page-title-block { margin-bottom: 28px; }
+.page-title-block h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.4rem; letter-spacing: 2px; margin-bottom: 4px;
+}
+.page-title-block p { color: var(--muted); font-size: .88rem; }
+
+/* ── 2-COL GRID ── */
+.grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-3col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+
+@media (max-width: 900px)  { .grid-3col { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px)  { .grid-2col, .grid-3col { grid-template-columns: 1fr; } }
+
+/* ── SCROLL FADE ── */
+.scroll-fade {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.scroll-fade.visible { opacity: 1; transform: translateY(0); }

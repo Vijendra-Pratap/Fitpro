@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<users>
+  <user>
+    <fullname>FitPro Admin</fullname>
+    <email>admin@fitpro.com</email>
+    <password>$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi</password>
+    <role>admin</role>
+    <age>25</age>
+    <weight>70</weight>
+    <height>175</height>
+    <goal>maintain</goal>
+    <created>2025-01-01</created>
+  </user>
+</users>

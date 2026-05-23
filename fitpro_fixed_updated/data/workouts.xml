@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workouts>
+  <workout id="1">
+    <name>Beginner Full Body</name>
+    <level>Beginner</level>
+    <duration>30</duration>
+    <exercises>
+      <exercise><name>Push-Up</name><sets>3</sets><reps>10</reps><rest>60</rest></exercise>
+      <exercise><name>Squat</name><sets>3</sets><reps>12</reps><rest>60</rest></exercise>
+      <exercise><name>Plank</name><sets>3</sets><reps>30s</reps><rest>45</rest></exercise>
+      <exercise><name>Lunges</name><sets>3</sets><reps>10</reps><rest>60</rest></exercise>
+      <exercise><name>Mountain Climber</name><sets>3</sets><reps>20</reps><rest>45</rest></exercise>
+    </exercises>
+  </workout>
+  <workout id="2">
+    <name>Intermediate HIIT</name>
+    <level>Intermediate</level>
+    <duration>45</duration>
+    <exercises>
+      <exercise><name>Burpee</name><sets>4</sets><reps>10</reps><rest>45</rest></exercise>
+      <exercise><name>Jump Squat</name><sets>4</sets><reps>15</reps><rest>45</rest></exercise>
+      <exercise><name>Push-Up</name><sets>4</sets><reps>15</reps><rest>45</rest></exercise>
+      <exercise><name>High Knees</name><sets>4</sets><reps>30s</reps><rest>30</rest></exercise>
+      <exercise><name>Box Jump</name><sets>3</sets><reps>12</reps><rest>60</rest></exercise>
+    </exercises>
+  </workout>
+  <workout id="3">
+    <name>Advanced Strength</name>
+    <level>Advanced</level>
+    <duration>60</duration>
+    <exercises>
+      <exercise><name>Deadlift</name><sets>4</sets><reps>6</reps><rest>180</rest></exercise>
+      <exercise><name>Bench Press</name><sets>4</sets><reps>8</reps><rest>120</rest></exercise>
+      <exercise><name>Barbell Row</name><sets>4</sets><reps>8</reps><rest>120</rest></exercise>
+      <exercise><name>Overhead Press</name><sets>3</sets><reps>8</reps><rest>90</rest></exercise>
+      <exercise><name>Pull-Up</name><sets>4</sets><reps>6</reps><rest>90</rest></exercise>
+    </exercises>
+  </workout>
+</workouts>

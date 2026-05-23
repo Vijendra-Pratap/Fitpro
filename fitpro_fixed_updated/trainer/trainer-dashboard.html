@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FitPro – Trainer Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+  /* ══════════════════════════════════════════════════
+     DESIGN TOKENS
+  ══════════════════════════════════════════════════ */
+  :root,[data-theme="dark"]{
+    --bg:#080808;--surface:#0f0f0f;--card:#161616;--card2:#1d1d1d;
+    --border:#222;--border2:#2e2e2e;
+    --accent:#c6f135;--accent2:#a8d424;--accent-glow:rgba(198,241,53,.12);
+    --text:#efefef;--text2:#b0b0b0;--muted:#555;--muted2:#3a3a3a;
+    --danger:#f87171;--success:#4ade80;--info:#60a5fa;--warn:#fbbf24;--gold:#f59e0b;
+    --sidebar-w:234px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh;overflow-x:hidden;}
+
+  /* ══════════════════════════════════════════════════
+     SIDEBAR
+  ══════════════════════════════════════════════════ */
+  .sidebar{
+    width:var(--sidebar-w);min-height:100vh;
+    background:#0a0a0a;border-right:1px solid #1a1a1a;
+    position:fixed;top:0;left:0;z-index:300;
+    display:flex;flex-direction:column;
+    transition:transform .3s;
+  }
+  .sb-logo{
+    padding:22px 18px 18px;border-bottom:1px solid #1a1a1a;
+    display:flex;align-items:center;gap:10px;
+  }
+  .sb-bolt{
+    width:36px;height:36px;background:var(--accent);border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1rem;color:#000;font-weight:900;flex-shrink:0;
+  }
+  .sb-brand{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:.3px;line-height:1.1;}
+  .sb-brand span{color:var(--accent);}
+  .sb-role{font-size:.62rem;color:var(--warn);text-transform:uppercase;letter-spacing:1.2px;margin-top:2px;}
+  .nav-section{padding:16px 12px 5px;font-size:.6rem;text-transform:uppercase;letter-spacing:1.2px;color:#3e3e3e;font-weight:600;}
+  .tnav{display:flex;align-items:center;gap:10px;padding:8.5px 12px;color:#5a5a5a;text-decoration:none;font-size:.83rem;border-radius:9px;margin:1px 8px;transition:.18s;cursor:pointer;position:relative;}
+  .tnav:hover{color:#ddd;background:rgba(255,255,255,.05);}
+  .tnav.active{color:var(--accent);background:var(--accent-glow);font-weight:600;}
+  .tnav i{width:17px;font-size:.9rem;flex-shrink:0;}
+  .tnav .badge-dot{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:var(--danger);}
+  .sb-foot{padding:14px;border-top:1px solid #1a1a1a;margin-top:auto;}
+  .trainer-chip{display:flex;align-items:center;gap:10px;background:#141414;border-radius:10px;padding:10px 12px;cursor:pointer;transition:.2s;}
+  .trainer-chip:hover{background:#1c1c1c;}
+  .t-av{
+    width:36px;height:36px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),#6a9a00);
+    display:flex;align-items:center;justify-content:center;
+    font-size:.8rem;font-weight:800;color:#000;flex-shrink:0;
+  }
+  .t-name{font-size:.82rem;font-weight:600;}
+  .t-title{font-size:.68rem;color:var(--muted);}
+  .logout-btn{width:100%;margin-top:8px;background:none;border:1px solid #2a2a2a;color:#555;border-radius:8px;padding:7px;font-size:.75rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .logout-btn:hover{border-color:#444;color:#999;}
+
+  /* ══════════════════════════════════════════════════
+     MAIN AREA
+  ══════════════════════════════════════════════════ */
+  .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+  /* TOPBAR */
+  .topbar{
+    background:var(--surface);border-bottom:1px solid var(--border);
+    padding:13px 28px;display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:200;
+  }
+  .tb-left{display:flex;align-items:center;gap:12px;}
+  .tb-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .tb-subtitle{font-size:.72rem;color:var(--muted);}
+  .tb-right{display:flex;align-items:center;gap:10px;}
+  .tb-btn{background:var(--card);border:1px solid var(--border2);color:var(--text2);border-radius:9px;padding:7px 14px;font-size:.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.18s;display:flex;align-items:center;gap:6px;}
+  .tb-btn:hover{border-color:#444;color:var(--text);}
+  .tb-btn.accent{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
+  .tb-btn.accent:hover{background:var(--accent2);}
+  .notif-btn{width:36px;height:36px;background:var(--card);border:1px solid var(--border2);border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative;transition:.18s;}
+  .notif-btn:hover{color:var(--text);border-color:#444;}
+  .notif-btn .dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--danger);border:2px solid var(--surface);}
+
+  /* CONTENT */
+  .content{padding:28px;flex:1;}
+  .panel{display:none;animation:fadeUp .3s ease;}.panel.active{display:block;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ══════════════════════════════════════════════════
+     COMPONENTS
+  ══════════════════════════════════════════════════ */
+
+  /* STAT GRID */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-bottom:26px;}
+  .sc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:14px;transition:.22s;cursor:default;}
+  .sc:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.3);}
+  .sc-ico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;}
+  .sc-val{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;line-height:1;}
+  .sc-lbl{font-size:.7rem;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.5px;}
+  .sc-chg{font-size:.7rem;margin-top:4px;}
+  .up{color:var(--success);}.dn{color:var(--danger);}
+
+  /* CARDS */
+  .fitcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:18px;}
+  .fitcard-title{font-family:'Syne',sans-serif;font-size:.93rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .fitcard-title span{display:flex;align-items:center;gap:7px;}
+
+  /* TABLE WRAPPER */
+  .twrap{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:20px;}
+  .twrap-hd{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  .twrap-title{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;display:flex;align-items:center;gap:7px;}
+  .ftable{width:100%;border-collapse:collapse;font-size:.81rem;}
+  .ftable th{color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:.6px;padding:10px 16px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
+  .ftable td{padding:11px 16px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  .ftable tr:last-child td{border:none;}
+  .ftable tr:hover td{background:rgba(255,255,255,.018);}
+
+  /* BADGE */
+  .rbadge{font-size:.68rem;padding:3px 10px;border-radius:20px;font-weight:600;display:inline-block;white-space:nowrap;}
+  .rb-green{background:rgba(74,222,128,.12);color:#4ade80;}
+  .rb-red{background:rgba(248,113,113,.12);color:#f87171;}
+  .rb-yellow{background:rgba(251,191,36,.12);color:#fbbf24;}
+  .rb-blue{background:rgba(96,165,250,.12);color:#60a5fa;}
+  .rb-accent{background:var(--accent-glow);color:var(--accent);}
+
+  /* PROGRESS BAR */
+  .prog-bar{height:7px;background:#1e1e1e;border-radius:6px;overflow:hidden;margin-top:5px;}
+  .prog-fill{height:100%;border-radius:6px;transition:width .6s ease;}
+
+  /* ACTION BUTTONS */
+  .xbtn{font-size:.72rem;padding:4px 11px;border-radius:6px;border:none;cursor:pointer;transition:.18s;font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:4px;}
+  .xbtn-e{background:rgba(198,241,53,.1);color:var(--accent);}.xbtn-e:hover{background:var(--accent);color:#000;}
+  .xbtn-d{background:rgba(248,113,113,.1);color:var(--danger);}.xbtn-d:hover{background:var(--danger);color:#fff;}
+  .xbtn-b{background:rgba(96,165,250,.1);color:var(--info);}.xbtn-b:hover{background:var(--info);color:#fff;}
+  .xbtn-g{background:rgba(74,222,128,.1);color:var(--success);}.xbtn-g:hover{background:var(--success);color:#000;}
+
+  /* AVATAR */
+  .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#6a9a00);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:#000;flex-shrink:0;}
+  .av-sm{width:28px;height:28px;font-size:.65rem;}
+
+  /* GRID LAYOUTS */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media(max-width:900px){.two-col,.three-col{grid-template-columns:1fr;}}
+
+  /* SEARCH INPUT */
+  .search-inp{background:var(--card2);border:1px solid var(--border2);color:var(--text);border-radius:9px;padding:7px 14px 7px 34px;font-size:.8rem;font-family:'DM Sans',sans-serif;outline:none;width:220px;transition:.2s;}
+  .search-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);}
+  .search-wrap{position:relative;}
+  .search-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;pointer-events:none;}
+  .form-control-dark{background:var(--card2)!important;border:1px solid var(--border2)!important;color:var(--text)!important;border-radius:9px!important;font-family:'DM Sans',sans-serif;font-size:.84rem;}
+  .form-control-dark:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-glow)!important;}
+  .form-select-dark{background:var(--card2)!important;border:1px solid var(--border2)!important;color:var(--text)!important;border-radius:9px!important;font-family:'DM Sans',sans-serif;font-size:.84rem;}
+  .form-label-dark{font-size:.78rem;color:var(--text2);margin-bottom:5px;font-weight:500;}
+
+  /* MODAL */
+  .modal-content{background:var(--card)!important;border:1px solid var(--border2)!important;border-radius:16px!important;}
+  .modal-header{border-bottom:1px solid var(--border)!important;padding:18px 22px!important;}
+  .modal-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;}
+  .modal-footer{border-top:1px solid var(--border)!important;}
+  .modal-body{padding:22px!important;}
+  .btn-close{filter:invert(1)!important;}
+
+  /* CHART CANVAS */
+  .chart-wrap{position:relative;height:220px;}
+
+  /* CLIENT CARD (grid) */
+  .client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:20px;}
+  .client-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;transition:.2s;cursor:default;}
+  .client-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+  .cc-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .cc-name{font-weight:700;font-size:.88rem;}
+  .cc-goal{font-size:.72rem;color:var(--muted);}
+  .cc-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+  .cc-stat{background:var(--card2);border-radius:8px;padding:8px 10px;}
+  .cc-sv{font-size:.9rem;font-weight:700;color:var(--accent);}
+  .cc-sl{font-size:.66rem;color:var(--muted);}
+
+  /* WORKOUT PLAN CARD */
+  .plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:20px;}
+  .plan-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;transition:.2s;}
+  .plan-card:hover{border-color:var(--border2);}
+  .plan-badge{font-size:.65rem;padding:3px 9px;border-radius:20px;font-weight:600;display:inline-block;margin-bottom:8px;}
+  .plan-title{font-family:'Syne',sans-serif;font-size:.92rem;font-weight:700;margin-bottom:4px;}
+  .plan-meta{font-size:.72rem;color:var(--muted);}
+  .plan-bar{margin-top:12px;}
+  .plan-bar-label{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-bottom:4px;}
+
+  /* SCHEDULE GRID */
+  .sched-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:20px;}
+  .sched-day{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;min-height:120px;}
+  .sched-day-hd{font-size:.68rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px;font-weight:600;}
+  .sched-day.today{border-color:var(--accent);background:var(--accent-glow);}
+  .sched-day.today .sched-day-hd{color:var(--accent);}
+  .sched-slot{background:var(--card2);border-radius:7px;padding:6px 8px;margin-bottom:5px;font-size:.7rem;border-left:3px solid var(--accent);}
+  .sched-slot.blue{border-color:var(--info);}
+  .sched-slot.red{border-color:var(--danger);}
+  .sched-slot.gold{border-color:var(--gold);}
+  .sched-slot.green{border-color:var(--success);}
+  .sched-slot-name{font-weight:600;margin-bottom:1px;}
+  .sched-slot-time{color:var(--muted);font-size:.65rem;}
+
+  /* NUTRITION CARD */
+  .nutr-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;}
+  .nutr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .nutr-name{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;}
+  .nutr-meta{font-size:.72rem;color:var(--muted);margin-bottom:10px;}
+  .nutr-macro{display:flex;gap:10px;flex-wrap:wrap;}
+  .macro-pill{background:var(--card2);border-radius:8px;padding:6px 10px;text-align:center;}
+  .macro-val{font-weight:700;font-size:.85rem;}
+  .macro-lbl{font-size:.62rem;color:var(--muted);}
+
+  /* TOAST */
+  .toast-box{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+  .toast-item{background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:12px 16px;font-size:.8rem;display:flex;align-items:center;gap:10px;min-width:260px;animation:slideIn .3s ease;pointer-events:all;}
+  .toast-item.success{border-color:rgba(74,222,128,.3);}
+  .toast-item.error{border-color:rgba(248,113,113,.3);}
+  @keyframes slideIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  .toast-ico{font-size:1rem;}
+
+  /* PROFILE SECTION */
+  .profile-hero{background:linear-gradient(135deg,rgba(198,241,53,.08) 0%,rgba(0,0,0,0) 60%);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px;display:flex;align-items:center;gap:24px;}
+  .profile-av-lg{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#6a9a00);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;color:#000;flex-shrink:0;border:3px solid var(--accent);}
+  .profile-name{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:4px;}
+  .profile-title{font-size:.84rem;color:var(--text2);margin-bottom:8px;}
+  .profile-tags{display:flex;gap:7px;flex-wrap:wrap;}
+  .profile-tag{background:var(--card2);border:1px solid var(--border2);border-radius:20px;padding:3px 10px;font-size:.7rem;color:var(--text2);}
+  .profile-stats{display:flex;gap:24px;margin-left:auto;}
+  .ps-item{text-align:center;}
+  .ps-val{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--accent);}
+  .ps-lbl{font-size:.68rem;color:var(--muted);}
+
+  /* ALERTS */
+  .alert-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:flex-start;gap:10px;}
+  .alert-item.warn{border-color:rgba(251,191,36,.2);background:rgba(251,191,36,.04);}
+  .alert-item.info{border-color:rgba(96,165,250,.2);background:rgba(96,165,250,.04);}
+  .alert-item.success{border-color:rgba(74,222,128,.2);background:rgba(74,222,128,.04);}
+
+  /* THEME BTN */
+  #themeToggleBtn{position:fixed;bottom:24px;right:24px;z-index:9999;width:46px;height:46px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,.4);transition:transform .25s;}
+  #themeToggleBtn:hover{transform:scale(1.12) rotate(15deg);}
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar{width:4px;height:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-bolt">⚡</div>
+    <div>
+      <div class="sb-brand">Fit<span>Pro</span></div>
+      <div class="sb-role">Trainer Portal</div>
+    </div>
+  </div>
+
+  <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-section">Overview</div>
+    <a class="tnav active" onclick="showPanel('dashboard',this)"><i class="bi bi-grid-1x2-fill"></i>My Dashboard</a>
+    <a class="tnav" onclick="showPanel('schedule',this)"><i class="bi bi-calendar3"></i>Schedule<span class="badge-dot"></span></a>
+
+    <div class="nav-section">Clients</div>
+    <a class="tnav" onclick="showPanel('clients',this)"><i class="bi bi-people-fill"></i>My Clients</a>
+    <a class="tnav" onclick="showPanel('progress',this)"><i class="bi bi-graph-up-arrow"></i>Progress Reports</a>
+
+    <div class="nav-section">Programs</div>
+    <a class="tnav" onclick="showPanel('workouts',this)"><i class="bi bi-lightning-fill"></i>Workout Plans</a>
+    <a class="tnav" onclick="showPanel('nutrition',this)"><i class="bi bi-egg-fried"></i>Nutrition Plans</a>
+
+    <div class="nav-section">Account</div>
+    <a class="tnav" onclick="showPanel('profile',this)"><i class="bi bi-person-badge-fill"></i>My Profile</a>
+    <a class="tnav" href="../pages/chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="tnav" href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="tnav" href="../dashboard.html"><i class="bi bi-house-fill"></i>Back to App</a>
+  </nav>
+
+  <div class="sb-foot">
+    <div class="trainer-chip" onclick="showPanel('profile',document.querySelector('.tnav[onclick*=profile]'))">
+      <div class="t-av" id="trainerAv">RV</div>
+      <div>
+        <div class="t-name" id="trainerName">Rahul Verma</div>
+        <div class="t-title">Strength & Conditioning</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="toast('Logged out','success')"><i class="bi bi-box-arrow-left"></i> Sign Out</button>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-left">
+      <div>
+        <div class="tb-title" id="topbarTitle"><i class="bi bi-grid-1x2-fill" style="color:var(--accent)"></i>My Dashboard</div>
+        <div class="tb-subtitle" id="topbarSub">Wednesday, March 2026</div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <button class="tb-btn" onclick="toast('Report generated!','success')"><i class="bi bi-file-earmark-bar-graph"></i> Report</button>
+      <button class="tb-btn accent" onclick="openModal('addSessionModal')"><i class="bi bi-plus-lg"></i> Add Session</button>
+      <div class="notif-btn" onclick="toast('3 new notifications','info')">
+        <i class="bi bi-bell"></i><div class="dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ══ PANEL: DASHBOARD ══════════════════════════ -->
+    <div class="panel active" id="panel-dashboard">
+      <!-- Stats -->
+      <div class="stat-grid">
+        <div class="sc">
+          <div class="sc-ico" style="background:rgba(198,241,53,.1)">💪</div>
+          <div><div class="sc-val">12</div><div class="sc-lbl">Active Clients</div><div class="sc-chg up">↑ 2 this month</div></div>
+        </div>
+        <div class="sc">
+          <div class="sc-ico" style="background:rgba(96,165,250,.1)">📅</div>
+          <div><div class="sc-val">8</div><div class="sc-lbl">Sessions Today</div><div class="sc-chg" style="color:var(--muted)">3 remaining</div></div>
+        </div>
+        <div class="sc">
+          <div class="sc-ico" style="background:rgba(74,222,128,.1)">⭐</div>
+          <div><div class="sc-val">4.8</div><div class="sc-lbl">Avg Rating</div><div class="sc-chg up">↑ 0.2 this week</div></div>
+        </div>
+        <div class="sc">
+          <div class="sc-ico" style="background:rgba(251,191,36,.1)">🏆</div>
+          <div><div class="sc-val">94%</div><div class="sc-lbl">Retention Rate</div><div class="sc-chg up">Top 5%</div></div>
+        </div>
+        <div class="sc">
+          <div class="sc-ico" style="background:rgba(248,113,113,.1)">🔥</div>
+          <div><div class="sc-val">47</div><div class="sc-lbl">Sessions/Month</div><div class="sc-chg up">↑ 6 vs last</div></div>
+        </div>
+        <div class="sc">
+          <div class="sc-ico" style="background:rgba(167,139,250,.1)">💰</div>
+          <div><div class="sc-val">₹48k</div><div class="sc-lbl">Monthly Revenue</div><div class="sc-chg up">↑ 12%</div></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Today's Sessions -->
+        <div class="fitcard">
+          <div class="fitcard-title"><span><i class="bi bi-clock-fill" style="color:var(--accent)"></i>Today's Sessions</span>
+            <span class="rbadge rb-blue">8 total</span></div>
+          <div id="todaySessions"></div>
+        </div>
+
+        <!-- Weekly Chart -->
+        <div class="fitcard">
+          <div class="fitcard-title"><span><i class="bi bi-bar-chart-fill" style="color:var(--info)"></i>Weekly Sessions</span></div>
+          <div class="chart-wrap"><canvas id="weeklyChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Alerts -->
+        <div class="fitcard">
+          <div class="fitcard-title"><span><i class="bi bi-bell-fill" style="color:var(--warn)"></i>Alerts & Reminders</span></div>
+          <div class="alert-item warn">
+            <i class="bi bi-exclamation-triangle-fill" style="color:var(--warn);font-size:1rem;margin-top:1px"></i>
+            <div><div style="font-size:.82rem;font-weight:600">Priya Sharma — Missed 3 sessions</div><div style="font-size:.72rem;color:var(--muted);margin-top:2px">Last active: 5 days ago</div></div>
+          </div>
+          <div class="alert-item info">
+            <i class="bi bi-info-circle-fill" style="color:var(--info);font-size:1rem;margin-top:1px"></i>
+            <div><div style="font-size:.82rem;font-weight:600">Arjun Mehta — Program ends in 3 days</div><div style="font-size:.72rem;color:var(--muted);margin-top:2px">Renewal due March 15</div></div>
+          </div>
+          <div class="alert-item success">
+            <i class="bi bi-trophy-fill" style="color:var(--success);font-size:1rem;margin-top:1px"></i>
+            <div><div style="font-size:.82rem;font-weight:600">Neha Singh — Hit her goal weight! 🎉</div><div style="font-size:.72rem;color:var(--muted);margin-top:2px">Lost 8kg in 12 weeks</div></div>
+          </div>
+          <div class="alert-item info">
+            <i class="bi bi-calendar-check" style="color:var(--info);font-size:1rem;margin-top:1px"></i>
+            <div><div style="font-size:.82rem;font-weight:600">New client onboarding — Vikram Nair</div><div style="font-size:.72rem;color:var(--muted);margin-top:2px">Assessment scheduled 2pm today</div></div>
+          </div>
+        </div>
+
+        <!-- Top Clients -->
+        <div class="fitcard">
+          <div class="fitcard-title"><span><i class="bi bi-star-fill" style="color:var(--gold)"></i>Top Performing Clients</span></div>
+          <div id="topClients"></div>
+        </div>
+      </div>
+    </div><!-- /dashboard -->
+
+    <!-- ══ PANEL: SCHEDULE ══════════════════════════ -->
+    <div class="panel" id="panel-schedule">
+      <div class="fitcard" style="margin-bottom:18px;">
+        <div class="fitcard-title">
+          <span><i class="bi bi-calendar-week-fill" style="color:var(--accent)"></i>Week of March 10–16, 2026</span>
+          <div style="display:flex;gap:8px;">
+            <button class="tb-btn" onclick="toast('Navigated to previous week','info')"><i class="bi bi-chevron-left"></i></button>
+            <button class="tb-btn" onclick="toast('Navigated to next week','info')"><i class="bi bi-chevron-right"></i></button>
+            <button class="tb-btn accent" onclick="openModal('addSessionModal')"><i class="bi bi-plus-lg"></i> Session</button>
+          </div>
+        </div>
+        <div class="sched-grid" id="schedGrid"></div>
+      </div>
+
+      <div class="twrap">
+        <div class="twrap-hd">
+          <div class="twrap-title"><i class="bi bi-list-ul" style="color:var(--accent)"></i>Upcoming Sessions</div>
+          <button class="tb-btn accent" onclick="openModal('addSessionModal')"><i class="bi bi-plus-lg"></i> Schedule</button>
+        </div>
+        <table class="ftable">
+          <thead><tr><th>Client</th><th>Date & Time</th><th>Type</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="upcomingSessionsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: CLIENTS ══════════════════════════ -->
+    <div class="panel" id="panel-clients">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input class="search-inp" type="text" placeholder="Search clients…" oninput="filterClients(this.value)"/>
+          </div>
+          <select class="form-select-dark" style="width:150px;padding:7px 12px;border-radius:9px;" onchange="filterClientsByGoal(this.value)">
+            <option value="">All Goals</option>
+            <option>Fat Loss</option>
+            <option>Muscle Gain</option>
+            <option>Endurance</option>
+            <option>Rehab</option>
+          </select>
+        </div>
+        <button class="tb-btn accent" onclick="openModal('addClientModal')"><i class="bi bi-person-plus-fill"></i> Add Client</button>
+      </div>
+
+      <!-- Client Cards -->
+      <div class="client-grid" id="clientCards"></div>
+
+      <!-- Client Table -->
+      <div class="twrap">
+        <div class="twrap-hd">
+          <div class="twrap-title"><i class="bi bi-people-fill" style="color:var(--accent)"></i>All Clients</div>
+          <span class="rbadge rb-green" id="clientCount">12 Active</span>
+        </div>
+        <table class="ftable">
+          <thead><tr><th>Client</th><th>Goal</th><th>Program</th><th>Sessions</th><th>Progress</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="clientsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: PROGRESS ══════════════════════════ -->
+    <div class="panel" id="panel-progress">
+      <div class="two-col" style="margin-bottom:18px;">
+        <div class="fitcard">
+          <div class="fitcard-title"><span><i class="bi bi-graph-up-arrow" style="color:var(--accent)"></i>Client Progress Overview</span></div>
+          <div class="chart-wrap"><canvas id="progressChart"></canvas></div>
+        </div>
+        <div class="fitcard">
+          <div class="fitcard-title"><span><i class="bi bi-pie-chart-fill" style="color:var(--info)"></i>Goal Distribution</span></div>
+          <div class="chart-wrap"><canvas id="goalChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="twrap">
+        <div class="twrap-hd">
+          <div class="twrap-title"><i class="bi bi-bar-chart-steps" style="color:var(--accent)"></i>Individual Progress Reports</div>
+          <select class="form-select-dark" style="width:180px;padding:6px 10px;border-radius:8px;">
+            <option>All Time</option><option>This Month</option><option>This Week</option>
+          </select>
+        </div>
+        <table class="ftable">
+          <thead><tr><th>Client</th><th>Goal</th><th>Completion</th><th>Workouts Done</th><th>Weight Change</th><th>Trend</th></tr></thead>
+          <tbody id="progressTable"></tbody>
+        </table>
+      </div>
+
+      <div id="progressBars" style="margin-top:4px;"></div>
+    </div>
+
+    <!-- ══ PANEL: WORKOUT PLANS ══════════════════════ -->
+    <div class="panel" id="panel-workouts">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input class="search-inp" type="text" placeholder="Search plans…"/>
+          </div>
+          <select class="form-select-dark" style="width:150px;padding:7px 12px;border-radius:9px;">
+            <option>All Levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+          </select>
+        </div>
+        <button class="tb-btn accent" onclick="openModal('addPlanModal')"><i class="bi bi-plus-lg"></i> Create Plan</button>
+      </div>
+      <div class="plan-grid" id="planCards"></div>
+
+      <div class="twrap">
+        <div class="twrap-hd">
+          <div class="twrap-title"><i class="bi bi-lightning-fill" style="color:var(--accent)"></i>All Workout Plans</div>
+          <button class="tb-btn accent" onclick="openModal('addPlanModal')"><i class="bi bi-plus-lg"></i> New Plan</button>
+        </div>
+        <table class="ftable">
+          <thead><tr><th>Plan Name</th><th>Level</th><th>Duration</th><th>Days/Week</th><th>Clients</th><th>Focus</th><th>Actions</th></tr></thead>
+          <tbody id="plansTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: NUTRITION PLANS ══════════════════ -->
+    <div class="panel" id="panel-nutrition">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+        <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;">Nutrition Plans <span style="font-family:'DM Sans';font-weight:400;font-size:.8rem;color:var(--muted)">(6 plans)</span></div>
+        <button class="tb-btn accent" onclick="openModal('addNutrModal')"><i class="bi bi-plus-lg"></i> Create Plan</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:22px;" id="nutrCards"></div>
+
+      <div class="twrap">
+        <div class="twrap-hd"><div class="twrap-title"><i class="bi bi-egg-fried" style="color:var(--accent)"></i>Nutrition Plan Details</div></div>
+        <table class="ftable">
+          <thead><tr><th>Plan</th><th>Goal</th><th>Calories</th><th>Protein</th><th>Carbs</th><th>Fats</th><th>Clients</th><th>Actions</th></tr></thead>
+          <tbody id="nutrTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: PROFILE ══════════════════════════ -->
+    <div class="panel" id="panel-profile">
+      <div class="profile-hero">
+        <div class="profile-av-lg">RV</div>
+        <div style="flex:1">
+          <div class="profile-name">Rahul Verma</div>
+          <div class="profile-title">Certified Personal Trainer · Strength & Conditioning Specialist</div>
+          <div class="profile-tags">
+            <span class="profile-tag">💪 Strength Training</span>
+            <span class="profile-tag">🏃 HIIT</span>
+            <span class="profile-tag">🥗 Sports Nutrition</span>
+            <span class="profile-tag">🩹 Injury Rehab</span>
+            <span class="profile-tag">⭐ 4.8 Rating</span>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div class="ps-item"><div class="ps-val">12</div><div class="ps-lbl">Clients</div></div>
+          <div class="ps-item"><div class="ps-val">47</div><div class="ps-lbl">Sessions/mo</div></div>
+          <div class="ps-item"><div class="ps-val">94%</div><div class="ps-lbl">Retention</div></div>
+          <div class="ps-item"><div class="ps-val">3yr</div><div class="ps-lbl">Experience</div></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="fitcard">
+          <div class="fitcard-title"><span><i class="bi bi-person-lines-fill" style="color:var(--accent)"></i>Personal Information</span>
+            <button class="xbtn xbtn-e" onclick="toast('Edit mode enabled','info')"><i class="bi bi-pencil"></i> Edit</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div><div class="form-label-dark">Full Name</div><input class="form-control-dark" value="Rahul Verma" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;"/></div>
+            <div><div class="form-label-dark">Email</div><input class="form-control-dark" value="rahul@fitpro.in" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;"/></div>
+            <div><div class="form-label-dark">Phone</div><input class="form-control-dark" value="+91 98765 43210" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;"/></div>
+            <div><div class="form-label-dark">City</div><input class="form-control-dark" value="Mumbai, India" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;"/></div>
+            <div><div class="form-label-dark">Specialisation</div><input class="form-control-dark" value="Strength & Conditioning" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;"/></div>
+            <div><div class="form-label-dark">Experience</div><input class="form-control-dark" value="3 Years" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;"/></div>
+            <div style="grid-column:1/-1"><div class="form-label-dark">Bio</div><textarea class="form-control-dark" rows="3" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;resize:none;">Certified trainer specialising in strength, HIIT, and body recomposition. Passionate about sustainable fitness and evidence-based training methods.</textarea></div>
+          </div>
+          <button class="tb-btn accent" style="margin-top:16px;border-radius:9px;" onclick="toast('Profile saved successfully!','success')"><i class="bi bi-check-lg"></i> Save Changes</button>
+        </div>
+
+        <div>
+          <div class="fitcard" style="margin-bottom:16px;">
+            <div class="fitcard-title"><span><i class="bi bi-award-fill" style="color:var(--gold)"></i>Certifications</span>
+              <button class="xbtn xbtn-e" onclick="toast('Add certification','info')"><i class="bi bi-plus"></i> Add</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;" id="certList">
+              <div style="background:var(--card2);border-radius:9px;padding:12px;display:flex;align-items:center;gap:10px;">
+                <div style="width:36px;height:36px;background:rgba(245,158,11,.12);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🏅</div>
+                <div><div style="font-weight:600;font-size:.83rem;">NSCA-CPT</div><div style="font-size:.71rem;color:var(--muted);">National Strength & Conditioning Association · 2022</div></div>
+              </div>
+              <div style="background:var(--card2);border-radius:9px;padding:12px;display:flex;align-items:center;gap:10px;">
+                <div style="width:36px;height:36px;background:rgba(96,165,250,.12);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🎖️</div>
+                <div><div style="font-weight:600;font-size:.83rem;">Precision Nutrition L1</div><div style="font-size:.71rem;color:var(--muted);">Precision Nutrition · 2023</div></div>
+              </div>
+              <div style="background:var(--card2);border-radius:9px;padding:12px;display:flex;align-items:center;gap:10px;">
+                <div style="width:36px;height:36px;background:rgba(74,222,128,.12);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">📜</div>
+                <div><div style="font-weight:600;font-size:.83rem;">First Aid & CPR</div><div style="font-size:.71rem;color:var(--muted);">Red Cross India · 2024</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fitcard">
+            <div class="fitcard-title"><span><i class="bi bi-shield-lock-fill" style="color:var(--info)"></i>Security</span></div>
+            <button class="tb-btn" style="width:100%;justify-content:center;margin-bottom:8px;" onclick="toast('Password reset email sent','success')"><i class="bi bi-key-fill"></i> Change Password</button>
+            <button class="tb-btn" style="width:100%;justify-content:center;" onclick="toast('2FA enabled','success')"><i class="bi bi-phone-fill"></i> Enable 2FA</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ══════════════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════════════ -->
+
+<!-- Add Session Modal -->
+<div class="modal fade" id="addSessionModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-calendar-plus" style="color:var(--accent);margin-right:8px"></i>Schedule Session</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div style="grid-column:1/-1"><div class="form-label-dark">Client</div>
+            <select class="form-select-dark" style="padding:9px 12px;width:100%;border-radius:9px;outline:none;">
+              <option>Arjun Mehta</option><option>Priya Sharma</option><option>Neha Singh</option><option>Vikram Nair</option>
+            </select></div>
+          <div><div class="form-label-dark">Date</div><input type="date" class="form-control-dark" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" value="2026-03-10"/></div>
+          <div><div class="form-label-dark">Time</div><input type="time" class="form-control-dark" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" value="10:00"/></div>
+          <div><div class="form-label-dark">Duration (min)</div>
+            <select class="form-select-dark" style="padding:9px 12px;width:100%;border-radius:9px;outline:none;">
+              <option>30</option><option>45</option><option selected>60</option><option>90</option>
+            </select></div>
+          <div><div class="form-label-dark">Session Type</div>
+            <select class="form-select-dark" style="padding:9px 12px;width:100%;border-radius:9px;outline:none;">
+              <option>Strength Training</option><option>HIIT</option><option>Cardio</option><option>Assessment</option><option>Yoga/Flex</option>
+            </select></div>
+          <div style="grid-column:1/-1"><div class="form-label-dark">Notes</div>
+            <textarea class="form-control-dark" rows="2" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;resize:none;" placeholder="Session goals, focus areas…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="tb-btn" data-bs-dismiss="modal">Cancel</button>
+        <button class="tb-btn accent" onclick="toast('Session scheduled!','success');closeModal('addSessionModal')">Schedule Session</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Client Modal -->
+<div class="modal fade" id="addClientModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-person-plus-fill" style="color:var(--accent);margin-right:8px"></i>Add New Client</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div><div class="form-label-dark">Full Name</div><input class="form-control-dark" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" placeholder="e.g. Arjun Mehta"/></div>
+          <div><div class="form-label-dark">Email</div><input class="form-control-dark" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" placeholder="client@email.com"/></div>
+          <div><div class="form-label-dark">Phone</div><input class="form-control-dark" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" placeholder="+91 XXXXX XXXXX"/></div>
+          <div><div class="form-label-dark">Age</div><input class="form-control-dark" type="number" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" placeholder="25"/></div>
+          <div><div class="form-label-dark">Weight (kg)</div><input class="form-control-dark" type="number" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" placeholder="70"/></div>
+          <div><div class="form-label-dark">Height (cm)</div><input class="form-control-dark" type="number" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" placeholder="175"/></div>
+          <div><div class="form-label-dark">Primary Goal</div>
+            <select class="form-select-dark" style="padding:9px 12px;width:100%;border-radius:9px;outline:none;">
+              <option>Fat Loss</option><option>Muscle Gain</option><option>Endurance</option><option>Body Recomp</option><option>Rehab</option>
+            </select></div>
+          <div><div class="form-label-dark">Fitness Level</div>
+            <select class="form-select-dark" style="padding:9px 12px;width:100%;border-radius:9px;outline:none;">
+              <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+            </select></div>
+          <div style="grid-column:1/-1"><div class="form-label-dark">Medical Notes / Injuries</div>
+            <textarea class="form-control-dark" rows="2" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;resize:none;" placeholder="Any injuries, health conditions, medications…"></textarea>
+          </div>
+          <div><div class="form-label-dark">Assign Workout Plan</div>
+            <select class="form-select-dark" style="padding:9px 12px;width:100%;border-radius:9px;outline:none;">
+              <option>-- None --</option><option>Power Athlete 6W</option><option>Fat Burn Cardio</option><option>Beginner Starter</option>
+            </select></div>
+          <div><div class="form-label-dark">Assign Nutrition Plan</div>
+            <select class="form-select-dark" style="padding:9px 12px;width:100%;border-radius:9px;outline:none;">
+              <option>-- None --</option><option>Lean Bulk 2800kcal</option><option>Cut Phase 1800kcal</option><option>Maintenance 2200kcal</option>
+            </select></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="tb-btn" data-bs-dismiss="modal">Cancel</button>
+        <button class="tb-btn accent" onclick="toast('Client added successfully!','success');closeModal('addClientModal')">Add Client</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Workout Plan Modal -->
+<div class="modal fade" id="addPlanModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-lightning-fill" style="color:var(--accent);margin-right:8px"></i>Create Workout Plan</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div style="grid-column:1/-1"><div class="form-label-dark">Plan Name</div><input class="form-control-dark" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" placeholder="e.g. Power Athlete 8 Week"/></div>
+          <div><div class="form-label-dark">Difficulty</div>
+            <select class="form-select-dark" style="padding:9px 12px;width:100%;border-radius:9px;outline:none;">
+              <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+            </select></div>
+          <div><div class="form-label-dark">Duration (weeks)</div><input class="form-control-dark" type="number" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" placeholder="8"/></div>
+          <div><div class="form-label-dark">Days / Week</div>
+            <select class="form-select-dark" style="padding:9px 12px;width:100%;border-radius:9px;outline:none;">
+              <option>3</option><option>4</option><option>5</option><option>6</option>
+            </select></div>
+          <div><div class="form-label-dark">Focus Area</div>
+            <select class="form-select-dark" style="padding:9px 12px;width:100%;border-radius:9px;outline:none;">
+              <option>Strength</option><option>Hypertrophy</option><option>Fat Loss</option><option>Endurance</option><option>Full Body</option>
+            </select></div>
+          <div style="grid-column:1/-1"><div class="form-label-dark">Description</div>
+            <textarea class="form-control-dark" rows="2" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;resize:none;" placeholder="Describe the plan goals and structure…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="tb-btn" data-bs-dismiss="modal">Cancel</button>
+        <button class="tb-btn accent" onclick="toast('Workout plan created!','success');closeModal('addPlanModal')">Create Plan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Nutrition Plan Modal -->
+<div class="modal fade" id="addNutrModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-egg-fried" style="color:var(--accent);margin-right:8px"></i>Create Nutrition Plan</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div style="grid-column:1/-1"><div class="form-label-dark">Plan Name</div><input class="form-control-dark" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" placeholder="e.g. Lean Bulk 2800kcal"/></div>
+          <div><div class="form-label-dark">Goal</div>
+            <select class="form-select-dark" style="padding:9px 12px;width:100%;border-radius:9px;outline:none;">
+              <option>Muscle Gain</option><option>Fat Loss</option><option>Maintenance</option><option>Recomp</option>
+            </select></div>
+          <div><div class="form-label-dark">Daily Calories</div><input class="form-control-dark" type="number" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" placeholder="2800"/></div>
+          <div><div class="form-label-dark">Protein (g)</div><input class="form-control-dark" type="number" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" placeholder="180"/></div>
+          <div><div class="form-label-dark">Carbs (g)</div><input class="form-control-dark" type="number" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;" placeholder="300"/></div>
+          <div style="grid-column:1/-1"><div class="form-label-dark">Notes</div>
+            <textarea class="form-control-dark" rows="2" style="padding:8px 12px;width:100%;border-radius:9px;outline:none;resize:none;" placeholder="Food preferences, restrictions, meal timing…"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="tb-btn" data-bs-dismiss="modal">Cancel</button>
+        <button class="tb-btn accent" onclick="toast('Nutrition plan created!','success');closeModal('addNutrModal')">Create Plan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-box" id="toastBox"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// ════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════
+const CLIENTS = [
+  { id:1, name:'Arjun Mehta',   goal:'Muscle Gain',  plan:'Power Athlete 6W',    sessions:24, completion:82, weight:'-2kg', status:'active',  avatar:'AM', trend:'up' },
+  { id:2, name:'Priya Sharma',  goal:'Fat Loss',     plan:'Fat Burn Cardio',     sessions:18, completion:55, weight:'-5kg', status:'inactive',avatar:'PS', trend:'down' },
+  { id:3, name:'Neha Singh',    goal:'Fat Loss',     plan:'HIIT + Nutrition',    sessions:36, completion:96, weight:'-8kg', status:'active',  avatar:'NS', trend:'up' },
+  { id:4, name:'Vikram Nair',   goal:'Endurance',    plan:'Run Ready 8W',        sessions:10, completion:40, weight:'+1kg', status:'active',  avatar:'VN', trend:'up' },
+  { id:5, name:'Simran Kaur',   goal:'Muscle Gain',  plan:'Hypertrophy Pro',     sessions:28, completion:78, weight:'+4kg', status:'active',  avatar:'SK', trend:'up' },
+  { id:6, name:'Rohit Dubey',   goal:'Rehab',        plan:'Post-Injury Protocol',sessions:15, completion:65, weight: '0kg', status:'active',  avatar:'RD', trend:'stable' },
+  { id:7, name:'Ananya Patel',  goal:'Body Recomp',  plan:'Recomp 12W',          sessions:32, completion:88, weight:'-3kg', status:'active',  avatar:'AP', trend:'up' },
+  { id:8, name:'Karan Verma',   goal:'Fat Loss',     plan:'Cut Phase',           sessions:20, completion:70, weight:'-6kg', status:'active',  avatar:'KV', trend:'up' },
+  { id:9, name:'Deepa Nair',    goal:'Endurance',    plan:'Cardio Base',         sessions:12, completion:50, weight:'-1kg', status:'pending', avatar:'DN', trend:'stable' },
+  { id:10,name:'Mohit Sharma',  goal:'Muscle Gain',  plan:'Beginner Gains',      sessions:8,  completion:35, weight:'+2kg', status:'active',  avatar:'MS', trend:'up' },
+  { id:11,name:'Ritu Agarwal',  goal:'Fat Loss',     plan:'HIIT + Nutrition',    sessions:22, completion:74, weight:'-4kg', status:'active',  avatar:'RA', trend:'up' },
+  { id:12,name:'Sahil Joshi',   goal:'Muscle Gain',  plan:'Power Athlete 6W',    sessions:16, completion:60, weight:'+3kg', status:'active',  avatar:'SJ', trend:'up' },
+];
+
+const SESSIONS_TODAY = [
+  { time:'7:00 AM', client:'Arjun Mehta',  type:'Strength Training', duration:'60 min', status:'done' },
+  { time:'8:30 AM', client:'Neha Singh',   type:'HIIT',              duration:'45 min', status:'done' },
+  { time:'10:00 AM',client:'Simran Kaur',  type:'Hypertrophy',       duration:'60 min', status:'done' },
+  { time:'11:30 AM',client:'Karan Verma',  type:'Cardio',            duration:'45 min', status:'done' },
+  { time:'1:00 PM', client:'Rohit Dubey',  type:'Rehab Session',     duration:'45 min', status:'done' },
+  { time:'2:00 PM', client:'Vikram Nair',  type:'Assessment',        duration:'60 min', status:'upcoming' },
+  { time:'4:00 PM', client:'Ananya Patel', type:'Recomp Training',   duration:'60 min', status:'upcoming' },
+  { time:'6:00 PM', client:'Ritu Agarwal', type:'HIIT',              duration:'45 min', status:'upcoming' },
+];
+
+const WORKOUT_PLANS = [
+  { name:'Power Athlete 6W',      level:'Advanced',     weeks:6, days:5, clients:3, focus:'Strength',    color:'#c6f135' },
+  { name:'Fat Burn Cardio',       level:'Beginner',     weeks:8, days:4, clients:2, focus:'Fat Loss',    color:'#f87171' },
+  { name:'Hypertrophy Pro',       level:'Intermediate', weeks:10,days:5, clients:2, focus:'Hypertrophy', color:'#60a5fa' },
+  { name:'Run Ready 8W',          level:'Beginner',     weeks:8, days:4, clients:1, focus:'Endurance',   color:'#4ade80' },
+  { name:'HIIT + Nutrition',      level:'Intermediate', weeks:6, days:4, clients:2, focus:'Fat Loss',    color:'#fbbf24' },
+  { name:'Post-Injury Protocol',  level:'Beginner',     weeks:12,days:3, clients:1, focus:'Rehab',       color:'#a78bfa' },
+  { name:'Recomp 12W',            level:'Advanced',     weeks:12,days:5, clients:1, focus:'Recomp',      color:'#f97316' },
+  { name:'Beginner Gains',        level:'Beginner',     weeks:8, days:3, clients:1, focus:'Strength',    color:'#06b6d4' },
+];
+
+const NUTR_PLANS = [
+  { name:'Lean Bulk 2800kcal',    goal:'Muscle Gain',  kcal:2800, protein:200, carbs:320, fat:75,  clients:3 },
+  { name:'Cut Phase 1800kcal',    goal:'Fat Loss',     kcal:1800, protein:180, carbs:160, fat:55,  clients:4 },
+  { name:'Maintenance 2200kcal',  goal:'Maintenance',  kcal:2200, protein:150, carbs:250, fat:65,  clients:2 },
+  { name:'Recomp 2000kcal',       goal:'Recomp',       kcal:2000, protein:190, carbs:200, fat:55,  clients:1 },
+  { name:'Endurance Fuel 2600',   goal:'Endurance',    kcal:2600, protein:160, carbs:340, fat:65,  clients:1 },
+  { name:'Rehab Recovery 2100',   goal:'Rehab',        kcal:2100, protein:170, carbs:220, fat:65,  clients:1 },
+];
+
+const SCHED_DATA = {
+  Mon:  [{ name:'Arjun Mehta',  time:'7:00 AM',  color:'' },     { name:'Simran Kaur', time:'11:00 AM', color:'blue' }],
+  Tue:  [{ name:'Neha Singh',   time:'8:30 AM',  color:'red' },  { name:'Karan Verma', time:'5:00 PM',  color:'gold' }],
+  Wed:  [{ name:'Arjun Mehta',  time:'7:00 AM',  color:'' },     { name:'Vikram Nair', time:'2:00 PM',  color:'blue' }, { name:'Ananya Patel', time:'4:00 PM', color:'green' }],
+  Thu:  [{ name:'Rohit Dubey',  time:'9:00 AM',  color:'red' },  { name:'Ritu Agarwal',time:'6:00 PM',  color:'gold' }],
+  Fri:  [{ name:'Simran Kaur',  time:'8:00 AM',  color:'' },     { name:'Neha Singh',  time:'10:00 AM', color:'green' }, { name:'Mohit Sharma', time:'5:00 PM', color:'blue' }],
+  Sat:  [{ name:'Priya Sharma', time:'9:00 AM',  color:'red' },  { name:'Sahil Joshi', time:'11:00 AM', color:'' }],
+  Sun:  [],
+};
+
+// ════════════════════════════════════════════════
+// PANEL NAVIGATION
+// ════════════════════════════════════════════════
+const PANEL_TITLES = {
+  dashboard:'My Dashboard', schedule:'Schedule', clients:'My Clients',
+  progress:'Progress Reports', workouts:'Workout Plans',
+  nutrition:'Nutrition Plans', profile:'My Profile',
+};
+const PANEL_ICONS = {
+  dashboard:'bi-grid-1x2-fill', schedule:'bi-calendar3',
+  clients:'bi-people-fill', progress:'bi-graph-up-arrow',
+  workouts:'bi-lightning-fill', nutrition:'bi-egg-fried',
+  profile:'bi-person-badge-fill',
+};
+
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tnav').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('topbarTitle').innerHTML = `<i class="bi ${PANEL_ICONS[id]||''}" style="color:var(--accent)"></i>${PANEL_TITLES[id]||id}`;
+  // Lazy render charts
+  if (id === 'progress' && !window._progressChartDone) { renderProgressChart(); window._progressChartDone = true; }
+}
+
+// ════════════════════════════════════════════════
+// RENDER: TODAY'S SESSIONS
+// ════════════════════════════════════════════════
+function renderTodaySessions() {
+  const el = document.getElementById('todaySessions');
+  el.innerHTML = SESSIONS_TODAY.map(s => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+      <div style="width:60px;font-size:.72rem;color:var(--muted);flex-shrink:0;">${s.time}</div>
+      <div style="flex:1;">
+        <div style="font-size:.82rem;font-weight:600;">${s.client}</div>
+        <div style="font-size:.7rem;color:var(--muted);">${s.type} · ${s.duration}</div>
+      </div>
+      <span class="rbadge ${s.status==='done'?'rb-green':'rb-blue'}">${s.status==='done'?'Done':'Upcoming'}</span>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════
+// RENDER: TOP CLIENTS
+// ════════════════════════════════════════════════
+function renderTopClients() {
+  const top = [...CLIENTS].sort((a,b) => b.completion - a.completion).slice(0,5);
+  const el  = document.getElementById('topClients');
+  el.innerHTML = top.map((c,i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;${i<4?'border-bottom:1px solid var(--border);':''}">
+      <div style="width:18px;font-size:.78rem;color:var(--muted);text-align:center;">${i+1}</div>
+      <div class="av av-sm">${c.avatar}</div>
+      <div style="flex:1;">
+        <div style="font-size:.82rem;font-weight:600;">${c.name}</div>
+        <div class="prog-bar" style="width:120px;margin-top:4px;"><div class="prog-fill" style="width:${c.completion}%;background:var(--accent);"></div></div>
+      </div>
+      <div style="font-size:.8rem;font-weight:700;color:var(--accent);">${c.completion}%</div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════
+// RENDER: WEEKLY CHART
+// ════════════════════════════════════════════════
+function renderWeeklyChart() {
+  const ctx = document.getElementById('weeklyChart').getContext('2d');
+  new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      datasets:[{
+        label:'Sessions',
+        data:[3,2,3,2,3,2,0],
+        backgroundColor:'rgba(198,241,53,.7)',
+        borderColor:'#c6f135',
+        borderWidth:1,
+        borderRadius:6,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ grid:{ color:'rgba(255,255,255,.04)' }, ticks:{ color:'#666', font:{ family:'DM Sans', size:11 } } },
+        y:{ grid:{ color:'rgba(255,255,255,.04)' }, ticks:{ color:'#666', font:{ family:'DM Sans', size:11 }, stepSize:1 }, beginAtZero:true }
+      }
+    }
+  });
+}
+
+// ════════════════════════════════════════════════
+// RENDER: SCHEDULE
+// ════════════════════════════════════════════════
+function renderSchedule() {
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const todayIdx = 2; // Wednesday
+  const el = document.getElementById('schedGrid');
+  el.innerHTML = days.map((d,i) => `
+    <div class="sched-day ${i===todayIdx?'today':''}">
+      <div class="sched-day-hd">${d}${i===todayIdx?' · Today':''}</div>
+      ${(SCHED_DATA[d]||[]).map(s=>`
+        <div class="sched-slot ${s.color}">
+          <div class="sched-slot-name">${s.name.split(' ')[0]}</div>
+          <div class="sched-slot-time">${s.time}</div>
+        </div>`).join('')}
+      ${(SCHED_DATA[d]||[]).length===0?`<div style="font-size:.7rem;color:var(--muted2);margin-top:6px;">Rest day</div>`:''}
+    </div>`).join('');
+
+  // Upcoming sessions table
+  const upcoming = SESSIONS_TODAY.filter(s=>s.status==='upcoming');
+  document.getElementById('upcomingSessionsTable').innerHTML = SESSIONS_TODAY.map(s=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="av av-sm">${s.client.split(' ').map(w=>w[0]).join('')}</div>${s.client}</div></td>
+      <td>Mar 10, ${s.time}</td>
+      <td>${s.type}</td>
+      <td>${s.duration}</td>
+      <td><span class="rbadge ${s.status==='done'?'rb-green':'rb-blue'}">${s.status==='done'?'Completed':'Upcoming'}</span></td>
+      <td style="display:flex;gap:6px;">
+        <button class="xbtn xbtn-e" onclick="toast('Session edited','info')"><i class="bi bi-pencil"></i></button>
+        <button class="xbtn xbtn-d" onclick="toast('Session removed','success')"><i class="bi bi-trash3"></i></button>
+      </td>
+    </tr>`).join('');
+}
+
+// ════════════════════════════════════════════════
+// RENDER: CLIENT CARDS & TABLE
+// ════════════════════════════════════════════════
+function renderClients(data) {
+  data = data || CLIENTS;
+  // Cards (first 6)
+  document.getElementById('clientCards').innerHTML = data.slice(0,6).map(c=>`
+    <div class="client-card">
+      <div class="cc-top">
+        <div class="av">${c.avatar}</div>
+        <div style="flex:1"><div class="cc-name">${c.name}</div><div class="cc-goal">${c.goal}</div></div>
+        <span class="rbadge ${c.status==='active'?'rb-green':c.status==='pending'?'rb-yellow':'rb-red'}">${c.status}</span>
+      </div>
+      <div class="cc-stats">
+        <div class="cc-stat"><div class="cc-sv">${c.sessions}</div><div class="cc-sl">Sessions</div></div>
+        <div class="cc-stat"><div class="cc-sv">${c.weight}</div><div class="cc-sl">Weight Δ</div></div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-bottom:4px;"><span>Completion</span><span style="color:var(--accent)">${c.completion}%</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${c.completion}%;background:var(--accent);"></div></div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="xbtn xbtn-e" style="flex:1;justify-content:center" onclick="toast('Viewing ${c.name}','info')"><i class="bi bi-eye"></i> View</button>
+        <button class="xbtn xbtn-b" style="flex:1;justify-content:center" onclick="toast('Message sent','success')"><i class="bi bi-chat-dots"></i> Message</button>
+      </div>
+    </div>`).join('');
+
+  // Table
+  document.getElementById('clientsTable').innerHTML = data.map(c=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:9px;"><div class="av av-sm">${c.avatar}</div>${c.name}</div></td>
+      <td>${c.goal}</td>
+      <td style="font-size:.77rem;">${c.plan}</td>
+      <td>${c.sessions}</td>
+      <td style="min-width:120px;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <div class="prog-bar" style="flex:1;"><div class="prog-fill" style="width:${c.completion}%;background:${c.completion>75?'var(--success)':c.completion>50?'var(--accent)':'var(--warn)'}"></div></div>
+          <span style="font-size:.72rem;color:var(--muted)">${c.completion}%</span>
+        </div>
+      </td>
+      <td><span class="rbadge ${c.status==='active'?'rb-green':c.status==='pending'?'rb-yellow':'rb-red'}">${c.status}</span></td>
+      <td style="display:flex;gap:5px;">
+        <button class="xbtn xbtn-e" onclick="toast('Viewing ${c.name}','info')"><i class="bi bi-eye"></i></button>
+        <button class="xbtn xbtn-b" onclick="toast('Message sent','success')"><i class="bi bi-chat"></i></button>
+        <button class="xbtn xbtn-d" onclick="toast('Removed client','success')"><i class="bi bi-trash3"></i></button>
+      </td>
+    </tr>`).join('');
+}
+
+function filterClients(q) {
+  const filtered = CLIENTS.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.goal.toLowerCase().includes(q.toLowerCase()));
+  renderClients(filtered);
+}
+function filterClientsByGoal(g) {
+  const filtered = g ? CLIENTS.filter(c=>c.goal===g) : CLIENTS;
+  renderClients(filtered);
+}
+
+// ════════════════════════════════════════════════
+// RENDER: PROGRESS
+// ════════════════════════════════════════════════
+function renderProgressChart() {
+  // Line chart
+  const ctx1 = document.getElementById('progressChart').getContext('2d');
+  new Chart(ctx1, {
+    type:'line',
+    data:{
+      labels:['Jan','Feb','Mar','Apr','May','Jun','Jul'],
+      datasets:[
+        { label:'Avg Completion %', data:[55,62,68,72,78,84,88], borderColor:'#c6f135', backgroundColor:'rgba(198,241,53,.08)', tension:.4, fill:true, pointBackgroundColor:'#c6f135' },
+        { label:'Sessions/mo', data:[30,35,38,42,44,47,50], borderColor:'#60a5fa', backgroundColor:'rgba(96,165,250,.06)', tension:.4, fill:true, pointBackgroundColor:'#60a5fa' },
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ labels:{ color:'#888', font:{family:'DM Sans',size:11} } } },
+      scales:{
+        x:{ grid:{color:'rgba(255,255,255,.04)'}, ticks:{color:'#666',font:{family:'DM Sans',size:11}} },
+        y:{ grid:{color:'rgba(255,255,255,.04)'}, ticks:{color:'#666',font:{family:'DM Sans',size:11}}, beginAtZero:true }
+      }
+    }
+  });
+
+  // Doughnut
+  const ctx2 = document.getElementById('goalChart').getContext('2d');
+  new Chart(ctx2, {
+    type:'doughnut',
+    data:{
+      labels:['Fat Loss','Muscle Gain','Endurance','Rehab','Recomp'],
+      datasets:[{ data:[4,4,2,1,1], backgroundColor:['#f87171','#c6f135','#60a5fa','#a78bfa','#f97316'], borderWidth:0, hoverOffset:8 }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'68%',
+      plugins:{ legend:{ position:'right', labels:{ color:'#888', font:{family:'DM Sans',size:11}, padding:14 } } }
+    }
+  });
+
+  // Progress table
+  document.getElementById('progressTable').innerHTML = CLIENTS.map(c=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="av av-sm">${c.avatar}</div>${c.name}</div></td>
+      <td>${c.goal}</td>
+      <td style="min-width:130px;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <div class="prog-bar" style="width:90px;"><div class="prog-fill" style="width:${c.completion}%;background:${c.completion>75?'var(--success)':'var(--accent)'}"></div></div>
+          <span style="font-size:.72rem">${c.completion}%</span>
+        </div>
+      </td>
+      <td>${c.sessions}</td>
+      <td style="font-weight:600;color:${c.weight.startsWith('-')?'var(--success)':c.weight==='+0kg'?'var(--muted)':'var(--warn)'}">${c.weight}</td>
+      <td><span style="font-size:1rem;">${c.trend==='up'?'📈':c.trend==='down'?'📉':'➡️'}</span></td>
+    </tr>`).join('');
+}
+
+// ════════════════════════════════════════════════
+// RENDER: WORKOUT PLANS
+// ════════════════════════════════════════════════
+function renderWorkoutPlans() {
+  const levelColor = { 'Beginner':'#4ade80','Intermediate':'#fbbf24','Advanced':'#f87171' };
+  document.getElementById('planCards').innerHTML = WORKOUT_PLANS.map(p=>`
+    <div class="plan-card">
+      <span class="plan-badge" style="background:${levelColor[p.level]||'#888'}22;color:${levelColor[p.level]||'#888'}">${p.level}</span>
+      <div class="plan-title">${p.name}</div>
+      <div class="plan-meta">${p.weeks} weeks · ${p.days} days/week · ${p.focus}</div>
+      <div class="plan-bar">
+        <div class="plan-bar-label"><span>${p.clients} client${p.clients!==1?'s':''}</span><span style="color:var(--accent)">${p.clients}/5 slots</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${p.clients/5*100}%;background:${p.color};"></div></div>
+      </div>
+      <div style="display:flex;gap:7px;margin-top:12px;">
+        <button class="xbtn xbtn-e" style="flex:1;justify-content:center" onclick="toast('Editing plan','info')"><i class="bi bi-pencil"></i> Edit</button>
+        <button class="xbtn xbtn-b" style="flex:1;justify-content:center" onclick="toast('Plan duplicated','success')"><i class="bi bi-copy"></i> Copy</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('plansTable').innerHTML = WORKOUT_PLANS.map(p=>`
+    <tr>
+      <td style="font-weight:600">${p.name}</td>
+      <td><span class="rbadge" style="background:${levelColor[p.level]||'#888'}22;color:${levelColor[p.level]||'#888'}">${p.level}</span></td>
+      <td>${p.weeks}w</td>
+      <td>${p.days}x/wk</td>
+      <td>${p.clients}</td>
+      <td><span class="rbadge rb-accent">${p.focus}</span></td>
+      <td style="display:flex;gap:5px;">
+        <button class="xbtn xbtn-e" onclick="toast('Editing plan','info')"><i class="bi bi-pencil"></i></button>
+        <button class="xbtn xbtn-b" onclick="toast('Plan assigned','success')"><i class="bi bi-person-plus"></i></button>
+        <button class="xbtn xbtn-d" onclick="toast('Plan deleted','success')"><i class="bi bi-trash3"></i></button>
+      </td>
+    </tr>`).join('');
+}
+
+// ════════════════════════════════════════════════
+// RENDER: NUTRITION PLANS
+// ════════════════════════════════════════════════
+function renderNutritionPlans() {
+  const goalColor = { 'Muscle Gain':'#c6f135','Fat Loss':'#f87171','Maintenance':'#60a5fa','Recomp':'#f97316','Endurance':'#4ade80','Rehab':'#a78bfa' };
+  document.getElementById('nutrCards').innerHTML = NUTR_PLANS.map(p=>`
+    <div class="nutr-card">
+      <div class="nutr-top">
+        <div class="nutr-name">${p.name}</div>
+        <span class="rbadge" style="background:${goalColor[p.goal]||'#888'}22;color:${goalColor[p.goal]||'#888'}">${p.goal}</span>
+      </div>
+      <div class="nutr-meta">${p.clients} client${p.clients!==1?'s':''} · ${p.kcal} kcal/day</div>
+      <div class="nutr-macro">
+        <div class="macro-pill"><div class="macro-val" style="color:#f87171">${p.protein}g</div><div class="macro-lbl">Protein</div></div>
+        <div class="macro-pill"><div class="macro-val" style="color:#60a5fa">${p.carbs}g</div><div class="macro-lbl">Carbs</div></div>
+        <div class="macro-pill"><div class="macro-val" style="color:#fbbf24">${Math.round(p.kcal-p.protein*4-p.carbs*4)/9}g</div><div class="macro-lbl">Fats</div></div>
+      </div>
+      <div style="display:flex;gap:7px;margin-top:12px;">
+        <button class="xbtn xbtn-e" style="flex:1;justify-content:center" onclick="toast('Editing nutrition plan','info')"><i class="bi bi-pencil"></i> Edit</button>
+        <button class="xbtn xbtn-b" style="flex:1;justify-content:center" onclick="toast('Plan assigned','success')"><i class="bi bi-person-plus"></i> Assign</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('nutrTable').innerHTML = NUTR_PLANS.map(p=>`
+    <tr>
+      <td style="font-weight:600">${p.name}</td>
+      <td><span class="rbadge" style="background:${goalColor[p.goal]||'#888'}22;color:${goalColor[p.goal]||'#888'}">${p.goal}</span></td>
+      <td>${p.kcal}</td>
+      <td style="color:#f87171;font-weight:600">${p.protein}g</td>
+      <td style="color:#60a5fa;font-weight:600">${p.carbs}g</td>
+      <td style="color:#fbbf24;font-weight:600">${Math.round(p.kcal-p.protein*4-p.carbs*4)/9}g</td>
+      <td>${p.clients}</td>
+      <td style="display:flex;gap:5px;">
+        <button class="xbtn xbtn-e" onclick="toast('Editing plan','info')"><i class="bi bi-pencil"></i></button>
+        <button class="xbtn xbtn-b" onclick="toast('Plan assigned','success')"><i class="bi bi-person-plus"></i></button>
+        <button class="xbtn xbtn-d" onclick="toast('Plan deleted','success')"><i class="bi bi-trash3"></i></button>
+      </td>
+    </tr>`).join('');
+}
+
+// ════════════════════════════════════════════════
+// MODAL HELPERS
+// ════════════════════════════════════════════════
+function openModal(id) {
+  const m = new bootstrap.Modal(document.getElementById(id));
+  m.show();
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  bootstrap.Modal.getInstance(el)?.hide();
+}
+
+// ════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════
+function toast(msg, type='info') {
+  const icons = { success:'✅', error:'❌', info:'ℹ️', warn:'⚠️' };
+  const box   = document.getElementById('toastBox');
+  const t     = document.createElement('div');
+  t.className = `toast-item ${type}`;
+  t.innerHTML = `<span class="toast-ico">${icons[type]||'ℹ️'}</span>${msg}`;
+  box.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity .4s'; setTimeout(()=>t.remove(),400); }, 3200);
+}
+
+// ════════════════════════════════════════════════
+// THEME TOGGLE
+// ════════════════════════════════════════════════
+function buildThemeBtn() {
+  const btn = document.createElement('button');
+  btn.id = 'themeToggleBtn';
+  btn.innerHTML = '☀️';
+  btn.title = 'Toggle theme';
+  btn.onclick = () => {
+    const cur  = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('fitpro_theme', next);
+    btn.innerHTML = next === 'dark' ? '☀️' : '🌙';
+  };
+  document.body.appendChild(btn);
+}
+
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  // Date in topbar
+  document.getElementById('topbarSub').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  // Render all panels
+  renderTodaySessions();
+  renderTopClients();
+  renderWeeklyChart();
+  renderSchedule();
+  renderClients();
+  renderWorkoutPlans();
+  renderNutritionPlans();
+  buildThemeBtn();
+});
+</script>
+</body>
+</html>

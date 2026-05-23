@@ -1,0 +1,171 @@
+/* ============================================================
+   FITPRO – dashboard.css  (Dashboard-specific styles)
+   ============================================================ */
+
+/* ── STATS GRID ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 15px; padding: 22px;
+  position: relative; overflow: hidden;
+  transition: border-color .2s, transform .2s;
+}
+.stat-card:hover { border-color: rgba(200,245,59,.28); transform: translateY(-2px); }
+.stat-icon {
+  width: 42px; height: 42px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; margin-bottom: 16px;
+}
+.stat-val {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 2rem; font-weight: 800; letter-spacing: 0; line-height: 1; margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.stat-label { color: var(--muted); font-size: .78rem; }
+.stat-change {
+  position: absolute; top: 18px; right: 16px;
+  font-size: .7rem; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+}
+.stat-change.up   { background: rgba(200,245,59,.12); color: var(--lime); }
+.stat-change.down { background: rgba(231,76,60,.12);  color: #ff8080; }
+
+/* ── QUICK ACTIONS ── */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.quick-btn {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 13px; padding: 16px 8px;
+  text-align: center; cursor: pointer;
+  transition: all .2s; display: block;
+}
+.quick-btn:hover {
+  border-color: rgba(200,245,59,.35);
+  background: var(--lime-dim);
+  transform: translateY(-2px);
+}
+.quick-icon { font-size: 1.5rem; margin-bottom: 6px; }
+.quick-label { font-size: .7rem; font-weight: 600; color: var(--muted); }
+.quick-btn:hover .quick-label { color: var(--lime); }
+
+/* ── 3-COLUMN DASH GRID ── */
+.dash-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 320px;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+/* ── WORKOUT CHECKLIST ── */
+.workout-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 0; border-bottom: 1px solid var(--border);
+}
+.workout-item:last-child { border-bottom: none; }
+.workout-num {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--card2); display: flex; align-items: center; justify-content: center;
+  font-family: 'Bebas Neue', sans-serif; font-size: .95rem; color: var(--lime);
+  flex-shrink: 0;
+}
+.workout-info { flex: 1; min-width: 0; }
+.workout-name { font-size: .88rem; font-weight: 600; }
+.workout-sets { font-size: .74rem; color: var(--muted); }
+.workout-check {
+  width: 26px; height: 26px; border: 2px solid var(--border);
+  border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s;
+}
+.workout-check.done { background: var(--lime); border-color: var(--lime); color: var(--dark); }
+
+/* ── BMI CARD ── */
+.bmi-circle-wrap { display: flex; justify-content: center; padding: 14px 0 10px; }
+.bmi-circle {
+  width: 130px; height: 130px; border-radius: 50%;
+  border: 3px solid var(--lime);
+  background: var(--lime-dim);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.bmi-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.8rem; color: var(--lime); line-height: 1;
+}
+.bmi-lbl { font-size: .68rem; color: var(--muted); }
+.bmi-cat { text-align: center; font-weight: 600; color: var(--lime); margin-bottom: 12px; font-size: .9rem; }
+.bmi-bar-track {
+  height: 5px; background: var(--border); border-radius: 5px; overflow: hidden; margin-bottom: 6px;
+}
+.bmi-bar-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #3498db, var(--lime), #f39c12, #e74c3c);
+  border-radius: 5px; transition: width .4s ease;
+}
+.bmi-legend {
+  display: flex; justify-content: space-between;
+  font-size: .64rem; color: var(--muted); margin-bottom: 12px;
+}
+
+/* ── WEEK / STREAK GRID ── */
+.week-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 5px; margin-bottom: 6px;
+}
+.week-day {
+  aspect-ratio: 1; border-radius: 5px;
+  background: var(--card2); border: 1px solid var(--border);
+  transition: all .2s;
+}
+.week-day.active  { background: var(--lime); border-color: var(--lime); }
+.week-day.partial { background: rgba(200,245,59,.35); border-color: rgba(200,245,59,.4); }
+.week-labels {
+  display: flex; justify-content: space-between;
+  font-size: .64rem; color: var(--muted);
+}
+
+/* ── WATER ROW ── */
+.water-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.water-glass {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: var(--card2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: .82rem; transition: all .2s;
+}
+.water-glass.filled { background: rgba(52,152,219,.6); border-color: #3498db; }
+
+/* ── MACRO PILLS ── */
+.macro-pills { display: flex; gap: 8px; margin-top: 10px; justify-content: center; }
+.macro-pill {
+  padding: 5px 14px; border-radius: 100px;
+  font-size: .8rem; font-weight: 600;
+}
+.macro-pill.blue   { background: rgba(52,152,219,.15);  color: #3498db; }
+.macro-pill.orange { background: rgba(243,156,18,.15);  color: #f39c12; }
+.macro-pill.red    { background: rgba(231,76,60,.15);   color: #e74c3c; }
+
+/* ── TDEE ── */
+.tdee-display {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.5rem; color: var(--lime);
+  text-align: center; line-height: 1; padding: 12px 0;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1300px) {
+  .dash-grid-3  { grid-template-columns: 1fr 1fr; }
+  .stats-grid   { grid-template-columns: repeat(2, 1fr); }
+  .quick-grid   { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 900px) {
+  .dash-grid-3  { grid-template-columns: 1fr; }
+  .quick-grid   { grid-template-columns: repeat(4, 1fr); }
+}

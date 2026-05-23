@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FitPro – Exercise Library</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <style>
+    :root,[data-theme="dark"]{--bg:#080808;--surface:#111;--card:#171717;--card2:#1d1d1d;--border:#252525;--border2:#2e2e2e;--accent:#c6f135;--accent2:#a8d424;--accent-glow:rgba(198,241,53,.13);--glow:rgba(198,241,53,.18);--text:#efefef;--muted:#666;}
+    [data-theme="light"]{--bg:#f2f5ee;--surface:#fff;--card:#fff;--card2:#f0f4ea;--border:#dde5d4;--border2:#cdd7c4;--accent:#6a9a00;--accent2:#547a00;--accent-glow:rgba(90,140,0,.1);--glow:rgba(90,140,0,.12);--text:#1a1a1a;--muted:#888;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg)!important;color:var(--text)!important;font-family:'DM Sans',sans-serif;display:flex;min-height:100vh;transition:background .3s,color .2s;}
+    .sidebar{width:240px;height:100vh;overflow-y:auto;background:#0a0a0a!important;border-right:1px solid var(--border);position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;}
+    .logo-wrap{padding:20px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+    .logo-box{width:34px;height:34px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900;color:#000;}
+    .logo-txt{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--text);}
+    .logo-txt span{color:var(--accent);}
+    .nav-group{padding:14px 14px 4px;font-size:.6rem;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);font-weight:600;}
+    .nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:var(--muted);text-decoration:none;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;}
+    .nav-a:hover{color:var(--text);background:rgba(255,255,255,.05);}
+    .nav-a.active{color:var(--accent);background:var(--glow);}
+    .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+    .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border-radius:10px;}
+    .user-av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+    .main{margin-left:240px;flex:1;padding:36px 40px;background:var(--bg)!important;}
+    .ph{margin-bottom:28px;}
+    .pt{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;margin-bottom:6px;}
+    .pt span{color:var(--accent);}
+    .ps{color:var(--muted);font-size:.9rem;}
+    .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px;}
+    .sw{position:relative;flex:1;min-width:220px;}
+    .sw i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);}
+    .si{width:100%;background:var(--card);border:1px solid var(--border2);border-radius:11px;padding:11px 14px 11px 38px;color:var(--text);font-size:.86rem;outline:none;transition:.2s;}
+    .si:focus{border-color:var(--accent);}
+    .cs{background:var(--card);border:1px solid var(--border2);color:var(--muted);border-radius:11px;padding:11px 14px;font-size:.82rem;outline:none;cursor:pointer;}
+    .cs:focus{border-color:var(--accent);}
+    .mtabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px;}
+    .mt{background:var(--card2);border:1px solid var(--border2);color:var(--muted);border-radius:20px;padding:7px 16px;font-size:.79rem;cursor:pointer;transition:.18s;font-family:'DM Sans',sans-serif;}
+    .mt:hover{color:var(--text);}
+    .mt.active{background:var(--accent);color:#000;font-weight:700;border-color:var(--accent);}
+    .cl{font-size:.82rem;color:var(--muted);margin-bottom:16px;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;}
+    .ec{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:.22s;position:relative;}
+    .ec:hover{transform:translateY(-5px);border-color:#2e2e2e;box-shadow:0 16px 48px rgba(0,0,0,.55);}
+    .et{height:185px;overflow:hidden;position:relative;background:#111;}
+    .et img{width:100%;height:100%;object-fit:cover;transition:transform .45s;display:block;}
+    .ec:hover .et img{transform:scale(1.08);}
+    .etg{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,.72) 100%);}
+    .db{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:20px;font-size:.65rem;font-weight:700;z-index:2;}
+    .d1{background:rgba(74,222,128,.92);color:#000;}
+    .d2{background:rgba(251,191,36,.92);color:#000;}
+    .d3{background:rgba(248,113,113,.92);color:#000;}
+    .tp{position:absolute;bottom:10px;right:10px;width:38px;height:38px;border-radius:50%;background:var(--accent);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;opacity:0;transform:scale(.8);transition:.22s;}
+    .ec:hover .tp{opacity:1;transform:scale(1);}
+    .tp i{color:#000;font-size:1rem;margin-left:2px;}
+    .tp:hover{transform:scale(1.12)!important;box-shadow:0 0 18px rgba(198,241,53,.5);}
+    .eb{padding:15px;}
+    .en{font-family:'Syne',sans-serif;font-weight:700;font-size:.96rem;margin-bottom:4px;}
+    .em{font-size:.74rem;color:var(--accent);font-weight:600;margin-bottom:6px;}
+    .ed{font-size:.78rem;color:var(--muted);line-height:1.5;margin-bottom:11px;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    .ef{display:flex;align-items:center;justify-content:space-between;}
+    .etags{display:flex;gap:5px;flex-wrap:wrap;}
+    .etag{background:var(--card2);border:1px solid var(--border2);border-radius:6px;padding:2px 8px;font-size:.65rem;color:var(--muted);}
+    .ifb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:4rem;background:linear-gradient(135deg,#111,#1a1a1a);}
+    /* Detail Modal */
+    .mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1000;align-items:flex-start;justify-content:center;padding:24px;overflow-y:auto;}
+    .mov.open{display:flex;}
+    .mb{background:var(--card);border:1px solid var(--border);border-radius:22px;max-width:680px;width:100%;margin:auto;overflow:hidden;}
+    .mh{height:240px;overflow:hidden;position:relative;}
+    .mh img{width:100%;height:100%;object-fit:cover;display:block;}
+    .mhg{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.1),rgba(0,0,0,.68));}
+    .mcl{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.65);border:none;border-radius:50%;width:36px;height:36px;color:#fff;cursor:pointer;z-index:10;font-size:.95rem;display:flex;align-items:center;justify-content:center;}
+    .mcl:hover{background:#000;}
+    .mhi{position:absolute;bottom:16px;left:20px;right:20px;}
+    .mtt{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:3px;}
+    .mts{font-size:.82rem;color:var(--accent);font-weight:600;}
+    .mbd{padding:24px;}
+    .ir{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+    .ip{background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;font-size:.76rem;text-align:center;flex:1;min-width:80px;}
+    .ipv{font-family:'Syne',sans-serif;font-weight:700;color:var(--accent);font-size:.96rem;display:block;margin-bottom:2px;}
+    .sl{font-size:.68rem;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin-bottom:12px;font-weight:700;}
+    .sp{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #1e1e1e;font-size:.84rem;color:var(--muted);line-height:1.6;}
+    .sp:last-child{border:none;}
+    .sn{width:27px;height:27px;border-radius:50%;background:var(--accent);color:#000;font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+    .byt{display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(135deg,#ff0000,#cc0000);border:none;border-radius:11px;padding:13px 24px;color:#fff;font-size:.9rem;font-weight:700;cursor:pointer;width:100%;margin-top:20px;transition:.2s;font-family:'DM Sans',sans-serif;}
+    .byt:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,0,0,.35);}
+    /* YT Modal */
+    .yov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:2000;align-items:center;justify-content:center;padding:20px;}
+    .yov.open{display:flex;}
+    .ybx{background:#0a0a0a;border:1px solid #222;border-radius:18px;overflow:hidden;width:100%;max-width:860px;}
+    .yhdr{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#111;border-bottom:1px solid #222;}
+    .yn{font-family:'Syne',sans-serif;font-size:.96rem;font-weight:700;color:#fff;}
+    .ycl{background:none;border:none;color:#555;font-size:1.4rem;cursor:pointer;line-height:1;}
+    .ycl:hover{color:#fff;}
+    .ywrap{position:relative;padding-bottom:56.25%;}
+    .ywrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none;}
+    .ynote{padding:10px 18px;font-size:.76rem;color:var(--muted);background:#0a0a0a;display:flex;align-items:center;gap:6px;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+    .ec{animation:fadeUp .32s ease both;}
+    ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-box">⚡</div>
+    <div class="logo-txt">Fit<span>Pro</span></div>
+  </div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a active" href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sf">
+    <div class="uc">
+      <div class="uav" id="uAv">U</div>
+      <div><div style="font-size:.82rem;font-weight:600;" id="uNm">User</div><div style="font-size:.7rem;color:var(--muted);">Member</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="ph">
+    <div class="pt">Exercise <span>Library</span></div>
+    <div class="ps">36 exercises — real photos, step-by-step guide &amp; YouTube video tutorials</div>
+  </div>
+  <div class="toolbar">
+    <div class="sw"><i class="bi bi-search"></i><input class="si" id="sIn" placeholder="Search exercises, muscles, equipment…" oninput="renderEx()"/></div>
+    <select class="cs" id="eqF" onchange="renderEx()">
+      <option value="">All Equipment</option>
+      <option value="No Equipment">No Equipment</option>
+      <option value="Dumbbells">Dumbbells</option>
+      <option value="Barbell">Barbell</option>
+      <option value="Machine">Machine</option>
+      <option value="Cable">Cable</option>
+    </select>
+    <select class="cs" id="dF" onchange="renderEx()">
+      <option value="">All Levels</option>
+      <option value="1">Beginner</option>
+      <option value="2">Intermediate</option>
+      <option value="3">Advanced</option>
+    </select>
+  </div>
+  <div class="mtabs">
+    <button class="mt active" onclick="setM('',this)">All</button>
+    <button class="mt" onclick="setM('Chest',this)">Chest</button>
+    <button class="mt" onclick="setM('Back',this)">Back</button>
+    <button class="mt" onclick="setM('Shoulders',this)">Shoulders</button>
+    <button class="mt" onclick="setM('Biceps',this)">Biceps</button>
+    <button class="mt" onclick="setM('Triceps',this)">Triceps</button>
+    <button class="mt" onclick="setM('Legs',this)">Legs</button>
+    <button class="mt" onclick="setM('Core',this)">Core</button>
+    <button class="mt" onclick="setM('Cardio',this)">Cardio</button>
+    <button class="mt" onclick="setM('Full Body',this)">Full Body</button>
+  </div>
+  <div class="cl" id="cl"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- Detail Modal -->
+<div class="mov" id="dM">
+  <div class="mb">
+    <div class="mh">
+      <img id="mPh" src="" alt="" onerror="this.style.display='none';document.getElementById('mFb').style.display='flex'"/>
+      <div class="ifb" id="mFb" style="position:absolute;inset:0;display:none;"></div>
+      <div class="mhg"></div>
+      <button class="mcl" onclick="closeD()"><i class="bi bi-x-lg"></i></button>
+      <div class="mhi"><div class="mtt" id="mTi"></div><div class="mts" id="mSu"></div></div>
+    </div>
+    <div class="mbd">
+      <div class="ir" id="mIr"></div>
+      <div class="sl">Step-by-Step Instructions</div>
+      <div id="mSt"></div>
+      <button class="byt" onclick="openYT()"><i class="bi bi-youtube"></i> Watch Full Video Tutorial on YouTube</button>
+    </div>
+  </div>
+</div>
+
+<!-- YT Modal -->
+<div class="yov" id="yM">
+  <div class="ybx">
+    <div class="yhdr">
+      <div class="yn" id="yNm">Tutorial</div>
+      <button class="ycl" onclick="closeYT()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="ywrap"><iframe id="yFr" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe></div>
+    <div class="ynote"><i class="bi bi-wifi"></i> Requires internet connection. Videos hosted on YouTube.</div>
+  </div>
+</div>
+
+<script>
+const EX=[
+{id:1,name:'Push-Up',muscle:'Chest',equip:'No Equipment',diff:1,sets:'3×12–15',rest:'60s',cal:8,photo:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=700&q=80',ytId:'IODxDxX7oi4',desc:'Classic bodyweight chest exercise working pecs, triceps and anterior deltoids.',steps:['Start in high plank: hands shoulder-width, body straight head to heel.','Lower chest to floor, elbows at 45° — not flared.','Keep core braced; hips must not sag or pike.','Press back explosively to full arm extension.','Breathe in going down, out on the push.'],tags:['Beginner','Bodyweight','Chest']},
+{id:2,name:'Bench Press',muscle:'Chest',equip:'Barbell',diff:2,sets:'4×8–10',rest:'90s',cal:10,photo:'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700&q=80',ytId:'vcBig73ojpE',desc:'Gold-standard chest builder — loads the entire pectoral region with heavy resistance.',steps:['Lie flat, grip barbell slightly wider than shoulders.','Unrack and lower slowly to mid-chest in 3 seconds.','Feet flat, slight arch, shoulder blades pinched.','Drive bar up in a slight arc, not straight up.','Never bounce the bar off your chest.'],tags:['Intermediate','Barbell','Chest','Mass']},
+{id:3,name:'Incline Dumbbell Press',muscle:'Chest',equip:'Dumbbells',diff:2,sets:'3×10–12',rest:'75s',cal:9,photo:'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=700&q=80',ytId:'8iPEnn-ltC8',desc:'Targets the upper chest for full, three-dimensional pectoral development.',steps:['Set bench to 30–45°. Sit with dumbbells on thighs.','Press to full extension above the upper chest.','Elbows at 75° — not flared nor pinned.','Feel the stretch fully at the bottom.','Squeeze pecs hard at the top.'],tags:['Intermediate','Dumbbells','Upper Chest']},
+{id:4,name:'Chest Dips',muscle:'Chest',equip:'No Equipment',diff:2,sets:'3×8–12',rest:'75s',cal:9,photo:'https://images.unsplash.com/photo-1598971457999-ca4ef48a9a71?w=700&q=80',ytId:'2z8JmcrW-As',desc:'Bodyweight dip with a forward lean to bias the lower pecs over the triceps.',steps:['Grip parallel bars and press to straight-arm support.','Lean torso forward 20–30° throughout the movement.','Lower until shoulders drop just below elbow level.','Press back powerfully while maintaining forward lean.','Add a weight belt to progress past bodyweight.'],tags:['Intermediate','Bodyweight','Lower Chest']},
+{id:5,name:'Cable Fly',muscle:'Chest',equip:'Cable',diff:2,sets:'3×12–15',rest:'60s',cal:7,photo:'https://images.unsplash.com/photo-1652363722833-509b3aac287b?w=700&q=80',ytId:'Iwe6AmxVf7o',desc:'Constant-tension isolation fly for maximum chest stretch and peak contraction.',steps:['Set pulleys to chest height on both cable stations.','Stand centred, step forward, one handle in each hand.','Arc hands together with a slight fixed elbow bend.','Squeeze pecs hard at the centre for 1–2 seconds.','Return slowly — feel every fibre stretch.'],tags:['Intermediate','Cable','Isolation']},
+{id:6,name:'Pull-Up',muscle:'Back',equip:'No Equipment',diff:2,sets:'4×6–10',rest:'90s',cal:10,photo:'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=700&q=80',ytId:'eGo4IYlbE5g',desc:'The king of lat exercises — builds width, bicep strength, and grip endurance.',steps:['Hang from bar, overhand grip, hands shoulder-width.','Pull shoulder blades down and together to initiate.','Drive elbows down and back until chin clears the bar.','Squeeze lats at the top for 1 second.','Lower in exactly 3 seconds.'],tags:['Intermediate','Bodyweight','Back']},
+{id:7,name:'Barbell Row',muscle:'Back',equip:'Barbell',diff:2,sets:'4×8–10',rest:'90s',cal:11,photo:'https://images.unsplash.com/photo-1517963879433-6ad2b056d712?w=700&q=80',ytId:'G8l_8chR5BE',desc:'Heavy compound row for back thickness — rhomboids, traps, and rear deltoids.',steps:['Hinge to 45° with a flat back and soft knees.','Overhand grip just outside shoulder-width.','Drive elbows past your torso toward your hips.','Squeeze shoulder blades at peak contraction.','Lower in 3 seconds, maintaining the hinge.'],tags:['Intermediate','Barbell','Thickness']},
+{id:8,name:'Lat Pulldown',muscle:'Back',equip:'Machine',diff:1,sets:'4×10–12',rest:'75s',cal:9,photo:'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=700&q=80',ytId:'CAwf7n6Luuc',desc:'Cable machine pull-down targeting lat width — the beginner-friendly pull-up alternative.',steps:['Lock thighs firmly under the knee pads.','Wide overhand grip — hands 6" outside shoulders.','Lean back 10° and pull bar to your upper chest.','Elbows travel down and back — no shrugging.','Return slowly to full overhead stretch.'],tags:['Beginner','Machine','Lats']},
+{id:9,name:'Deadlift',muscle:'Back',equip:'Barbell',diff:3,sets:'4×5–6',rest:'3 min',cal:15,photo:'https://images.unsplash.com/photo-1603287681836-b174ce5074c2?w=700&q=80',ytId:'op9kVnSso6Q',desc:'The total-body king lift — loads the entire posterior chain from traps to hamstrings.',steps:['Bar over mid-foot, hip-width stance, overhand grip.','Flat back, lats engaged, chest tall.','Push the floor away — legs and hips rise together.','Bar drags close to shins all the way up.','Lockout at hips, then hinge back down.'],tags:['Advanced','Barbell','Posterior Chain']},
+{id:10,name:'Seated Cable Row',muscle:'Back',equip:'Cable',diff:1,sets:'3×12',rest:'60s',cal:8,photo:'https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=700&q=80',ytId:'GZbfZ033f74',desc:'Mid-back thickness builder with constant cable tension throughout the pull.',steps:['Sit tall, feet braced on platform.','Hold handle with both hands, torso upright.','Pull handle to your lower chest.','Squeeze shoulder blades at the top.','Return arms to full forward stretch.'],tags:['Beginner','Cable','Mid-Back']},
+{id:11,name:'Overhead Press',muscle:'Shoulders',equip:'Barbell',diff:2,sets:'4×8',rest:'90s',cal:10,photo:'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=700&q=80',ytId:'2yjwXTZbrDM',desc:'Best compound shoulder builder — loads all three deltoid heads with heavy weight.',steps:['Barbell at collarbone height, grip just outside shoulders.','Brace core hard — ribs down, neutral spine.','Press bar straight overhead; lean back slightly at lockout.','Lower under control back to collarbone.','Wrists stay straight throughout.'],tags:['Intermediate','Barbell','Shoulders']},
+{id:12,name:'Lateral Raise',muscle:'Shoulders',equip:'Dumbbells',diff:1,sets:'4×12–15',rest:'60s',cal:6,photo:'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=700&q=80',ytId:'3VcKaXpzqRo',desc:'Medial deltoid isolation — the primary exercise for building shoulder width.',steps:['Dumbbells at sides, slight elbow bend fixed throughout.','Raise arms laterally until parallel to the floor.','Lead with elbows — pinkies higher than thumbs.','Hold 1 second at top. No shrugging.','Lower in 3 seconds — resist gravity.'],tags:['Beginner','Dumbbells','Isolation']},
+{id:13,name:'Face Pull',muscle:'Shoulders',equip:'Cable',diff:1,sets:'3×15',rest:'60s',cal:5,photo:'https://images.unsplash.com/photo-1594737625785-a6cbdabd333c?w=700&q=80',ytId:'rep-qVOkqgk',desc:'Essential rear delt work — critical for shoulder health and long-term posture.',steps:['Rope on high cable pulley. Step back, arms extended.','Pull rope toward your face, elbows above shoulders.','Separate the rope ends — thumbs toward ears.','Hold 1 second, squeezing rear delts.','Return slowly.'],tags:['Beginner','Cable','Rear Delts']},
+{id:14,name:'Arnold Press',muscle:'Shoulders',equip:'Dumbbells',diff:2,sets:'3×10',rest:'75s',cal:9,photo:'https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?w=700&q=80',ytId:'6Z15_WdXmVw',desc:'Rotation-based press hitting all three delt heads through the full range of motion.',steps:['Start with palms facing you at shoulder height.','Press up while rotating palms forward simultaneously.','Arms fully extended at top — palms facing away.','Reverse the rotation as you lower.','Keep movement slow and deliberate.'],tags:['Intermediate','Dumbbells','All Delts']},
+{id:15,name:'Barbell Curl',muscle:'Biceps',equip:'Barbell',diff:1,sets:'3×10–12',rest:'60s',cal:7,photo:'https://images.unsplash.com/photo-1548690312-e3b507d8c110?w=700&q=80',ytId:'ykJmrZ5v0Oo',desc:'Classic bicep mass builder — allows the heaviest load in any curl variation.',steps:['Stand tall, underhand grip, hands shoulder-width.','Elbows pinned at sides — they must not swing.','Curl bar to shoulder height, squeezing hard.','Pause 1 second at peak.','Lower over 3 seconds.'],tags:['Beginner','Barbell','Mass']},
+{id:16,name:'Hammer Curl',muscle:'Biceps',equip:'Dumbbells',diff:1,sets:'3×12',rest:'60s',cal:6,photo:'https://images.unsplash.com/photo-1604480132736-44c188fe4d20?w=700&q=80',ytId:'TwD-YGVP4Bk',desc:'Neutral-grip curl that builds the brachialis and forearms for overall arm thickness.',steps:['Hold dumbbells with neutral grip (thumbs forward).','Curl both arms simultaneously — thumbs stay up.','Elbows fixed at your sides throughout.','Squeeze hard at top, lower with control.','Can also be done alternating arms.'],tags:['Beginner','Dumbbells','Thickness']},
+{id:17,name:'Concentration Curl',muscle:'Biceps',equip:'Dumbbells',diff:1,sets:'3×12',rest:'60s',cal:5,photo:'https://images.unsplash.com/photo-1583454155184-870a1f63aebc?w=700&q=80',ytId:'0AUGkch3tzc',desc:'Seated isolation curl braced against your thigh — maximises biceps peak contraction.',steps:['Sit on bench, lean forward, back of elbow on inner thigh.','Curl dumbbell up slowly to shoulder level.','Squeeze hard at the top.','Lower fully for maximum stretch.','Complete all reps on one arm then switch.'],tags:['Beginner','Dumbbells','Peak']},
+{id:18,name:'Tricep Dips',muscle:'Triceps',equip:'No Equipment',diff:1,sets:'3×12–15',rest:'60s',cal:8,photo:'https://images.unsplash.com/photo-1616803689943-5601631c7fec?w=700&q=80',ytId:'6kALZikXxLc',desc:'Bodyweight dip with upright torso — isolates triceps by minimising chest involvement.',steps:['Hands on bench behind you, legs extended forward.','Keep torso upright — do NOT lean forward.','Lower by bending elbows to 90°; elbows point backward.','Press back to full extension.','Add weight plate on lap to progress.'],tags:['Beginner','Bodyweight','Triceps']},
+{id:19,name:'Skull Crusher',muscle:'Triceps',equip:'Barbell',diff:2,sets:'3×10–12',rest:'75s',cal:8,photo:'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700&q=80',ytId:'d_KZxkY_0cM',desc:'Lying barbell extension — one of the best mass builders for the tricep long head.',steps:['Lie on bench, narrow overhand grip on barbell.','Start with arms vertical, perpendicular to ceiling.','Hinge only at elbows — lower bar toward forehead.','Stop 1 inch above forehead. Keep elbows in.','Extend arms back to full lockout.'],tags:['Intermediate','Barbell','Mass']},
+{id:20,name:'Cable Pushdown',muscle:'Triceps',equip:'Cable',diff:1,sets:'3×12–15',rest:'60s',cal:6,photo:'https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=700&q=80',ytId:'2-LAMcpzODU',desc:'Cable isolation with constant tension — great for detailing the triceps.',steps:['Attach rope or bar to high pulley.','Stand close, elbows tucked at sides.','Push handle down until arms fully extended.','With rope: flare ends apart at the bottom.','Let elbows rise to full stretch at top.'],tags:['Beginner','Cable','Isolation']},
+{id:21,name:'Barbell Squat',muscle:'Legs',equip:'Barbell',diff:2,sets:'4×8',rest:'2 min',cal:14,photo:'https://images.unsplash.com/photo-1566241142559-40e1dab266c6?w=700&q=80',ytId:'bEv6CCg2BC8',desc:'The king of leg exercises — quads, glutes, hamstrings, and spinal erectors all loaded.',steps:['Bar on upper traps, feet shoulder-width, toes 15° out.','Big breath in and brace core like armour.','Push knees outward tracking over toes as you descend.','Squat until thighs break parallel.','Drive through heels, chest tall, on the way up.'],tags:['Intermediate','Barbell','Quads']},
+{id:22,name:'Romanian Deadlift',muscle:'Legs',equip:'Barbell',diff:2,sets:'3×10',rest:'90s',cal:11,photo:'https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=700&q=80',ytId:'jEy_czb3RKA',desc:'Hip hinge for hamstring and glute development — more stretch than any machine.',steps:['Stand holding barbell at hip height.','Push hips backward as you lower the bar along your legs.','Maintain a flat back — feel the hamstring stretch.','Lower only as far as flexibility allows.','Drive hips forward to return to standing.'],tags:['Intermediate','Barbell','Hamstrings']},
+{id:23,name:'Bulgarian Split Squat',muscle:'Legs',equip:'Dumbbells',diff:3,sets:'3×10 each',rest:'90s',cal:12,photo:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=700&q=80',ytId:'2C-uNgKwPLE',desc:'Unilateral quad and glute builder — exposes and corrects leg imbalances effectively.',steps:['Stand 2 ft in front of bench; rear foot elevated.','Hold dumbbells at sides or barbell on back.','Lower front knee toward floor — torso upright.','Front knee tracks over toes.','Push through front heel to return.'],tags:['Advanced','Dumbbells','Quads']},
+{id:24,name:'Leg Press',muscle:'Legs',equip:'Machine',diff:1,sets:'4×12',rest:'90s',cal:13,photo:'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=700&q=80',ytId:'IZxyjW7LYLM',desc:'Machine quad press allowing heavy loading with zero spinal compression.',steps:['Sit in machine, feet shoulder-width on platform.','Unlock safety and slowly bend knees to 90°.','Lower back must stay pressed into seat pad.','Drive through heels — not toes.','Stop just short of full lockout.'],tags:['Beginner','Machine','Quads']},
+{id:25,name:'Calf Raise',muscle:'Legs',equip:'No Equipment',diff:1,sets:'4×15–20',rest:'45s',cal:5,photo:'https://images.unsplash.com/photo-1597452485669-2c7bb5fef90d?w=700&q=80',ytId:'gwLzBJYoWlA',desc:'Essential calf developer for lower leg shape and ankle stability.',steps:['Stand on edge of step, heels hanging off.','Rise on balls of feet as high as possible.','Hold peak contraction for 1–2 seconds.','Lower slowly until heels drop below the step.','Full range is non-negotiable.'],tags:['Beginner','Bodyweight','Calves']},
+{id:26,name:'Plank',muscle:'Core',equip:'No Equipment',diff:1,sets:'3×30–60s',rest:'45s',cal:4,photo:'https://images.unsplash.com/photo-1566241832378-96d1e6b0ffb1?w=700&q=80',ytId:'ASdvSXt8IiQ',desc:'Foundational isometric core exercise — trains endurance in the full anterior chain.',steps:['Forearms on floor, elbows under shoulders, legs extended.','One straight line from head to heels — no sagging.','Brace abs as hard as if expecting a punch.','Squeeze glutes and quads to help hold position.','Breathe steadily; add 5 seconds each session.'],tags:['Beginner','Bodyweight','Core']},
+{id:27,name:'Hanging Leg Raise',muscle:'Core',equip:'No Equipment',diff:2,sets:'3×10–15',rest:'60s',cal:6,photo:'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=700&q=80',ytId:'hdng3vmclpY',desc:'Advanced lower abs movement — trains core in the most challenging position.',steps:['Hang from pull-up bar with a full dead hang.','Brace core before moving — eliminate swinging.','Raise both legs until parallel to floor.','Lower slowly in 3 seconds.','Tuck version (knees bent) is a good regression.'],tags:['Intermediate','Bodyweight','Lower Abs']},
+{id:28,name:'Bicycle Crunch',muscle:'Core',equip:'No Equipment',diff:1,sets:'3×20',rest:'45s',cal:5,photo:'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=700&q=80',ytId:'9FGilxCbdz8',desc:'Rotational crunch hitting rectus abdominis and obliques simultaneously.',steps:['Lie flat, fingers behind head, knees at 90°.','Crunch up and rotate — right elbow toward left knee.','Simultaneously extend right leg out straight.','Switch in a controlled pedaling rhythm.','Lower back stays pressed to floor.'],tags:['Beginner','Bodyweight','Abs']},
+{id:29,name:'Russian Twist',muscle:'Core',equip:'No Equipment',diff:1,sets:'3×20',rest:'45s',cal:5,photo:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=700&q=80',ytId:'wkD8rjkodUI',desc:'Seated rotation drill building powerful, functional oblique strength.',steps:['Sit with knees bent and feet slightly off floor.','Lean torso back to 45°.','Clasp hands or hold a plate at chest height.','Rotate torso side to side, touching floor each time.','Add dumbbell to significantly increase difficulty.'],tags:['Beginner','Bodyweight','Obliques']},
+{id:30,name:'Dead Bug',muscle:'Core',equip:'No Equipment',diff:1,sets:'3×10 each',rest:'45s',cal:4,photo:'https://images.unsplash.com/photo-1552196563-55cd4e45efb3?w=700&q=80',ytId:'4XLEnwUr1d8',desc:'Anti-extension stability drill — teaches breathing and lower back protection.',steps:['Lie on back, arms to ceiling, knees at 90°.','Press lower back into floor — maintain this the whole set.','Lower right arm and left leg simultaneously.','Return without losing lumbar contact. Switch sides.','Breathe out as limbs lower; breathe in as they return.'],tags:['Beginner','Bodyweight','Stability']},
+{id:31,name:'Burpee',muscle:'Cardio',equip:'No Equipment',diff:2,sets:'3×10',rest:'60s',cal:15,photo:'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=700&q=80',ytId:'dZgVxmf6jkA',desc:'The ultimate fat-burning full-body movement — cardiovascular and strength combined.',steps:['Squat and place hands on floor.','Jump feet back to a push-up position.','Perform one full push-up.','Jump feet back to squat position.','Explosively jump up with arms overhead.'],tags:['Intermediate','Bodyweight','Fat Burn']},
+{id:32,name:'Mountain Climber',muscle:'Cardio',equip:'No Equipment',diff:1,sets:'3×30s',rest:'45s',cal:12,photo:'https://images.unsplash.com/photo-1599058917765-a780eda07a3e?w=700&q=80',ytId:'nmwgirgXLYM',desc:'Plank-position running — combines core bracing with serious cardiovascular demand.',steps:['Start in high plank — hands under shoulders.','Drive right knee toward chest.','Quickly switch — right leg back, left knee forward.','Move at pace for cardio, slower for core training.','Hips must stay level.'],tags:['Beginner','Bodyweight','Cardio']},
+{id:33,name:'Jump Rope',muscle:'Cardio',equip:'No Equipment',diff:1,sets:'3×2 min',rest:'60s',cal:18,photo:'https://images.unsplash.com/photo-1562771379-eafdca7a02f8?w=700&q=80',ytId:'FJmRQ5iTXKE',desc:'Highest calorie-per-minute cardio tool — improves coordination and footwork.',steps:['Relaxed grip on handles; rope starts behind feet.','Swing overhead and jump just enough for rope to pass.','Land on balls of feet — cushion each landing.','Keep jumps small and efficient.','Progress to double-unders once rhythm is mastered.'],tags:['Beginner','Cardio','Fat Burn']},
+{id:34,name:'High Knees',muscle:'Cardio',equip:'No Equipment',diff:1,sets:'3×30s',rest:'45s',cal:13,photo:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=700&q=80',ytId:'tx5rgpDAJCI',desc:'Stationary sprint with exaggerated knee drive — ideal warm-up and cardio finisher.',steps:['Stand with feet hip-width apart.','Run in place driving each knee to hip height.','Pump arms hard to increase demand.','Land on balls of feet with each contact.','Stay tall — no hunching forward.'],tags:['Beginner','Bodyweight','Cardio']},
+{id:35,name:'Kettlebell Swing',muscle:'Full Body',equip:'Dumbbells',diff:2,sets:'4×15',rest:'75s',cal:14,photo:'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=700&q=80',ytId:'sSESeQAir2Y',desc:'Hip-hinge power movement — glutes, hamstrings, core and shoulders all working together.',steps:['Stand over kettlebell, feet shoulder-width, hinge to grip.','Hike bell between legs with a hip hinge — not a squat.','Drive hips forward explosively.','Bell floats to chest height from hip power alone.','Hinge back to receive the bell and reload.'],tags:['Intermediate','Dumbbells','Power']},
+{id:36,name:'Thruster',muscle:'Full Body',equip:'Barbell',diff:3,sets:'3×8',rest:'2 min',cal:16,photo:'https://images.unsplash.com/photo-1603287681836-b174ce5074c2?w=700&q=80',ytId:'BI8TiPGnRIo',desc:'Front squat into overhead press — trains every major muscle group in one rep.',steps:['Clean barbell to front rack position.','Squat to parallel keeping elbows up.','Use the squat drive to initiate the press.','Press bar to full overhead lockout as you stand.','Lower to front rack and immediately squat again.'],tags:['Advanced','Barbell','Full Body']},
+];
+
+let curM='', aYtId='', aYtNm='';
+
+function setM(m,btn){curM=m;document.querySelectorAll('.mt').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderEx();}
+
+function renderEx(){
+  const q=document.getElementById('sIn').value.toLowerCase();
+  const eq=document.getElementById('eqF').value;
+  const df=document.getElementById('dF').value;
+  let list=EX.filter(e=>{
+    if(curM&&e.muscle!==curM)return false;
+    if(eq&&e.equip!==eq)return false;
+    if(df&&String(e.diff)!==df)return false;
+    if(q&&!e.name.toLowerCase().includes(q)&&!e.muscle.toLowerCase().includes(q)&&!e.equip.toLowerCase().includes(q)&&!e.tags.join(' ').toLowerCase().includes(q))return false;
+    return true;
+  });
+  document.getElementById('cl').textContent=list.length+' exercise'+(list.length!==1?'s':'')+' found';
+  const dL=['','Beginner','Intermediate','Advanced'],dC=['','d1','d2','d3'];
+  document.getElementById('grid').innerHTML=list.map((e,i)=>`
+    <div class="ec" style="animation-delay:${i*.04}s" onclick="openD(${e.id})">
+      <div class="et">
+        <img src="${e.photo}" alt="${e.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+        <div class="ifb" style="display:none;position:absolute;inset:0;">🏋️</div>
+        <div class="etg"></div>
+        <span class="db ${dC[e.diff]}">${dL[e.diff]}</span>
+        <button class="tp" onclick="event.stopPropagation();qYT(${e.id})" title="Watch Tutorial"><i class="bi bi-play-fill"></i></button>
+      </div>
+      <div class="eb">
+        <div class="en">${e.name}</div>
+        <div class="em"><i class="bi bi-lightning-fill"></i> ${e.muscle} &nbsp;·&nbsp; ${e.equip}</div>
+        <div class="ed">${e.desc}</div>
+        <div class="ef">
+          <div class="etags">${e.tags.slice(0,3).map(t=>`<span class="etag">${t}</span>`).join('')}</div>
+          <span style="font-size:.74rem;color:var(--muted)"><i class="bi bi-fire" style="color:#fb7185"></i> ${e.cal} kcal</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function openD(id){
+  const e=EX.find(x=>x.id===id);if(!e)return;
+  aYtId=e.ytId;aYtNm=e.name;
+  const ph=document.getElementById('mPh');ph.style.display='block';ph.src=e.photo;
+  document.getElementById('mFb').style.display='none';
+  document.getElementById('mTi').textContent=e.name;
+  document.getElementById('mSu').textContent=e.muscle+' · '+e.equip;
+  const dL=['','Beginner','Intermediate','Advanced'];
+  document.getElementById('mIr').innerHTML=[{l:'Sets/Reps',v:e.sets},{l:'Rest',v:e.rest},{l:'~Calories',v:e.cal+' kcal'},{l:'Level',v:dL[e.diff]}].map(p=>`<div class="ip"><span class="ipv">${p.v}</span>${p.l}</div>`).join('');
+  document.getElementById('mSt').innerHTML=e.steps.map((s,i)=>`<div class="sp"><div class="sn">${i+1}</div><div>${s}</div></div>`).join('');
+  document.getElementById('dM').classList.add('open');document.body.style.overflow='hidden';
+}
+function closeD(){document.getElementById('dM').classList.remove('open');document.body.style.overflow='';}
+
+function openYT(){
+  if(!aYtId)return;
+  document.getElementById('yNm').textContent=aYtNm+' — Tutorial';
+  document.getElementById('yFr').src=`https://www.youtube.com/embed/${aYtId}?autoplay=1&rel=0&modestbranding=1`;
+  document.getElementById('yM').classList.add('open');
+}
+function qYT(id){const e=EX.find(x=>x.id===id);if(!e)return;aYtId=e.ytId;aYtNm=e.name;openYT();}
+function closeYT(){document.getElementById('yFr').src='';document.getElementById('yM').classList.remove('open');}
+
+['dM','yM'].forEach(id=>document.getElementById(id).addEventListener('click',function(e){if(e.target===this){if(id==='dM')closeD();else closeYT();}}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();closeYT();}});
+
+window.onload=()=>{
+  const u=JSON.parse(localStorage.getItem('fitpro_user')||'null');
+  if(!u){window.location.href='../index.html';return;}
+  const nm=u.fullname||u.name||u.email||'User';
+  document.getElementById('uNm').textContent=nm;
+  document.getElementById('uAv').textContent=nm[0].toUpperCase();
+  renderEx();
+};
+</script>
+<script src="../js/theme.js"></script>
+</body>
+</html>

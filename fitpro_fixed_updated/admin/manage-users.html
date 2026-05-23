@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FitPro Admin – Manage Users</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <style>
+    :root{--bg:#080808;--surface:#111;--card:#171717;--border:#252525;--accent:#c6f135;--accent-glow:rgba(198,241,53,.18);--text:#efefef;--muted:#666;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',Arial,sans-serif;display:flex;min-height:100vh;}
+    /* Sidebar */
+    .sidebar{width:240px;min-height:100vh;background:#0a0a0a;border-right:1px solid var(--border);position:fixed;top:0;left:0;z-index:100;display:flex;flex-direction:column;}
+    .sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid var(--border);font-size:1.1rem;font-weight:800;color:var(--accent);}
+    .sidebar-logo small{display:block;font-size:.68rem;color:var(--muted);font-weight:400;margin-top:2px;}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:11px 20px;color:var(--muted);text-decoration:none;font-size:.84rem;transition:.15s;border-left:3px solid transparent;}
+    .nav-item:hover{color:var(--text);background:rgba(255,255,255,.04);}
+    .nav-item.active{color:var(--accent);background:var(--accent-glow);border-left-color:var(--accent);}
+    /* Main */
+    .main{margin-left:240px;flex:1;}
+    .topbar{background:#0f0f0f;border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+    .content{padding:28px;}
+    /* Stats */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+    .stat-val{font-size:1.8rem;font-weight:800;color:var(--accent);line-height:1;}
+    .stat-lbl{font-size:.72rem;color:var(--muted);margin-top:4px;}
+    /* Table */
+    .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+    table{width:100%;border-collapse:collapse;font-size:.83rem;}
+    thead th{padding:12px 16px;text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);border-bottom:1px solid var(--border);}
+    tbody td{padding:11px 16px;border-bottom:1px solid #161616;vertical-align:middle;}
+    tbody tr:last-child td{border-bottom:none;}
+    tbody tr:hover td{background:rgba(255,255,255,.018);}
+    /* Badges */
+    .badge-role{display:inline-block;font-size:.67rem;font-weight:700;padding:3px 9px;border-radius:20px;}
+    .badge-user{background:rgba(100,149,237,.18);color:#6495ED;}
+    .badge-admin{background:var(--accent-glow);color:var(--accent);}
+    .badge-trainer{background:rgba(251,191,36,.18);color:#fbbf24;}
+    /* Controls */
+    .ctrl-input,.ctrl-select{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 13px;color:var(--text);font-size:.82rem;outline:none;}
+    .ctrl-input{width:210px;}
+    .ctrl-input:focus,.ctrl-select:focus{border-color:var(--accent);}
+    /* Buttons */
+    .btn-ac{background:var(--accent);border:none;border-radius:8px;padding:8px 16px;color:#000;font-size:.82rem;font-weight:700;cursor:pointer;}
+    .btn-ghost{background:none;border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--muted);font-size:.82rem;cursor:pointer;}
+    .btn-danger{background:#f87171;border:none;border-radius:8px;padding:8px 14px;color:#fff;font-size:.82rem;cursor:pointer;}
+    .act-btn{border:none;border-radius:6px;padding:5px 10px;font-size:.74rem;cursor:pointer;transition:.15s;}
+    .act-v{background:rgba(100,149,237,.12);color:#6495ED;} .act-v:hover{background:#6495ED;color:#fff;}
+    .act-e{background:var(--accent-glow);color:var(--accent);} .act-e:hover{background:var(--accent);color:#000;}
+    .act-d{background:rgba(248,113,113,.12);color:#f87171;} .act-d:hover{background:#f87171;color:#fff;}
+    /* Avatar */
+    .avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-glow);border:1px solid var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--accent);margin-right:8px;}
+    /* Modal */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:flex;align-items:center;justify-content:center;}
+    .mbox{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+    .mhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+    .mtitle{font-size:1rem;font-weight:700;}
+    .mclose{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;}
+    .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;}
+    .fg{margin-bottom:14px;}
+    .fg.full{grid-column:span 2;}
+    .flabel{font-size:.72rem;color:var(--muted);margin-bottom:5px;display:block;}
+    .fctrl{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:.84rem;outline:none;}
+    .fctrl:focus{border-color:var(--accent);}
+    .mftr{display:flex;gap:10px;justify-content:flex-end;margin-top:6px;}
+    #toast{position:fixed;bottom:24px;right:24px;background:var(--accent);color:#000;padding:10px 20px;border-radius:10px;font-size:.84rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9999;}
+    #toast.show{opacity:1;}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">⚡ FITPRO <small>Admin Panel</small></div>
+  <nav style="padding:10px 0;flex:1;">
+    <a class="nav-item" href="admin-dashboard.html"><i class="bi bi-grid-fill"></i> Dashboard</a>
+    <a class="nav-item active" href="#"><i class="bi bi-people-fill"></i> Manage Users</a>
+    <a class="nav-item" href="manage-workouts.html"><i class="bi bi-lightning-fill"></i> Manage Workouts</a>
+    <a class="nav-item" href="manage-rewards.html"><i class="bi bi-trophy-fill"></i> Manage Rewards</a>
+    <hr style="border-color:var(--border);margin:10px 0;"/>
+    <a class="nav-item" href="../pages/reports.html"><i class="bi bi-file-bar-graph-fill"></i> Reports</a>
+    <a class="nav-item" href="../index.html"><i class="bi bi-box-arrow-left"></i> Back to App</a>
+  </nav>
+  <div style="padding:16px 20px;border-top:1px solid var(--border);margin-top:auto;">
+    <div style="font-size:.84rem;font-weight:700;color:var(--accent);" id="adminName">Admin</div>
+    <div style="font-size:.7rem;color:var(--muted);">Administrator</div>
+    <button onclick="doLogout()" style="margin-top:10px;width:100%;background:#f87171;border:none;border-radius:8px;padding:7px;color:#fff;font-size:.78rem;cursor:pointer;"><i class="bi bi-power"></i> Logout</button>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div style="font-size:1rem;font-weight:700;">👥 Manage Users</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <input class="ctrl-input" id="searchInput" placeholder="🔍 Search name or email…" oninput="applyFilters()"/>
+      <select class="ctrl-select" id="roleFilter" onchange="applyFilters()">
+        <option value="">All Roles</option>
+        <option value="user">User</option>
+        <option value="trainer">Trainer</option>
+        <option value="admin">Admin</option>
+      </select>
+      <select class="ctrl-select" id="goalFilter" onchange="applyFilters()">
+        <option value="">All Goals</option>
+        <option value="lose">Lose Weight</option>
+        <option value="maintain">Maintain</option>
+        <option value="gain">Gain Muscle</option>
+        <option value="endurance">Endurance</option>
+      </select>
+      <button class="btn-ac" onclick="openAddModal()"><i class="bi bi-person-plus-fill"></i> Add User</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="stats-row" id="statsRow"></div>
+    <div style="font-size:.82rem;color:var(--muted);margin-bottom:12px;" id="countLabel"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>User</th><th>Email</th><th>Role</th>
+            <th>Age</th><th>BMI</th><th>Goal</th><th>Joined</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersTbody">
+          <tr><td colspan="9" style="text-align:center;padding:40px;color:var(--muted);">Loading users…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="overlay" id="userModal" style="display:none;">
+  <div class="mbox">
+    <div class="mhdr">
+      <div class="mtitle" id="modalTitle">➕ Add New User</div>
+      <button class="mclose" onclick="closeM('userModal')">✕</button>
+    </div>
+    <div class="fgrid">
+      <div class="fg"><label class="flabel">Full Name *</label><input class="fctrl" id="fName" placeholder="Full name"/></div>
+      <div class="fg"><label class="flabel">Email *</label><input class="fctrl" id="fEmail" type="email" placeholder="email@example.com"/></div>
+      <div class="fg"><label class="flabel">Password <span id="pwNote" style="color:var(--muted);font-size:.68rem;">(leave blank to keep)</span></label><input class="fctrl" id="fPassword" type="password" placeholder="Password"/></div>
+      <div class="fg"><label class="flabel">Role</label>
+        <select class="fctrl" id="fRole"><option value="user">User</option><option value="trainer">Trainer</option><option value="admin">Admin</option></select></div>
+      <div class="fg"><label class="flabel">Age</label><input class="fctrl" id="fAge" type="number" placeholder="e.g. 25"/></div>
+      <div class="fg"><label class="flabel">Gender</label>
+        <select class="fctrl" id="fGender"><option value="">Select</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></div>
+      <div class="fg"><label class="flabel">Weight (kg)</label><input class="fctrl" id="fWeight" type="number" placeholder="e.g. 70" step="0.1"/></div>
+      <div class="fg"><label class="flabel">Height (cm)</label><input class="fctrl" id="fHeight" type="number" placeholder="e.g. 175"/></div>
+      <div class="fg"><label class="flabel">Activity Level</label>
+        <select class="fctrl" id="fActivity"><option value="sedentary">Sedentary</option><option value="light">Lightly Active</option><option value="moderate">Moderately Active</option><option value="active">Very Active</option></select></div>
+      <div class="fg"><label class="flabel">Fitness Goal</label>
+        <select class="fctrl" id="fGoal"><option value="lose">Lose Weight</option><option value="maintain">Maintain</option><option value="gain">Gain Muscle</option><option value="endurance">Endurance</option></select></div>
+    </div>
+    <div class="mftr">
+      <button class="btn-ghost" onclick="closeM('userModal')">Cancel</button>
+      <button class="btn-ac" onclick="saveUser()"><i class="bi bi-check-circle-fill"></i> Save User</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Modal -->
+<div class="overlay" id="viewModal" style="display:none;">
+  <div class="mbox" style="width:460px;">
+    <div class="mhdr">
+      <div class="mtitle">👤 User Details</div>
+      <button class="mclose" onclick="closeM('viewModal')">✕</button>
+    </div>
+    <div id="viewContent"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script>
+const adminUser = JSON.parse(localStorage.getItem('fitpro_user')||'null');
+if(!adminUser||adminUser.role!=='admin'){alert('Admin access required.');window.location.href='../index.html';}
+document.getElementById('adminName').textContent = adminUser?.fullname||adminUser?.name||'Admin';
+
+function getUsers(){return JSON.parse(localStorage.getItem('fitpro_users')||'[]');}
+function putUsers(u){localStorage.setItem('fitpro_users',JSON.stringify(u));}
+
+function calcBMI(w,h){
+  if(!w||!h)return'—';
+  const b=(parseFloat(w)/Math.pow(parseFloat(h)/100,2)).toFixed(1);
+  const icon=b<18.5?'🔵':b<25?'🟢':b<30?'🟡':'🔴';
+  return b+' '+icon;
+}
+
+function renderStats(){
+  const users=getUsers();
+  const r={user:0,trainer:0,admin:0};
+  users.forEach(u=>{const k=u.role||'user';r[k]=(r[k]||0)+1;});
+  document.getElementById('statsRow').innerHTML=[
+    {v:users.length,l:'Total Users'},{v:r.user,l:'Regular Users'},
+    {v:r.trainer,l:'Trainers'},{v:r.admin,l:'Admins'}
+  ].map(s=>`<div class="stat-card"><div class="stat-val">${s.v}</div><div class="stat-lbl">${s.l}</div></div>`).join('');
+}
+
+function applyFilters(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const role=document.getElementById('roleFilter').value;
+  const goal=document.getElementById('goalFilter').value;
+  let users=getUsers();
+  if(q) users=users.filter(u=>(u.fullname||u.name||'').toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
+  if(role) users=users.filter(u=>(u.role||'user')===role);
+  if(goal) users=users.filter(u=>(u.goal||'')===goal);
+  document.getElementById('countLabel').textContent=`Showing ${users.length} user${users.length!==1?'s':''}`;
+  const tb=document.getElementById('usersTbody');
+  if(!users.length){tb.innerHTML='<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--muted);">No users found.</td></tr>';return;}
+  tb.innerHTML=users.map((u,i)=>{
+    const init=(u.fullname||u.name||'?')[0].toUpperCase();
+    return `<tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td><span class="avatar">${init}</span><strong>${u.fullname||u.name||'—'}</strong></td>
+      <td style="color:var(--muted);font-size:.78rem">${u.email}</td>
+      <td><span class="badge-role badge-${u.role||'user'}">${(u.role||'user').toUpperCase()}</span></td>
+      <td>${u.age||'—'}</td>
+      <td style="font-size:.78rem">${calcBMI(u.weight,u.height)}</td>
+      <td style="font-size:.76rem;color:#aaa">${u.goal||'—'}</td>
+      <td style="font-size:.72rem;color:var(--muted)">${u.created||'—'}</td>
+      <td>
+        <button class="act-btn act-v me-1" onclick="viewUser('${u.email}')"><i class="bi bi-eye"></i></button>
+        <button class="act-btn act-e me-1" onclick="openEditModal('${u.email}')"><i class="bi bi-pencil"></i></button>
+        <button class="act-btn act-d" onclick="deleteUser('${u.email}')"><i class="bi bi-trash"></i></button>
+      </td></tr>`;
+  }).join('');
+}
+
+let editingEmail=null;
+function openAddModal(){
+  editingEmail=null;
+  document.getElementById('modalTitle').textContent='➕ Add New User';
+  document.getElementById('pwNote').style.display='none';
+  ['fName','fEmail','fPassword','fAge','fWeight','fHeight'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fEmail').disabled=false;
+  document.getElementById('fRole').value='user';
+  document.getElementById('fGender').value='';
+  document.getElementById('fActivity').value='moderate';
+  document.getElementById('fGoal').value='maintain';
+  document.getElementById('userModal').style.display='flex';
+}
+function openEditModal(email){
+  const u=getUsers().find(x=>x.email===email);if(!u)return;
+  editingEmail=email;
+  document.getElementById('modalTitle').textContent='✏️ Edit User';
+  document.getElementById('pwNote').style.display='inline';
+  document.getElementById('fName').value=u.fullname||u.name||'';
+  document.getElementById('fEmail').value=u.email;
+  document.getElementById('fEmail').disabled=true;
+  document.getElementById('fPassword').value='';
+  document.getElementById('fRole').value=u.role||'user';
+  document.getElementById('fAge').value=u.age||'';
+  document.getElementById('fGender').value=u.gender||'';
+  document.getElementById('fWeight').value=u.weight||'';
+  document.getElementById('fHeight').value=u.height||'';
+  document.getElementById('fActivity').value=u.activity||'moderate';
+  document.getElementById('fGoal').value=u.goal||'maintain';
+  document.getElementById('userModal').style.display='flex';
+}
+function saveUser(){
+  const name=document.getElementById('fName').value.trim();
+  const email=editingEmail||document.getElementById('fEmail').value.trim();
+  const pw=document.getElementById('fPassword').value;
+  if(!name||!email){toast('Name and email are required',true);return;}
+  let users=getUsers();
+  if(editingEmail){
+    const idx=users.findIndex(u=>u.email===editingEmail);
+    if(idx>=0) users[idx]={...users[idx],fullname:name,name,role:document.getElementById('fRole').value,age:document.getElementById('fAge').value,gender:document.getElementById('fGender').value,weight:document.getElementById('fWeight').value,height:document.getElementById('fHeight').value,activity:document.getElementById('fActivity').value,goal:document.getElementById('fGoal').value,...(pw?{password:btoa(pw)}:{})};
+    toast('✅ User updated!');
+  }else{
+    if(users.find(u=>u.email===email)){toast('Email already exists!',true);return;}
+    users.push({fullname:name,name,email,role:document.getElementById('fRole').value,age:document.getElementById('fAge').value,gender:document.getElementById('fGender').value,weight:document.getElementById('fWeight').value,height:document.getElementById('fHeight').value,activity:document.getElementById('fActivity').value,goal:document.getElementById('fGoal').value,password:pw?btoa(pw):'',created:new Date().toLocaleDateString('en-IN')});
+    toast('✅ User added!');
+  }
+  putUsers(users);closeM('userModal');renderStats();applyFilters();
+}
+function viewUser(email){
+  const u=getUsers().find(x=>x.email===email);if(!u)return;
+  const progress=JSON.parse(localStorage.getItem('fitpro_progress')||'[]');
+  const workouts=progress.filter(p=>p.user===email||p.email===email).length;
+  const rows=[['Full Name',u.fullname||u.name||'—'],['Email',u.email],['Role',(u.role||'user').toUpperCase()],['Age',u.age?u.age+' yrs':'—'],['Gender',u.gender||'—'],['Weight',u.weight?u.weight+' kg':'—'],['Height',u.height?u.height+' cm':'—'],['BMI',calcBMI(u.weight,u.height)],['Goal',u.goal||'—'],['Member Since',u.created||'—'],['Workouts Logged',workouts]];
+  document.getElementById('viewContent').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;">${rows.map(([k,v])=>`<div><div style="font-size:.68rem;text-transform:uppercase;color:var(--muted);margin-bottom:3px;">${k}</div><div style="font-size:.88rem;font-weight:600;">${v}</div></div>`).join('')}</div><div style="margin-top:20px;display:flex;gap:10px;"><button class="btn-ac" onclick="closeM('viewModal');openEditModal('${u.email}')"><i class="bi bi-pencil-fill"></i> Edit</button><button class="btn-danger" onclick="closeM('viewModal');deleteUser('${u.email}')"><i class="bi bi-trash-fill"></i> Delete</button></div>`;
+  document.getElementById('viewModal').style.display='flex';
+}
+function deleteUser(email){
+  if(!confirm('Permanently delete user: '+email+'?'))return;
+  putUsers(getUsers().filter(u=>u.email!==email));
+  renderStats();applyFilters();toast('🗑️ User deleted');
+}
+function closeM(id){document.getElementById(id).style.display='none';document.getElementById('fEmail').disabled=false;}
+function doLogout(){localStorage.removeItem('fitpro_user');window.location.href='../index.html';}
+function toast(msg,err){const t=document.getElementById('toast');t.textContent=msg;t.style.background=err?'#f87171':'var(--accent)';t.style.color=err?'#fff':'#000';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+
+renderStats();applyFilters();
+</script>
+<script src="../js/theme.js"></script>
+</body>
+</html>

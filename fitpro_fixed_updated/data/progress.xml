@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<progress>
+  <!-- Progress entries are saved here by save-data.php -->
+  <!-- Format: <entry><timestamp/><user/><weight/><workouts/><notes/></entry> -->
+</progress>

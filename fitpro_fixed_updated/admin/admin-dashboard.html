@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FitPro Admin – Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <style>
+    body{background:#080808;color:#efefef;display:flex;min-height:100vh;}
+    .admin-sidebar{width:220px;min-height:100vh;background:#0a0a0a;border-right:1px solid #1e1e1e;position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;}
+    .admin-logo{padding:20px;border-bottom:1px solid #1e1e1e;font-size:1.1rem;font-weight:800;color:#c6f135;}
+    .admin-logo small{display:block;font-size:.68rem;color:#555;font-weight:400;}
+    .anav-a{display:flex;align-items:center;gap:10px;padding:10px 16px;color:#666;text-decoration:none;font-size:.84rem;transition:.18s;cursor:pointer;}
+    .anav-a:hover{color:#eee;background:rgba(255,255,255,.05);}
+    .anav-a.active{color:#c6f135;background:rgba(198,241,53,.08);border-left:3px solid #c6f135;}
+    .main{margin-left:220px;flex:1;}
+    .topbar{background:#0f0f0f;border-bottom:1px solid #1e1e1e;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;}
+    .content{padding:28px;}
+    .panel{display:none;}.panel.active{display:block;}
+    /* Stat cards */
+    .scard{background:#111;border:1px solid #252525;border-radius:14px;padding:20px;display:flex;align-items:center;gap:14px;}
+    .scard-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+    .scard-val{font-size:1.7rem;font-weight:800;line-height:1;}
+    .scard-lbl{font-size:.74rem;color:#666;margin-top:4px;}
+    /* Table */
+    .ftable{width:100%;border-collapse:collapse;font-size:.84rem;}
+    .ftable th{color:#555;font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;padding:10px 14px;border-bottom:1px solid #1e1e1e;text-align:left;}
+    .ftable td{padding:11px 14px;border-bottom:1px solid #1e1e1e;vertical-align:middle;}
+    .ftable tr:last-child td{border:none;}
+    .ftable tr:hover td{background:rgba(255,255,255,.02);}
+    .twrap{background:#111;border:1px solid #252525;border-radius:14px;overflow:hidden;}
+    .rbadge{font-size:.7rem;padding:3px 9px;border-radius:20px;font-weight:600;}
+    .rb-user{background:rgba(100,149,237,.2);color:#6495ED;}
+    .rb-admin{background:rgba(198,241,53,.15);color:#c6f135;}
+    .rb-trainer{background:rgba(255,193,7,.15);color:#fbbf24;}
+    .rb-active{background:rgba(74,222,128,.15);color:#4ade80;}
+    .xbtn{font-size:.72rem;padding:4px 10px;border-radius:6px;border:none;cursor:pointer;transition:.2s;}
+    .xbtn-e{background:rgba(198,241,53,.1);color:#c6f135;}.xbtn-e:hover{background:#c6f135;color:#000;}
+    .xbtn-d{background:rgba(248,113,113,.1);color:#f87171;}.xbtn-d:hover{background:#f87171;color:#fff;}
+    /* Chart bars */
+    .cbar-wrap{height:150px;display:flex;align-items:flex-end;gap:8px;padding-bottom:4px;}
+    .cbar-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px;}
+    .cbar{background:#c6f135;border-radius:4px 4px 0 0;width:100%;min-height:4px;transition:height .5s;}
+    .cbar-lbl{font-size:.62rem;color:#555;}
+    #toast{position:fixed;bottom:24px;right:24px;background:#c6f135;color:#000;padding:10px 20px;border-radius:10px;font-size:.84rem;font-weight:700;opacity:0;transition:opacity .3s;z-index:9999;pointer-events:none;}
+    #toast.show{opacity:1;}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+<aside class="admin-sidebar">
+  <div class="admin-logo">⚡ FITPRO<small>Admin Panel</small></div>
+  <nav style="flex:1;padding:12px 0;">
+    <a class="anav-a active" onclick="showPanel('dashboard',this)"><i class="bi bi-grid-fill"></i> Dashboard</a>
+    <a class="anav-a" onclick="showPanel('users',this)"><i class="bi bi-people-fill"></i> Users</a>
+    <a class="anav-a" onclick="showPanel('workouts',this)"><i class="bi bi-lightning-fill"></i> Workouts</a>
+    <a class="anav-a" onclick="showPanel('rewards',this)"><i class="bi bi-trophy-fill"></i> Rewards</a>
+    <a class="anav-a" href="../pages/reports.html"><i class="bi bi-file-earmark-bar-graph"></i> Reports</a>
+    <a class="anav-a" href="../index.html"><i class="bi bi-box-arrow-left"></i> Back to App</a>
+  </nav>
+  <div style="padding:16px;border-top:1px solid #1e1e1e;font-size:.78rem;">
+    <div style="color:#c6f135;font-weight:700;" id="adminDisplayName">Admin</div>
+    <div style="color:#555;font-size:.7rem;">Administrator</div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div style="font-size:1rem;font-weight:700;" id="panelTitle">📊 Dashboard Overview</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <span style="font-size:.8rem;color:#555;" id="dateStr"></span>
+      <button onclick="loadStats()" style="background:none;border:1px solid #252525;color:#666;border-radius:8px;padding:6px 14px;font-size:.8rem;cursor:pointer;"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+      <button onclick="adminLogout()" style="background:#f87171;border:none;border-radius:8px;padding:6px 14px;font-size:.8rem;color:#fff;cursor:pointer;">Logout</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="scard"><div class="scard-icon" style="background:rgba(100,149,237,.15)"><i class="bi bi-people-fill" style="color:#6495ED"></i></div><div><div class="scard-val" id="s-users">0</div><div class="scard-lbl">Total Users</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="scard"><div class="scard-icon" style="background:rgba(198,241,53,.1)"><i class="bi bi-lightning-fill" style="color:#c6f135"></i></div><div><div class="scard-val" id="s-workouts">0</div><div class="scard-lbl">Workouts Logged</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="scard"><div class="scard-icon" style="background:rgba(251,191,36,.1)"><i class="bi bi-fire" style="color:#fbbf24"></i></div><div><div class="scard-val" id="s-streaks">0</div><div class="scard-lbl">Active Streaks</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="scard"><div class="scard-icon" style="background:rgba(167,139,250,.1)"><i class="bi bi-trophy-fill" style="color:#a78bfa"></i></div><div><div class="scard-val" id="s-badges">0</div><div class="scard-lbl">Badges Awarded</div></div></div></div>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+          <div style="background:#111;border:1px solid #252525;border-radius:14px;padding:20px;">
+            <div style="font-size:.9rem;font-weight:700;margin-bottom:14px;"><i class="bi bi-bar-chart-fill" style="color:#c6f135"></i> Weekly Activity (Workouts)</div>
+            <div class="cbar-wrap" id="weeklyBars"></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div style="background:#111;border:1px solid #252525;border-radius:14px;padding:20px;height:100%;">
+            <div style="font-size:.9rem;font-weight:700;margin-bottom:14px;"><i class="bi bi-lightning-charge-fill" style="color:#c6f135"></i> Quick Actions</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <a onclick="showPanel('users',null)" style="background:#1a1a1a;border:1px solid #252525;border-radius:10px;padding:14px;text-align:center;cursor:pointer;text-decoration:none;display:block;">
+                <i class="bi bi-person-plus-fill" style="font-size:1.4rem;color:#c6f135;display:block;margin-bottom:6px;"></i>
+                <span style="font-size:.74rem;color:#666;">Add User</span>
+              </a>
+              <a onclick="showPanel('workouts',null)" style="background:#1a1a1a;border:1px solid #252525;border-radius:10px;padding:14px;text-align:center;cursor:pointer;text-decoration:none;display:block;">
+                <i class="bi bi-plus-circle-fill" style="font-size:1.4rem;color:#c6f135;display:block;margin-bottom:6px;"></i>
+                <span style="font-size:.74rem;color:#666;">Add Workout</span>
+              </a>
+              <a onclick="showPanel('rewards',null)" style="background:#1a1a1a;border:1px solid #252525;border-radius:10px;padding:14px;text-align:center;cursor:pointer;text-decoration:none;display:block;">
+                <i class="bi bi-gift-fill" style="font-size:1.4rem;color:#c6f135;display:block;margin-bottom:6px;"></i>
+                <span style="font-size:.74rem;color:#666;">Set Reward</span>
+              </a>
+              <a href="../pages/reports.html" style="background:#1a1a1a;border:1px solid #252525;border-radius:10px;padding:14px;text-align:center;text-decoration:none;display:block;">
+                <i class="bi bi-download" style="font-size:1.4rem;color:#c6f135;display:block;margin-bottom:6px;"></i>
+                <span style="font-size:.74rem;color:#666;">Export</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:.9rem;font-weight:700;margin-bottom:12px;"><i class="bi bi-clock-history" style="color:#c6f135"></i> Recent Registrations</div>
+      <div class="twrap"><table class="ftable"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead><tbody id="recentTbody"></tbody></table></div>
+    </div>
+
+    <!-- USERS -->
+    <div class="panel" id="panel-users">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div style="font-size:.9rem;font-weight:700;"><i class="bi bi-people-fill" style="color:#c6f135"></i> User Management</div>
+        <input id="userSearch" placeholder="🔍 Search users…" oninput="filterUsers()" style="background:#111;border:1px solid #252525;border-radius:8px;padding:8px 12px;color:#eee;font-size:.82rem;outline:none;width:200px;"/>
+      </div>
+      <div class="twrap"><table class="ftable"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Age</th><th>Weight</th><th>Actions</th></tr></thead><tbody id="usersTbody"></tbody></table></div>
+    </div>
+
+    <!-- WORKOUTS -->
+    <div class="panel" id="panel-workouts">
+      <div style="font-size:.9rem;font-weight:700;margin-bottom:14px;"><i class="bi bi-lightning-fill" style="color:#c6f135"></i> Workout Plans</div>
+      <div class="twrap"><table class="ftable"><thead><tr><th>#</th><th>Plan Name</th><th>Level</th><th>Exercises</th><th>Duration</th><th>Actions</th></tr></thead><tbody id="workoutsTbody"></tbody></table></div>
+    </div>
+
+    <!-- REWARDS -->
+    <div class="panel" id="panel-rewards">
+      <div style="font-size:.9rem;font-weight:700;margin-bottom:14px;"><i class="bi bi-trophy-fill" style="color:#c6f135"></i> Reward Rules</div>
+      <div class="twrap"><table class="ftable"><thead><tr><th>#</th><th>Reward</th><th>Streak Required</th><th>Type</th><th>Value</th><th>Actions</th></tr></thead><tbody id="rewardsTbody"></tbody></table></div>
+    </div>
+
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+function checkAdminAuth(){
+  const u = JSON.parse(localStorage.getItem('fitpro_user')||'null');
+  if(!u||u.role!=='admin'){ alert('Admin access required!'); window.location.href='../index.html'; return; }
+  document.getElementById('adminDisplayName').textContent = u.fullname||u.name||'Admin';
+}
+function showPanel(name, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.anav-a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles={dashboard:'📊 Dashboard Overview',users:'👥 User Management',workouts:'🏋️ Workout Plans',rewards:'🏆 Reward Rules'};
+  document.getElementById('panelTitle').textContent = titles[name]||'';
+  if(name==='users') loadUsers();
+  if(name==='workouts') loadWorkouts();
+  if(name==='rewards') loadRewards();
+}
+function getUsers(){ return JSON.parse(localStorage.getItem('fitpro_users')||'[]'); }
+function loadStats(){
+  const users    = getUsers();
+  const progress = JSON.parse(localStorage.getItem('fitpro_progress')||'[]');
+  const checks   = JSON.parse(localStorage.getItem('fitpro_habit_checks')||'{}');
+  const rewards  = JSON.parse(localStorage.getItem('fitpro_rewards_data')||'{}');
+  document.getElementById('s-users').textContent    = users.length;
+  document.getElementById('s-workouts').textContent = progress.reduce((a,l)=>a+(l.workouts||0),0);
+  const today = new Date();
+  let streaks = 0;
+  users.forEach(()=>{ let s=0; for(let i=0;i<7;i++){ const k=new Date(today.getTime()-i*86400000).toDateString(); if(checks[k]?.length) s++; else if(i>0) break; } if(s>0) streaks++; });
+  document.getElementById('s-streaks').textContent = streaks;
+  document.getElementById('s-badges').textContent  = (rewards.badges||[]).length;
+  // Recent users
+  const recent = users.slice(-5).reverse();
+  document.getElementById('recentTbody').innerHTML = recent.length
+    ? recent.map((u,i)=>`<tr><td style="color:#555">${i+1}</td><td><b>${u.fullname||u.name}</b></td><td style="color:#555;font-size:.8rem">${u.email}</td><td><span class="rbadge rb-${u.role||'user'}">${(u.role||'user').toUpperCase()}</span></td><td style="color:#555">${u.created||'–'}</td></tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;color:#555;padding:24px;">No users registered yet</td></tr>';
+  // Weekly bars
+  const bars = [];
+  for(let i=6;i>=0;i--){
+    const d   = new Date(today.getTime()-i*86400000);
+    const key = d.toLocaleDateString('en-IN');
+    const cnt = progress.filter(p=>p.date===key).reduce((a,l)=>a+(l.workouts||0),0);
+    bars.push({day:d.toLocaleDateString('en-IN',{weekday:'short'}),cnt});
+  }
+  const maxB = Math.max(...bars.map(b=>b.cnt),1);
+  document.getElementById('weeklyBars').innerHTML = bars.map(b=>`
+    <div class="cbar-col">
+      <div style="font-size:.62rem;color:#c6f135;font-weight:700;">${b.cnt||''}</div>
+      <div class="cbar" style="height:${Math.max(8,(b.cnt/maxB)*120)}px"></div>
+      <div class="cbar-lbl">${b.day}</div>
+    </div>`).join('');
+}
+function loadUsers(){
+  const users = getUsers();
+  document.getElementById('usersTbody').innerHTML = users.length
+    ? users.map((u,i)=>`<tr>
+        <td style="color:#555">${i+1}</td>
+        <td><b>${u.fullname||u.name}</b></td>
+        <td style="color:#555;font-size:.8rem">${u.email}</td>
+        <td><span class="rbadge rb-${u.role||'user'}">${(u.role||'user').toUpperCase()}</span></td>
+        <td>${u.age||'–'}</td>
+        <td>${u.weight?u.weight+' kg':'–'}</td>
+        <td>
+          <button class="xbtn xbtn-e me-1" onclick="editUser('${u.email}')"><i class="bi bi-pencil"></i></button>
+          <button class="xbtn xbtn-d" onclick="deleteUser('${u.email}')"><i class="bi bi-trash"></i></button>
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" style="text-align:center;color:#555;padding:24px;">No users yet</td></tr>';
+}
+function filterUsers(){
+  const q = document.getElementById('userSearch').value.toLowerCase();
+  const users = getUsers().filter(u=>(u.fullname||u.name||'').toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
+  document.getElementById('usersTbody').innerHTML = users.map((u,i)=>`<tr>
+    <td style="color:#555">${i+1}</td><td><b>${u.fullname||u.name}</b></td>
+    <td style="color:#555;font-size:.8rem">${u.email}</td>
+    <td><span class="rbadge rb-${u.role||'user'}">${(u.role||'user').toUpperCase()}</span></td>
+    <td>${u.age||'–'}</td><td>${u.weight?u.weight+' kg':'–'}</td>
+    <td><button class="xbtn xbtn-e me-1" onclick="editUser('${u.email}')"><i class="bi bi-pencil"></i></button>
+    <button class="xbtn xbtn-d" onclick="deleteUser('${u.email}')"><i class="bi bi-trash"></i></button></td>
+  </tr>`).join('');
+}
+function editUser(email){
+  const users = getUsers();
+  const u = users.find(x=>x.email===email);
+  if(!u) return;
+  const r = prompt('Change role for '+( u.fullname||u.name)+'\nEnter: user / trainer / admin',u.role||'user');
+  if(r&&['user','trainer','admin'].includes(r)){
+    u.role=r; localStorage.setItem('fitpro_users',JSON.stringify(users)); loadUsers(); toast('Role updated!');
+  }
+}
+function deleteUser(email){
+  if(!confirm('Delete user permanently?')) return;
+  const users = getUsers().filter(u=>u.email!==email);
+  localStorage.setItem('fitpro_users',JSON.stringify(users)); loadUsers(); loadStats(); toast('User deleted');
+}
+function loadWorkouts(){
+  const plans = [
+    {n:'Beginner Full Body',l:'Beginner',e:5,d:'30 min'},
+    {n:'Intermediate HIIT',l:'Intermediate',e:8,d:'45 min'},
+    {n:'Advanced Strength',l:'Advanced',e:10,d:'60 min'},
+    {n:'Core & Abs Blast',l:'Beginner',e:6,d:'25 min'},
+    {n:'Upper Body Power',l:'Intermediate',e:7,d:'40 min'},
+    {n:'Lower Body Burn',l:'Intermediate',e:8,d:'40 min'},
+    {n:'Full Body HIIT',l:'Advanced',e:12,d:'55 min'},
+  ];
+  const lc = {Beginner:'rb-active',Intermediate:'rb-trainer',Advanced:'rb-admin'};
+  document.getElementById('workoutsTbody').innerHTML = plans.map((w,i)=>`<tr>
+    <td style="color:#555">${i+1}</td><td><b>${w.n}</b></td>
+    <td><span class="rbadge ${lc[w.l]}">${w.l}</span></td>
+    <td>${w.e}</td><td>${w.d}</td>
+    <td><button class="xbtn xbtn-e me-1"><i class="bi bi-pencil"></i></button><button class="xbtn xbtn-d"><i class="bi bi-trash"></i></button></td>
+  </tr>`).join('');
+}
+function loadRewards(){
+  const rules = [
+    {n:'7-Day Warrior',s:7,t:'Badge',v:'Gold Badge'},
+    {n:'30-Day Champion',s:30,t:'Discount',v:'20% Off'},
+    {n:'60-Day Legend',s:60,t:'Free Service',v:'1 Month Free'},
+    {n:'Consistency King',s:14,t:'Badge',v:'Silver Badge'},
+    {n:'100-Day Elite',s:100,t:'Discount',v:'50% Off'},
+  ];
+  document.getElementById('rewardsTbody').innerHTML = rules.map((r,i)=>`<tr>
+    <td style="color:#555">${i+1}</td><td><b>${r.n}</b></td>
+    <td><span style="color:#c6f135;font-weight:700">${r.s} days</span></td>
+    <td>${r.t}</td><td style="color:#666">${r.v}</td>
+    <td><button class="xbtn xbtn-e me-1"><i class="bi bi-pencil"></i></button><button class="xbtn xbtn-d"><i class="bi bi-trash"></i></button></td>
+  </tr>`).join('');
+}
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+function adminLogout(){ localStorage.removeItem('fitpro_user'); window.location.href='../index.html'; }
+document.getElementById('dateStr').textContent = new Date().toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+checkAdminAuth();
+loadStats();
+</script>
+<script src="../js/theme.js"></script>
+</body>
+</html>

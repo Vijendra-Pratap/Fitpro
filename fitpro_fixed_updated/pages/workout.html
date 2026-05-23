@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitPro — Workouts</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../css/fitproglobal.css">
+<style>
+:root{--bg:#080808;--surface:#111;--card:#171717;--card2:#1d1d1d;--border:#252525;--border2:#2e2e2e;--accent:#c6f135;--glow:rgba(198,241,53,.18);--text:#efefef;--muted:#666;}
+*{box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:150;}
+.sidebar-overlay.show{display:block;}
+aside.sidebar{width:240px;height:100vh;overflow-y:auto;background:#0a0a0a;border-right:1px solid var(--border);position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;transition:transform .3s;}
+.sidebar-brand{padding:20px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.logo-box{width:34px;height:34px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900;color:#000;}
+.logo-txt{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;}
+.logo-txt span{color:var(--accent);}
+.sidebar-nav{flex:1;overflow-y:auto;padding:8px 0 16px;}
+.nav-section-title,.nav-group{padding:14px 14px 4px;font-size:.6rem;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);font-weight:600;}
+.sidebar-link,.nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:var(--muted);text-decoration:none;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;}
+.sidebar-link:hover,.nav-a:hover{color:var(--text);background:rgba(255,255,255,.05);}
+.sidebar-link.active,.nav-a.active{color:var(--accent);background:var(--glow);}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border-radius:10px;}
+.user-av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+.main-content{margin-left:240px;padding:32px 40px;min-height:100vh;}
+.top-navbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+.page-title{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;}
+.page-title span{color:var(--accent);}
+.page-subtitle{color:var(--muted);font-size:.88rem;margin-top:3px;}
+.hamburger{display:none;background:none;border:1px solid var(--border2);border-radius:8px;padding:8px;cursor:pointer;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--text);margin:4px 0;}
+
+/* ── Plan Cards with HERO PHOTOS ── */
+.plans-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:28px;}
+.plan-card{border-radius:18px;overflow:hidden;cursor:pointer;border:2px solid var(--border);transition:.22s;position:relative;}
+.plan-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.5);}
+.plan-card.selected{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow);}
+.plan-hero{height:160px;overflow:hidden;position:relative;}
+.plan-hero img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+.plan-card:hover .plan-hero img{transform:scale(1.06);}
+.plan-hero-grad{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.1),rgba(0,0,0,.75));}
+.plan-hero-badge{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:20px;font-size:.65rem;font-weight:700;}
+.badge-beginner{background:rgba(74,222,128,.9);color:#000;}
+.badge-intermediate{background:rgba(251,191,36,.9);color:#000;}
+.badge-advanced{background:rgba(248,113,113,.9);color:#000;}
+/* Watch Plan Video btn */
+.plan-play-btn{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:var(--accent);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;transition:.2s;opacity:0;}
+.plan-card:hover .plan-play-btn{opacity:1;}
+.plan-play-btn i{color:#000;font-size:.9rem;margin-left:2px;}
+.plan-play-btn:hover{transform:scale(1.15);box-shadow:0 0 16px rgba(198,241,53,.5);}
+.plan-body{padding:16px;background:var(--card);}
+.plan-name{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;margin-bottom:4px;}
+.plan-meta{font-size:.8rem;color:var(--muted);}
+
+/* Mode toggle */
+.mode-bar{display:flex;gap:12px;margin-bottom:22px;align-items:center;flex-wrap:wrap;}
+.filter-tabs{display:flex;gap:6px;}
+.filter-tab{background:var(--card2);border:1px solid var(--border2);color:var(--muted);border-radius:20px;padding:7px 16px;font-size:.8rem;cursor:pointer;transition:.18s;font-family:'DM Sans',sans-serif;}
+.filter-tab.active{background:var(--accent);color:#000;font-weight:700;border-color:var(--accent);}
+.btn-fitpro{background:var(--accent);color:#000;border:none;border-radius:10px;padding:9px 20px;font-size:.86rem;font-weight:700;cursor:pointer;transition:.18s;font-family:'DM Sans',sans-serif;}
+.btn-fitpro:hover{filter:brightness(1.1);}
+.btn-fitpro-outline{background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:9px 20px;font-size:.86rem;font-weight:700;cursor:pointer;transition:.18s;font-family:'DM Sans',sans-serif;}
+.btn-fitpro-outline:hover{background:var(--glow);}
+
+/* Day tabs */
+.day-tab{background:var(--card2);border:1px solid var(--border2);color:var(--muted);border-radius:8px;padding:7px 16px;font-size:.8rem;cursor:pointer;transition:.18s;font-family:'DM Sans',sans-serif;}
+.day-tab.active{background:var(--glow);color:var(--accent);border-color:var(--accent);font-weight:700;}
+
+/* Exercise rows */
+.fitpro-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;}
+.exercise-row{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--border);transition:.18s;}
+.exercise-row:last-child{border:none;}
+.exercise-row:hover{background:rgba(255,255,255,.02);border-radius:10px;padding-left:8px;}
+
+/* Real exercise photo thumbnail */
+.ex-thumb-sm{width:56px;height:56px;border-radius:10px;overflow:hidden;flex-shrink:0;position:relative;}
+.ex-thumb-sm img{width:100%;height:100%;object-fit:cover;}
+.ex-thumb-sm .fb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:var(--card2);}
+.exercise-info{flex:1;}
+.exercise-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem;margin-bottom:3px;}
+.exercise-detail{font-size:.78rem;color:var(--muted);margin-bottom:5px;}
+.muscle-badge{background:var(--glow);border:1px solid rgba(198,241,53,.25);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:.68rem;font-weight:600;}
+.set-counter{font-family:'Syne',sans-serif;font-size:.96rem;font-weight:800;color:var(--accent);}
+.action-btn{background:var(--card2);border:1px solid var(--border2);border-radius:8px;padding:6px 12px;font-size:.78rem;cursor:pointer;color:var(--muted);transition:.18s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;}
+.action-btn-view{color:var(--accent);border-color:rgba(198,241,53,.3);}
+.action-btn:hover{background:var(--border2);color:var(--text);}
+
+/* Warm/cool cards */
+.wc-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.wc-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem;color:var(--accent);margin-bottom:10px;}
+.wc-item{font-size:.84rem;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.wc-item::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+
+/* ── YouTube Modals ── */
+.yt-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:2000;align-items:center;justify-content:center;padding:20px;}
+.yt-ov.open{display:flex;}
+.yt-box{background:#0a0a0a;border:1px solid #222;border-radius:18px;overflow:hidden;width:100%;max-width:860px;}
+.yt-hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#111;border-bottom:1px solid #222;}
+.yt-name{font-family:'Syne',sans-serif;font-size:.96rem;font-weight:700;color:#fff;}
+.yt-close-btn{background:none;border:none;color:#555;font-size:1.4rem;cursor:pointer;line-height:1;transition:.15s;}
+.yt-close-btn:hover{color:#fff;}
+.yt-wrap{position:relative;padding-bottom:56.25%;}
+.yt-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none;}
+.yt-note{padding:10px 18px;font-size:.76rem;color:var(--muted);display:flex;align-items:center;gap:6px;}
+
+/* Active workout modal */
+.workout-timer{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;color:var(--accent);}
+.btn-danger-custom{background:#ef4444;border:none;border-radius:10px;padding:9px 20px;font-size:.86rem;font-weight:700;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.toast-container-custom{position:fixed;bottom:24px;right:24px;z-index:3000;display:flex;flex-direction:column;gap:8px;}
+.toast-item{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:12px 18px;font-size:.84rem;min-width:240px;animation:slideIn .3s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+@media(max-width:768px){
+  aside.sidebar{transform:translateX(-100%);}
+  aside.sidebar.open{transform:translateX(0);}
+  .main-content{margin-left:0;padding:20px;}
+  .hamburger{display:flex;flex-direction:column;}
+  .plans-row{grid-template-columns:1fr;}
+}
+
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-box">⚡</div>
+    <div class="logo-txt">Fit<span>Pro</span></div>
+  </div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a active" href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="uAv">U</div>
+      <div><div style="font-size:.82rem;font-weight:600;" id="uNm">User</div><div style="font-size:.7rem;color:var(--muted);">Member</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main-content">
+  <div class="top-navbar">
+    <div class="d-flex align-items-center gap-3">
+      <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+      <div><div class="page-title">Work<span>outs</span></div><div class="page-subtitle">Choose your training plan &amp; watch intro tutorials</div></div>
+    </div>
+  </div>
+
+  <!-- PLAN CARDS WITH HERO PHOTOS -->
+  <div class="plans-row" id="planCards"></div>
+
+  <!-- MODE + ACTIONS -->
+  <div class="mode-bar">
+    <span style="font-size:.85rem;color:var(--muted)">Mode:</span>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="setMode('gym',this)">🏋️ Gym Mode</button>
+      <button class="filter-tab" onclick="setMode('home',this)">🏠 Home Mode</button>
+    </div>
+    <div class="ms-auto d-flex gap-2">
+      <button class="btn-fitpro" onclick="startWorkout()"><i class="bi bi-play-fill me-1"></i>Start Workout</button>
+      <button class="btn-fitpro-outline" onclick="logWorkoutDone()"><i class="bi bi-check2-circle me-1"></i>Log Done</button>
+    </div>
+  </div>
+
+  <!-- DAY TABS -->
+  <div class="d-flex gap-2 mb-3 flex-wrap" id="dayTabs"></div>
+
+  <!-- EXERCISE LIST -->
+  <div class="fitpro-card" id="exerciseListCard">
+    <div id="exerciseList"></div>
+  </div>
+
+  <!-- WARM UP / COOL DOWN -->
+  <div class="row g-3 mt-3">
+    <div class="col-md-6">
+      <div class="wc-card">
+        <div class="wc-title"><i class="bi bi-thermometer-half me-2"></i>Warm-Up (5 min)</div>
+        <div class="wc-item">Jumping Jacks — 30 seconds</div>
+        <div class="wc-item">Arm Circles — 30s each direction</div>
+        <div class="wc-item">Hip Circles — 30 seconds</div>
+        <div class="wc-item">Leg Swings — 30s each leg</div>
+        <div class="wc-item">High Knees — 45 seconds</div>
+        <div class="wc-item">Dynamic stretches for target muscles</div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="wc-card">
+        <div class="wc-title"><i class="bi bi-snow2 me-2"></i>Cool-Down (5–10 min)</div>
+        <div class="wc-item">Light walking — 2–3 minutes</div>
+        <div class="wc-item">Quad stretch — 30s each leg</div>
+        <div class="wc-item">Chest stretch — 30 seconds</div>
+        <div class="wc-item">Shoulder stretch — 30s each</div>
+        <div class="wc-item">Hamstring stretch — 30 seconds</div>
+        <div class="wc-item">Deep breathing — 5 slow breaths</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- YOUTUBE MODAL -->
+<div class="yt-ov" id="ytModal">
+  <div class="yt-box">
+    <div class="yt-hdr">
+      <div class="yt-name" id="ytTitle">Tutorial</div>
+      <button class="yt-close-btn" onclick="closeYT()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="yt-wrap">
+      <iframe id="ytFrame" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+    </div>
+    <div class="yt-note"><i class="bi bi-wifi"></i> Requires internet. Videos hosted on YouTube.</div>
+  </div>
+</div>
+
+<!-- ACTIVE WORKOUT MODAL -->
+<div class="modal fade" id="activeModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content text-center p-4" style="background:var(--card);border:1px solid var(--border);border-radius:18px;">
+      <h5 style="font-family:'Syne',sans-serif;font-size:1.1rem;color:var(--text)" id="activeExName">Exercise</h5>
+      <div class="workout-timer mt-3" id="workoutTimer">00:00</div>
+      <div style="font-size:.9rem;color:var(--muted);margin:8px 0">Elapsed Time</div>
+      <div class="d-flex gap-2 justify-content-center mt-3">
+        <button class="btn-fitpro" onclick="nextExercise()">Next Exercise →</button>
+        <button class="btn-danger-custom" onclick="endWorkout()">End Workout</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container-custom" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/workout.js"></script>
+<script src="../js/rewards.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════
+// PLAN DATA — with hero photos + YouTube tutorial IDs
+// ═══════════════════════════════════════════════════════
+const PLANS = {
+  beginner: {
+    name: 'Beginner',
+    subtitle: '3 days/week · Bodyweight focus',
+    badge: 'badge-beginner',
+    badgeText: 'Perfect for starters',
+    // Real gym/fitness photo from Unsplash
+    photo: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80',
+    // YouTube: Full Beginner Workout Tutorial
+    ytId: 'CBYOdZSSFtI',
+    ytTitle: 'Beginner Full Body Workout — Complete Guide',
+    description: 'Build your foundation with simple bodyweight movements. Perfect if you\'re just starting out.',
+  },
+  intermediate: {
+    name: 'Intermediate',
+    subtitle: '4 days/week · Push/Pull/Legs',
+    badge: 'badge-intermediate',
+    badgeText: '6+ months experience',
+    photo: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80',
+    ytId: 'ixkQi6_E7pI',
+    ytTitle: 'Intermediate Push Pull Legs — Full Program',
+    description: 'Progress to weight training with a structured Push/Pull/Legs split for real gains.',
+  },
+  advanced: {
+    name: 'Advanced',
+    subtitle: '5 days/week · Power + Strength',
+    badge: 'badge-advanced',
+    badgeText: '1+ year experience',
+    photo: 'https://images.unsplash.com/photo-1603287681836-b174ce5074c2?w=800&q=80',
+    ytId: 'R6F4DrzmXgI',
+    ytTitle: 'Advanced Strength & Power Program',
+    description: 'Elite-level programming combining power lifting, hypertrophy, and conditioning.',
+  }
+};
+
+// Photo map for exercises (keyed by exercise name)
+const EX_PHOTOS = {
+  'Push-Up':             'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=200&q=70',
+  'Bench Press':         'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=200&q=70',
+  'Pull-Up':             'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=200&q=70',
+  'Squat':               'https://images.unsplash.com/photo-1566241142559-40e1dab266c6?w=200&q=70',
+  'Deadlift':            'https://images.unsplash.com/photo-1603287681836-b174ce5074c2?w=200&q=70',
+  'Overhead Press':      'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=200&q=70',
+  'Barbell Row':         'https://images.unsplash.com/photo-1517963879433-6ad2b056d712?w=200&q=70',
+  'Dumbbell Lunge':      'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=200&q=70',
+  'Romanian Deadlift':   'https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=200&q=70',
+  'Lateral Raise':       'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=200&q=70',
+  'Bicep Curl':          'https://images.unsplash.com/photo-1548690312-e3b507d8c110?w=200&q=70',
+  'Tricep Dips':         'https://images.unsplash.com/photo-1616803689943-5601631c7fec?w=200&q=70',
+  'Plank':               'https://images.unsplash.com/photo-1566241832378-96d1e6b0ffb1?w=200&q=70',
+  'Mountain Climber':    'https://images.unsplash.com/photo-1599058917765-a780eda07a3e?w=200&q=70',
+  'Burpee':              'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=200&q=70',
+  'Leg Press':           'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=200&q=70',
+  'Lat Pulldown':        'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=200&q=70',
+  'Cable Row':           'https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=200&q=70',
+  'Incline Press':       'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=200&q=70',
+  'Skull Crusher':       'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=200&q=70',
+  'Face Pull':           'https://images.unsplash.com/photo-1594737625785-a6cbdabd333c?w=200&q=70',
+  'Calf Raise':          'https://images.unsplash.com/photo-1597452485669-2c7bb5fef90d?w=200&q=70',
+  'Hip Thrust':          'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=200&q=70',
+  'Hammer Curl':         'https://images.unsplash.com/photo-1604480132736-44c188fe4d20?w=200&q=70',
+  'Arnold Press':        'https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?w=200&q=70',
+  'Thruster':            'https://images.unsplash.com/photo-1603287681836-b174ce5074c2?w=200&q=70',
+  'Kettlebell Swing':    'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=200&q=70',
+};
+
+// YouTube video IDs for exercises
+const EX_VIDEOS = {
+  'Push-Up':             'IODxDxX7oi4',
+  'Bench Press':         'vcBig73ojpE',
+  'Pull-Up':             'eGo4IYlbE5g',
+  'Squat':               'bEv6CCg2BC8',
+  'Deadlift':            'op9kVnSso6Q',
+  'Overhead Press':      '2yjwXTZbrDM',
+  'Barbell Row':         'G8l_8chR5BE',
+  'Dumbbell Lunge':      'D7KaRcUTQeE',
+  'Romanian Deadlift':   'jEy_czb3RKA',
+  'Lateral Raise':       '3VcKaXpzqRo',
+  'Bicep Curl':          'ykJmrZ5v0Oo',
+  'Tricep Dips':         '6kALZikXxLc',
+  'Plank':               'ASdvSXt8IiQ',
+  'Mountain Climber':    'nmwgirgXLYM',
+  'Burpee':              'dZgVxmf6jkA',
+  'Leg Press':           'IZxyjW7LYLM',
+  'Lat Pulldown':        'CAwf7n6Luuc',
+  'Cable Row':           'GZbfZ033f74',
+  'Incline Press':       '8iPEnn-ltC8',
+  'Skull Crusher':       'd_KZxkY_0cM',
+  'Face Pull':           'rep-qVOkqgk',
+  'Calf Raise':          'gwLzBJYoWlA',
+  'Hip Thrust':          'xDmFkJxPzeM',
+  'Hammer Curl':         'TwD-YGVP4Bk',
+  'Arnold Press':        '6Z15_WdXmVw',
+  'Thruster':            'BI8TiPGnRIo',
+  'Kettlebell Swing':    'sSESeQAir2Y',
+};
+
+let selectedPlan = 'beginner', selectedDay = null, mode = 'gym', workoutInterval, timerSeconds = 0;
+
+// ═══ Render Plan Cards ═══
+function renderPlanCards() {
+  document.getElementById('planCards').innerHTML = Object.entries(PLANS).map(([key, p]) => `
+    <div class="plan-card ${selectedPlan === key ? 'selected' : ''}"
+         id="plan-${key}" onclick="selectPlan('${key}')">
+      <div class="plan-hero">
+        <img src="${p.photo}" alt="${p.name} workout"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+        <div style="display:none;height:100%;align-items:center;justify-content:center;font-size:3rem;background:#111;">🏋️</div>
+        <div class="plan-hero-grad"></div>
+        <span class="plan-hero-badge ${p.badge}">${p.badgeText}</span>
+        <button class="plan-play-btn"
+                onclick="event.stopPropagation();playPlanVideo('${key}')"
+                title="Watch ${p.name} Workout Tutorial">
+          <i class="bi bi-play-fill"></i>
+        </button>
+      </div>
+      <div class="plan-body">
+        <div class="plan-name">${p.name}</div>
+        <div class="plan-meta">${p.subtitle}</div>
+      </div>
+    </div>`).join('');
+}
+
+function selectPlan(plan) {
+  selectedPlan = plan;
+  renderPlanCards();
+  renderDayTabs();
+}
+
+function playPlanVideo(key) {
+  const p = PLANS[key];
+  document.getElementById('ytTitle').textContent = p.ytTitle;
+  document.getElementById('ytFrame').src = `https://www.youtube.com/embed/${p.ytId}?autoplay=1&rel=0&modestbranding=1`;
+  document.getElementById('ytModal').classList.add('open');
+}
+
+function setMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function renderDayTabs() {
+  const plan = WORKOUT_DATA[selectedPlan];
+  const tabs = document.getElementById('dayTabs');
+  const days = Object.keys(plan.schedule);
+  tabs.innerHTML = days.map((d, i) =>
+    `<button class="day-tab ${i===0?'active':''}" onclick="showDay('${d}',this)">${d}</button>`
+  ).join('');
+  selectedDay = days[0];
+  showDayExercises(days[0]);
+}
+
+function showDay(day, btn) {
+  selectedDay = day;
+  document.querySelectorAll('.day-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  showDayExercises(day);
+}
+
+function showDayExercises(day) {
+  const exercises = WORKOUT_DATA[selectedPlan].schedule[day] || [];
+  const container = document.getElementById('exerciseList');
+  if (!exercises.length) {
+    container.innerHTML = `<div class="text-center py-5" style="color:var(--muted)">
+      <div style="font-size:2.5rem;margin-bottom:8px">🌴</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;">Rest Day</div>
+      <div style="font-size:.84rem;margin-top:6px">Recovery is where the growth happens.</div>
+    </div>`;
+    return;
+  }
+  container.innerHTML = exercises.map((ex, i) => {
+    const photo = EX_PHOTOS[ex.name];
+    const vid   = EX_VIDEOS[ex.name] || ex.video;
+    return `
+      <div class="exercise-row">
+        <div class="ex-thumb-sm">
+          ${photo
+            ? `<img src="${photo}" alt="${ex.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+               <div class="fb" style="display:none">🏋️</div>`
+            : `<div class="fb">🏋️</div>`}
+        </div>
+        <div class="exercise-info">
+          <div class="exercise-name">${ex.name}</div>
+          <div class="exercise-detail">${ex.sets} sets × ${ex.reps} reps &nbsp;·&nbsp; Rest: ${ex.rest}s</div>
+          <div><span class="muscle-badge">${ex.muscle}</span></div>
+        </div>
+        <div class="d-flex flex-column gap-2 align-items-end">
+          <div class="set-counter">${ex.sets}×${ex.reps}</div>
+          ${vid ? `<button class="action-btn action-btn-view" onclick="showExVideo('${vid}','${ex.name}')">
+            <i class="bi bi-play-fill"></i> Tutorial
+          </button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function showExVideo(videoId, name) {
+  document.getElementById('ytTitle').textContent = name + ' — Exercise Tutorial';
+  document.getElementById('ytFrame').src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
+  document.getElementById('ytModal').classList.add('open');
+}
+
+function closeYT() {
+  document.getElementById('ytFrame').src = '';
+  document.getElementById('ytModal').classList.remove('open');
+}
+
+document.getElementById('ytModal').addEventListener('click', function(e) {
+  if (e.target === this) closeYT();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeYT(); });
+
+function startWorkout() {
+  if (!selectedDay) { showToast('warning','Please select a day first'); return; }
+  const exercises = WORKOUT_DATA[selectedPlan].schedule[selectedDay] || [];
+  if (!exercises.length) { showToast('info','This is a rest day! Take the break you earned.'); return; }
+  timerSeconds = 0;
+  document.getElementById('activeExName').textContent = exercises[0].name;
+  new bootstrap.Modal(document.getElementById('activeModal')).show();
+  workoutInterval = setInterval(() => {
+    timerSeconds++;
+    const m = String(Math.floor(timerSeconds/60)).padStart(2,'0');
+    const s = String(timerSeconds%60).padStart(2,'0');
+    document.getElementById('workoutTimer').textContent = `${m}:${s}`;
+  }, 1000);
+}
+
+function nextExercise() { showToast('success','Keep going! 💪'); }
+
+function endWorkout() {
+  clearInterval(workoutInterval);
+  bootstrap.Modal.getInstance(document.getElementById('activeModal')).hide();
+  const user = Storage.currentUser();
+  if (user) {
+    logWorkout(user.id, { name:`${selectedPlan} - ${selectedDay}`, duration:timerSeconds, plan:selectedPlan });
+    markHabitDone(user.id, 'workout');
+    showToast('success', `Workout logged! ${Math.round(timerSeconds/60)} min. Great work! 🏆`);
+  }
+}
+
+function logWorkoutDone() {
+  const user = Storage.currentUser();
+  if (!user) return;
+  logWorkout(user.id, { name:`${selectedPlan} - ${selectedDay||'Custom'}`, plan:selectedPlan, date:new Date().toISOString() });
+  markHabitDone(user.id, 'workout');
+  showToast('success','Workout logged! Keep up the streak! 🔥');
+}
+
+function showToast(type, msg) {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  const colors = {success:'#c6f135',warning:'#fbbf24',info:'#60a5fa',error:'#f87171'};
+  t.className = 'toast-item';
+  t.style.borderLeft = `3px solid ${colors[type]||'#555'}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+function handleLogout() {
+  localStorage.removeItem('fitpro_user');
+  window.location.href = '../index.html';
+}
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('show'); }
+function closeSidebar()  { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+
+window.onload = () => {
+  const u = Storage.currentUser();
+  if (!u) { window.location.href = '../index.html'; return; }
+  const nm = u.fullname || u.name || u.email || 'User';
+  document.getElementById('uNm').textContent = nm;
+  document.getElementById('uAv').textContent = nm[0].toUpperCase();
+  renderPlanCards();
+  selectPlan('beginner');
+};
+</script>
+<script src="../js/theme.js"></script>
+</body>
+</html>

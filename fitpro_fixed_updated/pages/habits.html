@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FitPro – Habit Tracker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <style>
+    body{background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:240px;height:100vh;overflow-y:auto;background:#0f0f0f;border-right:1px solid #1e1e1e;position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;}
+    .nav-group{padding:16px 12px 5px;font-size:.62rem;text-transform:uppercase;letter-spacing:1.2px;color:#555;}
+    .nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:#777;text-decoration:none;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;}
+    .nav-a:hover{color:#eee;background:rgba(255,255,255,.06);}
+    .nav-a.active{color:var(--accent);background:rgba(198,241,53,.1);}
+    .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid #1e1e1e;}
+    .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1a1a1a;border-radius:10px;}
+    .user-av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+    .main{margin-left:240px;flex:1;padding:32px;}
+    .page-title{font-size:1.8rem;font-weight:800;margin-bottom:4px;}.page-title span{color:var(--accent);}
+    .page-sub{color:var(--muted);font-size:.88rem;margin-bottom:28px;}
+    .fitcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:18px;}
+    .card-title{font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    /* Habit card */
+    .habit-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:10px;transition:.2s;}
+    .habit-card.done{border-color:var(--accent);background:var(--accent-glow);}
+    .habit-icon{font-size:1.8rem;width:44px;text-align:center;}
+    .habit-name{font-weight:700;font-size:.9rem;margin-bottom:2px;}
+    .habit-streak{font-size:.74rem;color:var(--accent);}
+    .habit-check{margin-left:auto;width:36px;height:36px;border-radius:50%;border:2px solid var(--border2);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:.2s;flex-shrink:0;}
+    .habit-check.checked{background:var(--accent);border-color:var(--accent);}
+    /* Add habit form */
+    .add-form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+    .add-form input,.add-form select{background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:9px 12px;color:var(--text);font-size:.84rem;outline:none;flex:1;min-width:120px;}
+    .add-form input:focus,.add-form select:focus{border-color:var(--accent);}
+    .btn-add{background:var(--accent);border:none;border-radius:10px;padding:9px 20px;color:#000;font-weight:700;font-size:.84rem;cursor:pointer;white-space:nowrap;}
+    /* Calendar grid (7 weeks × 7 days) */
+    .heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;}
+    .heat-cell{aspect-ratio:1;border-radius:3px;background:var(--card2);}
+    .heat-0{background:var(--card2);}
+    .heat-1{background:rgba(198,241,53,.25);}
+    .heat-2{background:rgba(198,241,53,.5);}
+    .heat-3{background:rgba(198,241,53,.8);}
+    .heat-4{background:#c6f135;}
+    /* Progress ring */
+    .progress-ring{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:6px;}
+    .ring-item{text-align:center;}
+    .ring-num2{font-size:1.8rem;font-weight:800;}
+    .ring-sub{font-size:.72rem;color:var(--muted);}
+    /* DOW labels */
+    .dow-labels{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;}
+    .dow-lbl{font-size:.6rem;color:var(--muted);text-align:center;}
+    ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+    @keyframes pop{0%{transform:scale(1);}50%{transform:scale(1.3);}100%{transform:scale(1);}}
+    .popped{animation:pop .25s ease;}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo-wrap"><div class="logo-box">⚡</div><div class="logo-txt">Fit<span>Pro</span></div></div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a active" href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div><div style="font-size:.82rem;font-weight:600;" id="userName">User</div><div style="font-size:.7rem;color:#555;">Member</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="page-title">✅ Habit <span>Tracker</span></div>
+  <div class="page-sub">Build healthy habits one day at a time — track streaks and stay consistent</div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+
+      <!-- Today's Habits -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-sun-fill" style="color:var(--accent)"></i> Today's Habits
+          <span id="todayDate" style="font-size:.76rem;color:var(--muted);margin-left:auto;font-weight:400;"></span>
+        </div>
+        <div id="habitList"></div>
+        <div id="emptyHabits" style="display:none;color:var(--muted);font-size:.86rem;padding:20px 0;text-align:center;">
+          <div style="font-size:2rem;margin-bottom:8px;">📋</div>No habits yet — add one below!
+        </div>
+
+        <!-- Completion bar -->
+        <div id="completionWrap" style="margin-top:14px;display:none;">
+          <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:6px;">
+            <span>Today's Progress</span><span id="completionText"></span>
+          </div>
+          <div style="background:var(--card2);border-radius:20px;height:8px;overflow:hidden;">
+            <div id="completionBar" style="height:100%;background:var(--accent);border-radius:20px;transition:width .5s ease;width:0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add habit -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-plus-circle-fill" style="color:var(--accent)"></i> Add New Habit</div>
+        <div class="add-form">
+          <input id="habitName" placeholder="Habit name (e.g. Morning Walk)" maxlength="40"/>
+          <select id="habitIcon">
+            <option value="🏃">🏃 Exercise</option>
+            <option value="💧">💧 Water</option>
+            <option value="🥗">🥗 Eat Healthy</option>
+            <option value="📚">📚 Read</option>
+            <option value="🧘">🧘 Meditate</option>
+            <option value="😴">😴 Sleep 8hrs</option>
+            <option value="🚶">🚶 Walk 10K Steps</option>
+            <option value="🚭">🚭 No Junk Food</option>
+            <option value="📵">📵 Screen Limit</option>
+            <option value="💊">💊 Vitamins</option>
+            <option value="🌅">🌅 Wake Up Early</option>
+            <option value="✍️">✍️ Journal</option>
+          </select>
+          <button class="btn-add" onclick="addHabit()"><i class="bi bi-plus"></i> Add</button>
+        </div>
+        <div style="font-size:.76rem;color:var(--muted);">💡 Tip: Start with just 3–5 habits. Consistency beats quantity.</div>
+      </div>
+
+    </div>
+    <div class="col-lg-5">
+
+      <!-- Stats -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-fire" style="color:#fb923c"></i> Your Stats</div>
+        <div class="progress-ring">
+          <div class="ring-item"><div class="ring-num2" id="statTotal">0</div><div class="ring-sub">Total Habits</div></div>
+          <div class="ring-item"><div class="ring-num2" style="color:#fb923c" id="statStreak">0</div><div class="ring-sub">Best Streak 🔥</div></div>
+          <div class="ring-item"><div class="ring-num2" style="color:var(--accent)" id="statDone">0</div><div class="ring-sub">Done Today</div></div>
+          <div class="ring-item"><div class="ring-num2" style="color:var(--info)" id="statDays">0</div><div class="ring-sub">Days Active</div></div>
+        </div>
+      </div>
+
+      <!-- Activity Heatmap (last 49 days) -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-calendar-check" style="color:var(--accent)"></i> Activity Heatmap
+          <span style="font-size:.72rem;color:var(--muted);margin-left:auto;font-weight:400;">Last 7 weeks</span>
+        </div>
+        <div class="dow-labels">
+          <div class="dow-lbl">Sun</div><div class="dow-lbl">Mon</div><div class="dow-lbl">Tue</div>
+          <div class="dow-lbl">Wed</div><div class="dow-lbl">Thu</div><div class="dow-lbl">Fri</div><div class="dow-lbl">Sat</div>
+        </div>
+        <div class="heatmap" id="heatmap"></div>
+        <div style="display:flex;gap:4px;align-items:center;margin-top:10px;font-size:.68rem;color:var(--muted);">
+          Less <div class="heat-cell heat-0" style="width:12px;height:12px;display:inline-block;border-radius:2px;"></div>
+          <div class="heat-cell heat-1" style="width:12px;height:12px;display:inline-block;border-radius:2px;"></div>
+          <div class="heat-cell heat-2" style="width:12px;height:12px;display:inline-block;border-radius:2px;"></div>
+          <div class="heat-cell heat-3" style="width:12px;height:12px;display:inline-block;border-radius:2px;"></div>
+          <div class="heat-cell heat-4" style="width:12px;height:12px;display:inline-block;border-radius:2px;"></div> More
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const HABITS_KEY   = 'fitpro_habits_v2';
+const CHECKS_KEY   = 'fitpro_habit_checks';
+const TODAY        = new Date().toDateString();
+
+window.addEventListener('DOMContentLoaded', () => {
+  const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+  if(user.name){ document.getElementById('userName').textContent = user.name; document.getElementById('userAv').textContent = user.name[0].toUpperCase(); }
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+
+  // Seed default habits if none
+  if(!localStorage.getItem(HABITS_KEY)){
+    const defaults = [{id:1,name:'Morning Workout',icon:'🏃'},{id:2,name:'Drink 8 Glasses Water',icon:'💧'},{id:3,name:'Eat Healthy Meals',icon:'🥗'},{id:4,name:'Sleep 8 Hours',icon:'😴'}];
+    localStorage.setItem(HABITS_KEY, JSON.stringify(defaults));
+  }
+  renderAll();
+});
+
+function getHabits()  { return JSON.parse(localStorage.getItem(HABITS_KEY) || '[]'); }
+function getChecks()  { return JSON.parse(localStorage.getItem(CHECKS_KEY) || '{}'); }
+function saveHabits(h){ localStorage.setItem(HABITS_KEY, JSON.stringify(h)); }
+function saveChecks(c){ localStorage.setItem(CHECKS_KEY, JSON.stringify(c)); }
+
+function isTodayDone(id){
+  const checks = getChecks();
+  return !!(checks[TODAY] && checks[TODAY].includes(id));
+}
+
+function toggleHabit(id){
+  const checks = getChecks();
+  if(!checks[TODAY]) checks[TODAY] = [];
+  const idx = checks[TODAY].indexOf(id);
+  if(idx >= 0) checks[TODAY].splice(idx, 1);
+  else         checks[TODAY].push(id);
+  saveChecks(checks);
+  renderAll();
+}
+
+function addHabit(){
+  const name = document.getElementById('habitName').value.trim();
+  if(!name){ alert('Enter a habit name!'); return; }
+  const habits = getHabits();
+  habits.push({ id: Date.now(), name, icon: document.getElementById('habitIcon').value });
+  saveHabits(habits);
+  document.getElementById('habitName').value = '';
+  renderAll();
+}
+
+function deleteHabit(id){
+  let habits = getHabits();
+  habits = habits.filter(h => h.id !== id);
+  saveHabits(habits);
+  renderAll();
+}
+
+function getStreak(id){
+  const checks = getChecks();
+  let streak = 0;
+  const d = new Date();
+  for(let i = 0; i < 365; i++){
+    const key = d.toDateString();
+    if(checks[key] && checks[key].includes(id)) streak++;
+    else if(i > 0) break;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+function renderAll(){
+  const habits = getHabits();
+  const checks = getChecks();
+  const done   = habits.filter(h => isTodayDone(h.id)).length;
+
+  // Habit list
+  const list = document.getElementById('habitList');
+  document.getElementById('emptyHabits').style.display = habits.length ? 'none' : 'block';
+  list.innerHTML = habits.map(h => {
+    const isDone  = isTodayDone(h.id);
+    const streak  = getStreak(h.id);
+    return `<div class="habit-card ${isDone?'done':''}">
+      <div class="habit-icon">${h.icon}</div>
+      <div style="flex:1;">
+        <div class="habit-name" style="${isDone?'text-decoration:line-through;opacity:.6;':''}">${h.name}</div>
+        <div class="habit-streak">🔥 ${streak} day streak</div>
+      </div>
+      <button class="habit-check ${isDone?'checked':''}" onclick="toggleHabit(${h.id})" title="Mark complete">
+        ${isDone?'✓':''}
+      </button>
+      <button onclick="deleteHabit(${h.id})" style="background:none;border:none;color:var(--muted);cursor:pointer;padding:4px 8px;font-size:.82rem;border-radius:6px;margin-left:4px;" title="Remove">✕</button>
+    </div>`;
+  }).join('');
+
+  // Completion bar
+  const wrap = document.getElementById('completionWrap');
+  if(habits.length){ wrap.style.display = 'block'; } else { wrap.style.display = 'none'; }
+  const pct = habits.length ? Math.round((done / habits.length) * 100) : 0;
+  document.getElementById('completionBar').style.width  = pct + '%';
+  document.getElementById('completionText').textContent = `${done}/${habits.length} done (${pct}%)`;
+
+  // Stats
+  document.getElementById('statTotal').textContent  = habits.length;
+  document.getElementById('statDone').textContent   = done;
+  const bestStreak = habits.reduce((max, h) => Math.max(max, getStreak(h.id)), 0);
+  document.getElementById('statStreak').textContent = bestStreak;
+  document.getElementById('statDays').textContent   = Object.keys(checks).length;
+
+  // Heatmap
+  renderHeatmap(habits, checks);
+}
+
+function renderHeatmap(habits, checks){
+  const cells = [];
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  // Go back to last Sunday
+  const start = new Date(today);
+  start.setDate(start.getDate() - 48);
+  for(let i = 0; i < 49; i++){
+    const d   = new Date(start);
+    d.setDate(d.getDate() + i);
+    const key = d.toDateString();
+    const cnt = checks[key] ? checks[key].length : 0;
+    const tot = habits.length || 1;
+    const ratio = cnt / tot;
+    const level = ratio === 0 ? 0 : ratio < .3 ? 1 : ratio < .6 ? 2 : ratio < 1 ? 3 : 4;
+    cells.push(`<div class="heat-cell heat-${level}" title="${d.toLocaleDateString()}: ${cnt}/${tot} habits"></div>`);
+  }
+  document.getElementById('heatmap').innerHTML = cells.join('');
+}
+</script>
+<script src="../js/theme.js"></script>
+</body>
+</html>

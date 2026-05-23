@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FitPro – Smoothie Builder</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+    :root{
+      --bg:#080808;--surface:#111;--card:#171717;--card2:#1d1d1d;
+      --border:#252525;--border2:#2e2e2e;
+      --accent:#c6f135;--accent-glow:rgba(198,241,53,.13);
+      --text:#efefef;--muted:#666;
+      --pink:#f472b6;--blue:#60a5fa;--orange:#fb923c;
+      --green:#4ade80;--purple:#c084fc;--yellow:#fbbf24;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;}
+
+    /* ── Sidebar ── */
+    .sidebar{width:240px;height:100vh;overflow-y:auto;background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;}
+    .logo-wrap{padding:24px 20px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+    .logo-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+    .logo-text{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;}.logo-text span{color:var(--accent);}
+    .nav-group{padding:18px 12px 6px;font-size:.62rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600;}
+    .nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:var(--muted);text-decoration:none;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;}
+    .nav-a:hover{color:var(--text);background:var(--card2);}
+    .nav-a.active{color:var(--accent);background:var(--accent-glow);}
+    .nav-a i{width:16px;}
+    .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+    .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border-radius:10px;}
+    .user-av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+
+    /* ── Main ── */
+    .main{margin-left:240px;flex:1;padding:32px;}
+    .page-title{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:4px;}
+    .page-title span{color:var(--accent);}
+    .page-sub{color:var(--muted);font-size:.88rem;margin-bottom:28px;}
+
+    /* ── Tabs ── */
+    .tab-bar{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px;margin-bottom:24px;width:fit-content;}
+    .tab-btn{background:none;border:none;color:var(--muted);border-radius:8px;padding:9px 20px;font-size:.84rem;cursor:pointer;transition:.18s;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+    .tab-btn:hover{color:var(--text);}
+    .tab-btn.active{background:var(--accent);color:#000;font-weight:700;}
+    .tab-panel{display:none;}.tab-panel.active{display:block;}
+
+    /* ── Cards ── */
+    .fitcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px;}
+    .card-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+
+    /* ── Blender Glass (CSS art) ── */
+    .blender-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:20px;}
+    .blender-glass{
+      width:140px;height:180px;
+      background:linear-gradient(180deg,rgba(255,255,255,.04) 0%,rgba(255,255,255,.01) 100%);
+      border:2px solid rgba(255,255,255,.12);
+      border-bottom:none;
+      border-radius:10px 10px 30px 30px;
+      position:relative;overflow:hidden;
+      clip-path:polygon(8% 0%,92% 0%,100% 100%,0% 100%);
+      transition:all .4s;
+    }
+    .blender-fill{
+      position:absolute;bottom:0;left:0;right:0;
+      height:0%;transition:height .5s ease, background .4s;
+      border-radius:0 0 28px 28px;
+    }
+    .blender-base{width:160px;height:16px;background:var(--card2);border-radius:0 0 10px 10px;border:1px solid var(--border2);}
+    .blender-top{width:100px;height:12px;background:var(--card2);border-radius:10px 10px 0 0;border:1px solid var(--border2);margin-bottom:0;}
+    .bubble{position:absolute;border-radius:50%;opacity:.3;animation:bubble 2s infinite ease-in-out;}
+    @keyframes bubble{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+    /* ── Ingredient Grid ── */
+    .ing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;}
+    .ing-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;transition:.2s;position:relative;user-select:none;}
+    .ing-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+    .ing-card.selected{border-color:var(--accent)!important;background:var(--accent-glow);}
+    .ing-emoji{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.6rem;} .ing-emoji img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+    .ing-name{font-size:.74rem;font-weight:600;margin-bottom:2px;line-height:1.2;}
+    .ing-cal{font-size:.68rem;color:var(--muted);}
+    .ing-qty{position:absolute;top:6px;right:6px;background:var(--accent);color:#000;border-radius:50%;width:18px;height:18px;font-size:.6rem;font-weight:800;display:none;align-items:center;justify-content:center;}
+    .ing-card.selected .ing-qty{display:flex;}
+
+    /* ── Smoothie glass display ── */
+    .glass-display{
+      width:90px;height:140px;margin:0 auto 12px;
+      background:rgba(255,255,255,.03);
+      border:2px solid rgba(255,255,255,.1);
+      border-radius:8px 8px 22px 22px;
+      position:relative;overflow:hidden;
+      clip-path:polygon(6% 0%,94% 0%,100% 100%,0% 100%);
+    }
+    .glass-liquid{position:absolute;bottom:0;left:0;right:0;height:0%;transition:height .6s ease;border-radius:0 0 20px 20px;}
+    .straw{position:absolute;top:-20px;right:22px;width:6px;height:60%;background:linear-gradient(180deg,var(--accent),#8ab010);border-radius:3px;transform:rotate(8deg);transform-origin:bottom;}
+
+    /* ── Macro pills ── */
+    .macro-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+    .mpill{flex:1;min-width:60px;background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:10px 8px;text-align:center;}
+    .mpill-val{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;}
+    .mpill-lbl{font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+
+    /* ── Preset smoothie cards ── */
+    .preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+    .preset-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:.25s;}
+    .preset-card:hover{transform:translateY(-3px);border-color:var(--border2);}
+    .preset-thumb{height:100px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;position:relative;}
+    .preset-body{padding:14px 16px;}
+    .preset-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:4px;}
+    .preset-desc{font-size:.78rem;color:var(--muted);margin-bottom:10px;line-height:1.4;}
+    .preset-tags{display:flex;flex-wrap:wrap;gap:5px;}
+    .ptag{padding:2px 9px;border-radius:20px;font-size:.68rem;font-weight:600;}
+
+    /* ── Saved smoothies ── */
+    .saved-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px;}
+    .saved-icon{font-size:2rem;width:48px;text-align:center;}
+    .saved-name{font-weight:700;font-size:.9rem;margin-bottom:3px;}
+    .saved-meta{font-size:.76rem;color:var(--muted);}
+    .saved-cal{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--accent);margin-left:auto;}
+    .btn-del{background:none;border:none;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:6px;transition:.15s;}
+    .btn-del:hover{color:#f87171;background:rgba(248,113,113,.1);}
+
+    /* ── Inputs ── */
+    .sname-input{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;color:var(--text);font-size:.9rem;font-family:'DM Sans',sans-serif;outline:none;transition:.2s;margin-bottom:12px;}
+    .sname-input:focus{border-color:var(--accent);}
+    .sname-input::placeholder{color:var(--muted);}
+    .qty-stepper{display:flex;align-items:center;gap:6px;margin-top:4px;}
+    .step-btn{background:var(--card2);border:1px solid var(--border2);color:var(--text);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:.15s;}
+    .step-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+    /* ── Blend button ── */
+    .btn-blend{width:100%;background:var(--accent);border:none;border-radius:12px;padding:13px;color:#000;font-weight:800;font-size:.95rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+    .btn-blend:hover{filter:brightness(1.1);transform:translateY(-1px);}
+    .btn-blend:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+    .btn-save{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:11px;color:var(--muted);font-weight:600;font-size:.88rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.2s;margin-top:8px;}
+    .btn-save:hover{border-color:var(--accent);color:var(--accent);}
+
+    /* ── Tips ── */
+    .tip-box{background:var(--accent-glow);border:1px solid rgba(198,241,53,.2);border-radius:10px;padding:12px 14px;font-size:.8rem;display:flex;gap:10px;margin-top:12px;}
+    .tip-box i{color:var(--accent);flex-shrink:0;margin-top:1px;}
+
+    /* ── Blend animation ── */
+    @keyframes blending{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+    .tab-panel.active>*{animation:fadeUp .3s ease both;}
+    @keyframes pour{from{height:0%;}to{height:var(--target-h);}}
+
+    ::-webkit-scrollbar{width:4px;}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo-wrap"><div class="logo-box">⚡</div><div class="logo-txt">Fit<span>Pro</span></div></div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a active" href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div><div style="font-size:.82rem;font-weight:600;" id="userName">User</div><div style="font-size:.7rem;color:var(--muted);">Member</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+
+  <div class="page-title">🥤 Smoothie <span>Builder</span></div>
+  <div class="page-sub">Mix your own custom smoothies or pick from our healthy presets — every blend tracked to the macro</div>
+
+  <!-- Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('builder',this)">🔧 Custom Builder</button>
+    <button class="tab-btn" onclick="switchTab('presets',this)">⭐ Preset Smoothies</button>
+    <button class="tab-btn" onclick="switchTab('saved',this)">📋 My Smoothies</button>
+  </div>
+
+  <!-- ══ TAB 1: BUILDER ══════════════════════════════════ -->
+  <div class="tab-panel active" id="tab-builder">
+    <div class="row g-4">
+
+      <!-- LEFT: Ingredient Picker -->
+      <div class="col-lg-8">
+
+        <!-- Category filter -->
+        <div class="fitcard">
+          <div class="card-title"><i class="bi bi-grid-fill" style="color:var(--accent)"></i> Pick Your Ingredients</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;" id="catBtns">
+            <button class="tab-btn active" style="padding:6px 14px;font-size:.78rem;" onclick="filterCat('all',this)">All</button>
+            <button class="tab-btn" style="padding:6px 14px;font-size:.78rem;" onclick="filterCat('fruits',this)">🍓 Fruits</button>
+            <button class="tab-btn" style="padding:6px 14px;font-size:.78rem;" onclick="filterCat('veggies',this)">🥬 Veggies</button>
+            <button class="tab-btn" style="padding:6px 14px;font-size:.78rem;" onclick="filterCat('protein',this)">💪 Protein</button>
+            <button class="tab-btn" style="padding:6px 14px;font-size:.78rem;" onclick="filterCat('liquid',this)">💧 Liquids</button>
+            <button class="tab-btn" style="padding:6px 14px;font-size:.78rem;" onclick="filterCat('extras',this)">✨ Extras</button>
+          </div>
+          <div class="ing-grid" id="ingGrid"></div>
+        </div>
+
+        <!-- Selected ingredients list -->
+        <div class="fitcard" id="selectedCard" style="display:none;">
+          <div class="card-title"><i class="bi bi-list-check" style="color:var(--accent)"></i> Your Blend <span id="ingCount" style="font-size:.75rem;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;margin-left:4px;"></span></div>
+          <div id="selectedList"></div>
+          <button onclick="clearAll()" style="background:none;border:1px solid var(--border2);color:var(--muted);border-radius:8px;padding:6px 14px;font-size:.76rem;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:10px;">✕ Clear All</button>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Blender + Nutrition -->
+      <div class="col-lg-4">
+
+        <!-- Blender visual -->
+        <div class="fitcard" style="text-align:center;">
+          <div class="card-title" style="justify-content:center;"><i class="bi bi-cup-straw" style="color:var(--accent)"></i> Your Smoothie</div>
+
+          <!-- Glass with liquid fill -->
+          <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:16px;">
+            <div class="glass-display" id="smoothieGlass">
+              <div class="glass-liquid" id="glassLiquid"></div>
+              <div class="straw" id="straw" style="display:none;"></div>
+            </div>
+            <div id="glassLabel" style="font-size:.78rem;color:var(--muted);margin-top:8px;">Add ingredients to see your smoothie</div>
+          </div>
+
+          <!-- Smoothie name -->
+          <input class="sname-input" id="smoothieName" placeholder="Name your smoothie…" maxlength="30">
+
+          <!-- Macro display -->
+          <div class="macro-row" id="macroDisplay">
+            <div class="mpill"><div class="mpill-val" id="mCal" style="color:var(--accent)">0</div><div class="mpill-lbl">Kcal</div></div>
+            <div class="mpill"><div class="mpill-val" id="mProt" style="color:var(--blue)">0g</div><div class="mpill-lbl">Protein</div></div>
+            <div class="mpill"><div class="mpill-val" id="mCarb" style="color:var(--yellow)">0g</div><div class="mpill-lbl">Carbs</div></div>
+            <div class="mpill"><div class="mpill-val" id="mFat" style="color:var(--purple)">0g</div><div class="mpill-lbl">Fat</div></div>
+          </div>
+
+          <!-- Goal tag -->
+          <div id="goalTag" style="font-size:.78rem;color:var(--muted);margin-bottom:12px;min-height:20px;"></div>
+
+          <!-- Blend button -->
+          <button class="btn-blend" id="blendBtn" onclick="blendIt()" disabled>
+            <i class="bi bi-stars"></i> Blend It!
+          </button>
+          <button class="btn-save" onclick="saveSmoothie()">
+            <i class="bi bi-bookmark-plus"></i> Save Smoothie
+          </button>
+
+          <div class="tip-box"><i class="bi bi-lightbulb-fill"></i><span>Pick at least <strong>1 liquid + 2 ingredients</strong> for best results. Aim for 300–400 kcal for a meal replacement.</span></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB 2: PRESETS ══════════════════════════════════ -->
+  <div class="tab-panel" id="tab-presets">
+    <div class="preset-grid" id="presetGrid"></div>
+  </div>
+
+  <!-- ══ TAB 3: SAVED ════════════════════════════════════ -->
+  <div class="tab-panel" id="tab-saved">
+    <div class="fitcard">
+      <div class="card-title"><i class="bi bi-bookmark-fill" style="color:var(--accent)"></i> My Saved Smoothies</div>
+      <div id="savedContainer">
+        <div style="text-align:center;padding:40px;color:var(--muted);">
+          <div style="font-size:2.5rem;margin-bottom:10px;">🥤</div>
+          <div style="font-size:.9rem;font-weight:600;margin-bottom:4px;">No smoothies saved yet</div>
+          <div style="font-size:.8rem;">Build a smoothie and click "Save Smoothie" to see it here</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Blend animation overlay -->
+<div id="blendOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
+  <div style="font-size:5rem;animation:blending .4s linear infinite;" id="blendEmoji">🥤</div>
+  <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--accent)">Blending your smoothie…</div>
+  <div style="font-size:.84rem;color:var(--muted)" id="blendMsg">Mixing ingredients</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// INGREDIENT DATABASE
+// ═══════════════════════════════════════════════════════
+const INGREDIENTS = [
+  // Fruits
+  {id:'banana', img:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=120&q=80',   name:'Banana',        emoji:'🍌', cat:'fruits',  cal:89,  protein:1.1, carbs:23, fat:0.3, per:100, color:'#fbbf24'},
+  {id:'mango', img:'https://images.unsplash.com/photo-1553279768-865429fa0078?w=120&q=80',    name:'Mango',         emoji:'🥭', cat:'fruits',  cal:60,  protein:0.8, carbs:15, fat:0.4, per:100, color:'#fb923c'},
+  {id:'strawb', img:'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=120&q=80',   name:'Strawberry',    emoji:'🍓', cat:'fruits',  cal:32,  protein:0.7, carbs:8,  fat:0.3, per:100, color:'#f43f5e'},
+  {id:'blueberry', img:'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=120&q=80',name:'Blueberry',     emoji:'🫐', cat:'fruits',  cal:57,  protein:0.7, carbs:14, fat:0.3, per:100, color:'#6366f1'},
+  {id:'apple', img:'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=120&q=80',    name:'Apple',         emoji:'🍎', cat:'fruits',  cal:52,  protein:0.3, carbs:14, fat:0.2, per:100, color:'#ef4444'},
+  {id:'pineapple', img:'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?w=120&q=80',name:'Pineapple',     emoji:'🍍', cat:'fruits',  cal:50,  protein:0.5, carbs:13, fat:0.1, per:100, color:'#eab308'},
+  {id:'peach', img:'https://images.unsplash.com/photo-1595743825637-cdafc8ad4173?w=120&q=80',    name:'Peach',         emoji:'🍑', cat:'fruits',  cal:39,  protein:0.9, carbs:10, fat:0.3, per:100, color:'#fb923c'},
+  {id:'papaya', img:'https://images.unsplash.com/photo-1617360010011-d1c1f0a72f3b?w=120&q=80',   name:'Papaya',        emoji:'🧡', cat:'fruits',  cal:43,  protein:0.5, carbs:11, fat:0.3, per:100, color:'#f97316'},
+  {id:'kiwi', img:'https://images.unsplash.com/photo-1585059895524-72359e06133a?w=120&q=80',     name:'Kiwi',          emoji:'🥝', cat:'fruits',  cal:61,  protein:1.1, carbs:15, fat:0.5, per:100, color:'#84cc16'},
+  {id:'waterml', img:'https://images.unsplash.com/photo-1587049332298-1c42e83937a7?w=120&q=80',  name:'Watermelon',    emoji:'🍉', cat:'fruits',  cal:30,  protein:0.6, carbs:8,  fat:0.2, per:100, color:'#f43f5e'},
+  {id:'cherry', img:'https://images.unsplash.com/photo-1528821128474-27f963b062bf?w=120&q=80',   name:'Cherry',        emoji:'🍒', cat:'fruits',  cal:50,  protein:1.0, carbs:12, fat:0.3, per:100, color:'#dc2626'},
+  {id:'lemon', img:'https://images.unsplash.com/photo-1576671414121-4b48cf5db921?w=120&q=80',    name:'Lemon',         emoji:'🍋', cat:'fruits',  cal:29,  protein:1.1, carbs:9,  fat:0.3, per:100, color:'#fde047'},
+  // Veggies
+  {id:'spinach', img:'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=120&q=80',  name:'Spinach',       emoji:'🥬', cat:'veggies', cal:23,  protein:2.9, carbs:4,  fat:0.4, per:100, color:'#16a34a'},
+  {id:'kale', img:'https://images.unsplash.com/photo-1524179091875-bf99a9a6af57?w=120&q=80',     name:'Kale',          emoji:'🌿', cat:'veggies', cal:35,  protein:2.9, carbs:5,  fat:0.7, per:100, color:'#15803d'},
+  {id:'carrot', img:'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=120&q=80',   name:'Carrot',        emoji:'🥕', cat:'veggies', cal:41,  protein:0.9, carbs:10, fat:0.2, per:100, color:'#ea580c'},
+  {id:'beetroot', img:'https://images.unsplash.com/photo-1593105544559-ecb03bf76f82?w=120&q=80', name:'Beetroot',      emoji:'❤️', cat:'veggies', cal:43,  protein:1.6, carbs:10, fat:0.2, per:100, color:'#9f1239'},
+  {id:'cucumber', img:'https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?w=120&q=80', name:'Cucumber',      emoji:'🥒', cat:'veggies', cal:15,  protein:0.7, carbs:4,  fat:0.1, per:100, color:'#22c55e'},
+  {id:'ginger', img:'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=120&q=80',   name:'Ginger',        emoji:'🫚', cat:'veggies', cal:80,  protein:1.8, carbs:18, fat:0.8, per:20,  color:'#d97706'},
+  // Protein
+  {id:'greekyo', img:'https://images.unsplash.com/photo-1488477304112-4944851de03d?w=120&q=80',  name:'Greek Yogurt',  emoji:'🍶', cat:'protein', cal:97,  protein:9.0, carbs:4,  fat:5.0, per:100, color:'#f1f5f9'},
+  {id:'whey', img:'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=120&q=80',     name:'Whey Protein',  emoji:'💪', cat:'protein', cal:120, protein:24,  carbs:3,  fat:1.5, per:30,  color:'#c6f135'},
+  {id:'peanutb', img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=120&q=80',  name:'Peanut Butter', emoji:'🥜', cat:'protein', cal:188, protein:8.0, carbs:6,  fat:16,  per:32,  color:'#92400e'},
+  {id:'almonds', img:'https://images.unsplash.com/photo-1574570068036-19e93c7f4284?w=120&q=80',  name:'Almonds',       emoji:'🌰', cat:'protein', cal:164, protein:6.0, carbs:6,  fat:14,  per:28,  color:'#78350f'},
+  {id:'tofu', img:'https://images.unsplash.com/photo-1546069901-d5bfd2cbfb1f?w=120&q=80',     name:'Silken Tofu',   emoji:'⬜', cat:'protein', cal:55,  protein:5.0, carbs:2,  fat:2.7, per:100, color:'#f8fafc'},
+  {id:'cottage', img:'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=120&q=80',  name:'Cottage Cheese',emoji:'🧀', cat:'protein', cal:98,  protein:11,  carbs:3,  fat:4.3, per:100, color:'#fef9c3'},
+  // Liquids
+  {id:'almondml', img:'https://images.unsplash.com/photo-1600718374662-0483d2b9da44?w=120&q=80', name:'Almond Milk',   emoji:'🥛', cat:'liquid',  cal:17,  protein:0.6, carbs:1.5,fat:1.4, per:100, color:'#fef3c7'},
+  {id:'coconutw', img:'https://images.unsplash.com/photo-1560493676-04071c5f467b?w=120&q=80', name:'Coconut Water', emoji:'🥥', cat:'liquid',  cal:19,  protein:0.7, carbs:4,  fat:0.2, per:100, color:'#ecfdf5'},
+  {id:'milk', img:'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=120&q=80',     name:'Full Fat Milk', emoji:'🍼', cat:'liquid',  cal:61,  protein:3.2, carbs:5,  fat:3.3, per:100, color:'#f8fafc'},
+  {id:'skimmilk', img:'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=120&q=80', name:'Skimmed Milk',  emoji:'🥛', cat:'liquid',  cal:34,  protein:3.4, carbs:5,  fat:0.2, per:100, color:'#f0f9ff'},
+  {id:'orangej', img:'https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=120&q=80',  name:'Orange Juice',  emoji:'🍊', cat:'liquid',  cal:45,  protein:0.7, carbs:10, fat:0.2, per:100, color:'#fb923c'},
+  {id:'water', img:'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=120&q=80',    name:'Water',         emoji:'💧', cat:'liquid',  cal:0,   protein:0,   carbs:0,  fat:0,   per:100, color:'#bae6fd'},
+  // Extras
+  {id:'honey', img:'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=120&q=80',    name:'Honey',         emoji:'🍯', cat:'extras',  cal:304, protein:0.3, carbs:82, fat:0,   per:20,  color:'#d97706'},
+  {id:'chia', img:'https://images.unsplash.com/photo-1514733670139-4d87a1941d55?w=120&q=80',     name:'Chia Seeds',    emoji:'🔘', cat:'extras',  cal:97,  protein:3.3, carbs:8,  fat:6.2, per:20,  color:'#4b5563'},
+  {id:'oats', img:'https://images.unsplash.com/photo-1510627489930-0c1b0bfb6785?w=120&q=80',     name:'Oats',          emoji:'🌾', cat:'extras',  cal:389, protein:17,  carbs:66, fat:7,   per:100, color:'#d97706'},
+  {id:'flaxseed', img:'https://images.unsplash.com/photo-1616803689943-5601631c7fec?w=120&q=80', name:'Flaxseeds',     emoji:'🟤', cat:'extras',  cal:150, protein:5.0, carbs:8,  fat:12,  per:28,  color:'#92400e'},
+  {id:'cocoa', img:'https://images.unsplash.com/photo-1606312619070-d48b5c7e50b4?w=120&q=80',    name:'Cocoa Powder',  emoji:'🍫', cat:'extras',  cal:64,  protein:5.4, carbs:16, fat:3.7, per:20,  color:'#78350f'},
+  {id:'turmeric', img:'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=120&q=80', name:'Turmeric',      emoji:'🟡', cat:'extras',  cal:9,   protein:0.3, carbs:2,  fat:0.1, per:5,   color:'#eab308'},
+  {id:'dates', img:'https://images.unsplash.com/photo-1593378793327-b4cefd07cb34?w=120&q=80',    name:'Dates',         emoji:'🟫', cat:'extras',  cal:277, protein:1.8, carbs:75, fat:0.2, per:30,  color:'#92400e'},
+  {id:'vanilla', img:'https://images.unsplash.com/photo-1608197492878-e3e0e4e9e9a8?w=120&q=80',  name:'Vanilla Extract',emoji:'🤍',cat:'extras',  cal:12,  protein:0,   carbs:1,  fat:0,   per:5,   color:'#fef9c3'},
+  {id:'cinnamon', img:'https://images.unsplash.com/photo-1611911813383-67769b37a149?w=120&q=80', name:'Cinnamon',      emoji:'🟤', cat:'extras',  cal:6,   protein:0.1, carbs:2,  fat:0,   per:5,   color:'#92400e'},
+  {id:'avocado', img:'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=120&q=80',  name:'Avocado',       emoji:'🥑', cat:'extras',  cal:160, protein:2.0, carbs:9,  fat:15,  per:100, color:'#16a34a'},
+];
+
+// ═══════════════════════════════════════════════════════
+// PRESET SMOOTHIES
+// ═══════════════════════════════════════════════════════
+const PRESETS = [
+  {
+    name:'Green Detox',         emoji:'💚',
+    color:'linear-gradient(135deg,#052e16,#14532d)',
+    glassColor:'#22c55e',
+    desc:'Spinach, kale, cucumber and lemon — ultra-clean detox to flush toxins and boost energy.',
+    tags:['Detox','Low Cal','Vegan'],
+    tagColors:['#22c55e','#60a5fa','#c084fc'],
+    goal:'Weight Loss',
+    ingredients:['spinach','kale','cucumber','lemon','coconutw','ginger'],
+    amounts:{spinach:80,kale:50,cucumber:100,lemon:30,coconutw:200,ginger:10},
+    cal:95, protein:5, carbs:18, fat:1,
+  },
+  {
+    name:'Protein Power',       emoji:'💪',
+    color:'linear-gradient(135deg,#1e1b4b,#312e81)',
+    glassColor:'#818cf8',
+    desc:'Banana, whey protein, peanut butter and milk — the ultimate post-workout muscle recovery shake.',
+    tags:['High Protein','Post-Workout','Muscle Gain'],
+    tagColors:['#60a5fa','#c6f135','#4ade80'],
+    goal:'Muscle Gain',
+    ingredients:['banana','whey','peanutb','milk','oats'],
+    amounts:{banana:120,whey:30,peanutb:32,milk:250,oats:30},
+    cal:520, protein:38, carbs:58, fat:16,
+  },
+  {
+    name:'Mango Tropical',      emoji:'🌴',
+    color:'linear-gradient(135deg,#431407,#7c2d12)',
+    glassColor:'#fb923c',
+    desc:'Mango, pineapple, coconut water and papaya — a refreshing tropical boost full of vitamins.',
+    tags:['Energy Boost','Vitamin C','Vegan'],
+    tagColors:['#fbbf24','#fb923c','#c084fc'],
+    goal:'Energy Boost',
+    ingredients:['mango','pineapple','papaya','coconutw','lemon'],
+    amounts:{mango:150,pineapple:100,papaya:80,coconutw:200,lemon:20},
+    cal:210, protein:3, carbs:52, fat:1,
+  },
+  {
+    name:'Berry Blast',         emoji:'🫐',
+    color:'linear-gradient(135deg,#2e1065,#4c1d95)',
+    glassColor:'#a78bfa',
+    desc:'Strawberry, blueberry, cherry and yogurt — antioxidant-packed berry smoothie for immunity.',
+    tags:['Antioxidants','Immunity','High Fibre'],
+    tagColors:['#f43f5e','#6366f1','#22c55e'],
+    goal:'Weight Loss',
+    ingredients:['strawb','blueberry','cherry','greekyo','almondml','honey'],
+    amounts:{strawb:100,blueberry:80,cherry:60,greekyo:100,almondml:150,honey:10},
+    cal:280, protein:10, carbs:48, fat:5,
+  },
+  {
+    name:'Chocolate Peanut',    emoji:'🍫',
+    color:'linear-gradient(135deg,#1c0a00,#3b1800)',
+    glassColor:'#92400e',
+    desc:'Cocoa, banana, peanut butter and milk — tastes like dessert but hits your macros perfectly.',
+    tags:['High Protein','Pre-Workout','Indulgent'],
+    tagColors:['#60a5fa','#c6f135','#fb923c'],
+    goal:'Muscle Gain',
+    ingredients:['cocoa','banana','peanutb','milk','whey','dates'],
+    amounts:{cocoa:20,banana:120,peanutb:32,milk:250,whey:30,dates:30},
+    cal:580, protein:36, carbs:68, fat:18,
+  },
+  {
+    name:'Beet Energy',         emoji:'❤️',
+    color:'linear-gradient(135deg,#4c0519,#881337)',
+    glassColor:'#f43f5e',
+    desc:'Beetroot, carrot, ginger and apple — nature\'s pre-workout that boosts blood flow and stamina.',
+    tags:['Pre-Workout','Stamina','Anti-Inflammatory'],
+    tagColors:['#c6f135','#fb923c','#fbbf24'],
+    goal:'Energy Boost',
+    ingredients:['beetroot','carrot','apple','ginger','orangej','lemon'],
+    amounts:{beetroot:100,carrot:80,apple:120,ginger:15,orangej:150,lemon:20},
+    cal:195, protein:3, carbs:46, fat:1,
+  },
+  {
+    name:'Creamy Avocado',      emoji:'🥑',
+    color:'linear-gradient(135deg,#052e16,#166534)',
+    glassColor:'#4ade80',
+    desc:'Avocado, banana, spinach and almond milk — rich in healthy fats, ultra creamy and filling.',
+    tags:['Healthy Fats','Keto-Friendly','Weight Loss'],
+    tagColors:['#c084fc','#fbbf24','#4ade80'],
+    goal:'Weight Loss',
+    ingredients:['avocado','banana','spinach','almondml','honey','vanilla'],
+    amounts:{avocado:80,banana:80,spinach:60,almondml:200,honey:15,vanilla:5},
+    cal:340, protein:5, carbs:38, fat:19,
+  },
+  {
+    name:'Golden Immunity',     emoji:'✨',
+    color:'linear-gradient(135deg,#422006,#713f12)',
+    glassColor:'#fbbf24',
+    desc:'Turmeric, ginger, mango and coconut water — India\'s golden anti-inflammatory immunity booster.',
+    tags:['Immunity','Anti-Inflammatory','Indian'],
+    tagColors:['#fbbf24','#fb923c','#f97316'],
+    goal:'Energy Boost',
+    ingredients:['turmeric','ginger','mango','coconutw','lemon','honey'],
+    amounts:{turmeric:5,ginger:15,mango:150,coconutw:200,lemon:30,honey:15},
+    cal:185, protein:2, carbs:44, fat:1,
+  },
+  {
+    name:'Kiwi Mint Fresh',     emoji:'🥝',
+    color:'linear-gradient(135deg,#052e16,#14532d)',
+    glassColor:'#84cc16',
+    desc:'Kiwi, apple, cucumber and coconut water — ultra-refreshing low-calorie hydration smoothie.',
+    tags:['Low Cal','Hydrating','Digestive'],
+    tagColors:['#22c55e','#60a5fa','#fbbf24'],
+    goal:'Weight Loss',
+    ingredients:['kiwi','apple','cucumber','coconutw','lemon'],
+    amounts:{kiwi:150,apple:100,cucumber:100,coconutw:200,lemon:20},
+    cal:140, protein:2, carbs:34, fat:1,
+  },
+  {
+    name:'Banana Oat Breakfast', emoji:'🌅',
+    color:'linear-gradient(135deg,#1c1400,#2d1f00)',
+    glassColor:'#fbbf24',
+    desc:'Banana, oats, milk and honey — a complete breakfast in a glass with slow-release energy.',
+    tags:['Breakfast','Energy Boost','Filling'],
+    tagColors:['#fbbf24','#c6f135','#fb923c'],
+    goal:'Energy Boost',
+    ingredients:['banana','oats','milk','honey','cinnamon'],
+    amounts:{banana:150,oats:50,milk:250,honey:15,cinnamon:5},
+    cal:420, protein:12, carbs:80, fat:8,
+  },
+  {
+    name:'Watermelon Cooler',   emoji:'🍉',
+    color:'linear-gradient(135deg,#4c0519,#831843)',
+    glassColor:'#f43f5e',
+    desc:'Watermelon, strawberry and coconut water — the most refreshing summer hydration smoothie.',
+    tags:['Summer','Hydrating','Low Cal'],
+    tagColors:['#f43f5e','#60a5fa','#22c55e'],
+    goal:'Weight Loss',
+    ingredients:['waterml','strawb','coconutw','lemon'],
+    amounts:{waterml:200,strawb:100,coconutw:150,lemon:20},
+    cal:115, protein:2, carbs:28, fat:0,
+  },
+  {
+    name:'Tofu Vanilla Shake',  emoji:'🍦',
+    color:'linear-gradient(135deg,#1e1b4b,#2e1065)',
+    glassColor:'#c084fc',
+    desc:'Silken tofu, banana and vanilla — a vegan protein shake that is creamy, smooth and light.',
+    tags:['Vegan Protein','Dairy-Free','Light'],
+    tagColors:['#4ade80','#c084fc','#60a5fa'],
+    goal:'High Protein',
+    ingredients:['tofu','banana','almondml','vanilla','honey','chia'],
+    amounts:{tofu:150,banana:100,almondml:200,vanilla:5,honey:15,chia:15},
+    cal:310, protein:14, carbs:42, fat:9,
+  },
+];
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let selected = {}; // id → qty in grams/ml
+let currentCat = 'all';
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+  if (user.name) {
+    document.getElementById('userName').textContent = user.name;
+    document.getElementById('userAv').textContent   = user.name[0].toUpperCase();
+  }
+  renderIngredients();
+  renderPresets();
+  renderSaved();
+});
+
+// ═══════════════════════════════════════════════════════
+// RENDER INGREDIENTS
+// ═══════════════════════════════════════════════════════
+function renderIngredients() {
+  const list = currentCat === 'all' ? INGREDIENTS : INGREDIENTS.filter(i => i.cat === currentCat);
+  document.getElementById('ingGrid').innerHTML = list.map(ing => `
+    <div class="ing-card ${selected[ing.id] ? 'selected' : ''}"
+         id="ic_${ing.id}" onclick="toggleIng('${ing.id}')"
+         style="${selected[ing.id] ? 'border-color:' + ing.color + ';' : ''}">
+      <div class="ing-qty" id="qty_${ing.id}">${selected[ing.id] ? Math.round(selected[ing.id]/ing.per*100) + '%' : ''}</div>
+      <div class="ing-emoji">${ing.img ? `<img src="${ing.img}" alt="${ing.name}" onerror="this.parentNode.innerHTML=ing.emoji">` : ing.emoji}</div>
+      <div class="ing-name">${ing.name}</div>
+      <div class="ing-cal">${ing.cal} kcal/${ing.per}${ing.per===20||ing.per===30||ing.per===28||ing.per===5?'g':ing.cat==='liquid'?'ml':'g'}</div>
+    </div>`).join('');
+}
+
+function filterCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('#catBtns .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderIngredients();
+}
+
+// ═══════════════════════════════════════════════════════
+// TOGGLE INGREDIENT
+// ═══════════════════════════════════════════════════════
+function toggleIng(id) {
+  const ing = INGREDIENTS.find(i => i.id === id);
+  if (selected[id]) {
+    delete selected[id];
+  } else {
+    selected[id] = ing.per; // default = 1 serving
+  }
+  renderIngredients();
+  updateBuilder();
+}
+
+function changeQty(id, delta) {
+  const ing = INGREDIENTS.find(i => i.id === id);
+  if (!selected[id]) return;
+  selected[id] = Math.max(ing.per * 0.5, selected[id] + delta * ing.per);
+  updateBuilder();
+  renderSelectedList();
+}
+
+function clearAll() {
+  selected = {};
+  renderIngredients();
+  updateBuilder();
+}
+
+// ═══════════════════════════════════════════════════════
+// UPDATE BUILDER (macros + glass)
+// ═══════════════════════════════════════════════════════
+function updateBuilder() {
+  const ids  = Object.keys(selected);
+  const card = document.getElementById('selectedCard');
+
+  if (!ids.length) {
+    card.style.display = 'none';
+    document.getElementById('blendBtn').disabled = true;
+    document.getElementById('mCal').textContent  = '0';
+    document.getElementById('mProt').textContent = '0g';
+    document.getElementById('mCarb').textContent = '0g';
+    document.getElementById('mFat').textContent  = '0g';
+    document.getElementById('glassLiquid').style.height = '0%';
+    document.getElementById('glassLiquid').style.background = 'transparent';
+    document.getElementById('straw').style.display = 'none';
+    document.getElementById('glassLabel').textContent = 'Add ingredients to see your smoothie';
+    document.getElementById('goalTag').textContent = '';
+    return;
+  }
+
+  card.style.display = 'block';
+  document.getElementById('blendBtn').disabled = ids.length < 2;
+
+  // Calculate totals
+  let totalCal = 0, totalProt = 0, totalCarb = 0, totalFat = 0;
+  ids.forEach(id => {
+    const ing   = INGREDIENTS.find(i => i.id === id);
+    const scale = selected[id] / ing.per;
+    totalCal  += ing.cal   * scale;
+    totalProt += ing.protein * scale;
+    totalCarb += ing.carbs * scale;
+    totalFat  += ing.fat   * scale;
+  });
+
+  document.getElementById('mCal').textContent  = Math.round(totalCal);
+  document.getElementById('mProt').textContent = totalProt.toFixed(1) + 'g';
+  document.getElementById('mCarb').textContent = totalCarb.toFixed(1) + 'g';
+  document.getElementById('mFat').textContent  = totalFat.toFixed(1) + 'g';
+
+  // Glass fill height (based on ingredient count)
+  const fillPct = Math.min(85, ids.length * 15 + 20);
+
+  // Blend color based on dominant ingredient
+  const colors = ids.map(id => INGREDIENTS.find(i => i.id === id).color);
+  const blendColor = blendColors(colors);
+
+  document.getElementById('glassLiquid').style.height     = fillPct + '%';
+  document.getElementById('glassLiquid').style.background = `linear-gradient(180deg, ${blendColor}aa, ${blendColor})`;
+  document.getElementById('straw').style.display          = 'block';
+  document.getElementById('straw').style.background       = `linear-gradient(180deg,${blendColor},${blendColor}88)`;
+  document.getElementById('glassLabel').textContent       = ids.length + ' ingredient' + (ids.length>1?'s':'')+' · '+Math.round(totalCal)+' kcal';
+
+  // Goal suggestion
+  let goalText = '';
+  if (totalProt > 20)       goalText = '💪 Great for Muscle Gain!';
+  else if (totalCal < 200)  goalText = '✅ Perfect for Weight Loss!';
+  else if (totalCal > 450)  goalText = '⚡ Meal Replacement Shake!';
+  else                       goalText = '🌟 Balanced Nutritional Blend!';
+  document.getElementById('goalTag').textContent = goalText;
+  document.getElementById('goalTag').style.color = totalProt > 20 ? 'var(--blue)' : totalCal < 200 ? 'var(--green)' : totalCal > 450 ? 'var(--yellow)' : 'var(--accent)';
+
+  renderSelectedList();
+}
+
+function renderSelectedList() {
+  const ids = Object.keys(selected);
+  document.getElementById('ingCount').textContent = ids.length + ' ingredient' + (ids.length>1?'s':'');
+  document.getElementById('selectedList').innerHTML = ids.map(id => {
+    const ing   = INGREDIENTS.find(i => i.id === id);
+    const scale = selected[id] / ing.per;
+    const cal   = Math.round(ing.cal * scale);
+    return `
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.84rem;">
+        <span style="font-size:1.2rem;">${ing.emoji}</span>
+        <div style="flex:1;">
+          <div style="font-weight:600;">${ing.name}</div>
+          <div style="font-size:.72rem;color:var(--muted);">${Math.round(selected[id])}${ing.cat==='liquid'?'ml':'g'} · ${cal} kcal</div>
+        </div>
+        <div class="qty-stepper">
+          <button class="step-btn" onclick="changeQty('${id}',-1)">−</button>
+          <span style="font-size:.78rem;color:var(--muted);width:36px;text-align:center;">${Math.round(selected[id])}${ing.cat==='liquid'?'ml':'g'}</span>
+          <button class="step-btn" onclick="changeQty('${id}',1)">+</button>
+        </div>
+        <button onclick="toggleIng('${id}')" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem;padding:2px 6px;border-radius:4px;" title="Remove">✕</button>
+      </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// BLEND ANIMATION
+// ═══════════════════════════════════════════════════════
+function blendIt() {
+  if (Object.keys(selected).length < 2) return;
+  const overlay = document.getElementById('blendOverlay');
+  overlay.style.display = 'flex';
+  const msgs = ['Mixing ingredients…','Adding some magic…','Almost ready…','Smoothie is ready! 🎉'];
+  let i = 0;
+  const interval = setInterval(() => {
+    document.getElementById('blendMsg').textContent = msgs[i % msgs.length];
+    i++;
+  }, 400);
+  setTimeout(() => {
+    clearInterval(interval);
+    overlay.style.display = 'none';
+    // Suggest a name
+    if (!document.getElementById('smoothieName').value) {
+      const names = ['My Power Blend','Custom Mix','Healthy Boost','My Smoothie','Fitness Shake','Energy Blend'];
+      document.getElementById('smoothieName').value = names[Math.floor(Math.random() * names.length)];
+    }
+    showToast('🎉 Smoothie blended! Save it to your collection.');
+  }, 1800);
+}
+
+// ═══════════════════════════════════════════════════════
+// SAVE SMOOTHIE
+// ═══════════════════════════════════════════════════════
+function saveSmoothie() {
+  const ids = Object.keys(selected);
+  if (!ids.length) { showToast('Add some ingredients first!'); return; }
+  const name = document.getElementById('smoothieName').value.trim() || 'My Smoothie';
+
+  let totalCal = 0, totalProt = 0, totalCarb = 0, totalFat = 0;
+  ids.forEach(id => {
+    const ing = INGREDIENTS.find(i => i.id === id);
+    const scale = selected[id] / ing.per;
+    totalCal  += ing.cal * scale;
+    totalProt += ing.protein * scale;
+    totalCarb += ing.carbs * scale;
+    totalFat  += ing.fat * scale;
+  });
+
+  const colors    = ids.map(id => INGREDIENTS.find(i => i.id === id).color);
+  const emoji     = INGREDIENTS.find(i => i.id === ids[0])?.emoji || '🥤';
+  const smoothie  = {
+    id:       Date.now(),
+    name,
+    emoji,
+    color:    blendColors(colors),
+    ings:     ids.map(id => ({ id, qty: selected[id] })),
+    cal:      Math.round(totalCal),
+    protein:  parseFloat(totalProt.toFixed(1)),
+    carbs:    parseFloat(totalCarb.toFixed(1)),
+    fat:      parseFloat(totalFat.toFixed(1)),
+    date:     new Date().toLocaleDateString('en-IN'),
+  };
+
+  const saved = JSON.parse(localStorage.getItem('fitpro_smoothies') || '[]');
+  saved.unshift(smoothie);
+  localStorage.setItem('fitpro_smoothies', JSON.stringify(saved));
+  showToast('✅ "' + name + '" saved to My Smoothies!');
+  renderSaved();
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER PRESETS
+// ═══════════════════════════════════════════════════════
+function renderPresets() {
+  document.getElementById('presetGrid').innerHTML = PRESETS.map(p => `
+    <div class="preset-card" onclick="loadPreset('${p.name}')">
+      <div class="preset-thumb" style="background:${p.color}">
+        ${p.emoji}
+        <div style="position:absolute;bottom:8px;right:10px;font-size:.68rem;font-weight:700;color:rgba(255,255,255,.6);">${p.cal} kcal</div>
+      </div>
+      <div class="preset-body">
+        <div class="preset-name">${p.name}</div>
+        <div class="preset-desc">${p.desc}</div>
+        <div class="preset-tags">
+          ${p.tags.map((t,i) => `<span class="ptag" style="background:${p.tagColors[i]}22;color:${p.tagColors[i]};border:1px solid ${p.tagColors[i]}44;">${t}</span>`).join('')}
+        </div>
+        <div style="margin-top:10px;display:flex;gap:10px;font-size:.75rem;">
+          <span style="color:var(--blue)">💪 ${p.protein}g</span>
+          <span style="color:var(--yellow)">⚡ ${p.carbs}g</span>
+          <span style="color:var(--purple)">🥑 ${p.fat}g</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function loadPreset(name) {
+  const preset = PRESETS.find(p => p.name === name);
+  if (!preset) return;
+  selected = { ...preset.amounts };
+  document.getElementById('smoothieName').value = preset.name;
+  switchTab('builder', document.querySelector('.tab-btn'));
+  renderIngredients();
+  updateBuilder();
+  showToast('✅ "' + preset.name + '" loaded into builder!');
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER SAVED
+// ═══════════════════════════════════════════════════════
+function renderSaved() {
+  const saved = JSON.parse(localStorage.getItem('fitpro_smoothies') || '[]');
+  const container = document.getElementById('savedContainer');
+  if (!saved.length) {
+    container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted);">
+      <div style="font-size:2.5rem;margin-bottom:10px;">🥤</div>
+      <div style="font-size:.9rem;font-weight:600;margin-bottom:4px;">No smoothies saved yet</div>
+      <div style="font-size:.8rem;">Build a smoothie and click "Save Smoothie" to see it here</div>
+    </div>`;
+    return;
+  }
+  container.innerHTML = saved.map(s => `
+    <div class="saved-card">
+      <div class="saved-icon">${s.emoji}</div>
+      <div style="flex:1;">
+        <div class="saved-name">${s.name}</div>
+        <div class="saved-meta">${s.date} · P:${s.protein}g C:${s.carbs}g F:${s.fat}g</div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          ${s.ings.map(i => `<span style="font-size:1rem;">${INGREDIENTS.find(x=>x.id===i.id)?.emoji||'🥤'}</span>`).join('')}
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div class="saved-cal">${s.cal}</div>
+        <div style="font-size:.65rem;color:var(--muted);">kcal</div>
+        <div style="display:flex;gap:4px;margin-top:6px;">
+          <button onclick="loadSaved(${s.id})" style="background:var(--accent-glow);border:1px solid rgba(198,241,53,.2);color:var(--accent);border-radius:6px;padding:3px 8px;font-size:.7rem;cursor:pointer;font-family:'DM Sans',sans-serif;">Load</button>
+          <button class="btn-del" onclick="deleteSaved(${s.id})"><i class="bi bi-trash3"></i></button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function loadSaved(id) {
+  const saved = JSON.parse(localStorage.getItem('fitpro_smoothies') || '[]');
+  const s = saved.find(x => x.id === id);
+  if (!s) return;
+  selected = {};
+  s.ings.forEach(i => { selected[i.id] = i.qty; });
+  document.getElementById('smoothieName').value = s.name;
+  switchTab('builder', document.querySelectorAll('.tab-btn')[0]);
+  renderIngredients();
+  updateBuilder();
+  showToast('Loaded "' + s.name + '" into builder!');
+}
+
+function deleteSaved(id) {
+  let saved = JSON.parse(localStorage.getItem('fitpro_smoothies') || '[]');
+  saved = saved.filter(x => x.id !== id);
+  localStorage.setItem('fitpro_smoothies', JSON.stringify(saved));
+  renderSaved();
+  showToast('Smoothie deleted.');
+}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function blendColors(colors) {
+  if (!colors.length) return '#c6f135';
+  // Simple average of hex colors
+  let r = 0, g = 0, b = 0;
+  colors.forEach(c => {
+    const hex = c.replace('#','');
+    r += parseInt(hex.substr(0,2),16);
+    g += parseInt(hex.substr(2,2),16);
+    b += parseInt(hex.substr(4,2),16);
+  });
+  r = Math.round(r/colors.length);
+  g = Math.round(g/colors.length);
+  b = Math.round(b/colors.length);
+  return '#' + [r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:var(--accent);color:#000;padding:10px 20px;border-radius:10px;font-size:.84rem;font-weight:700;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  setTimeout(() => { t.style.opacity = '0'; }, 2500);
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-bar .tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/theme.js"></script>
+</body>
+</html>

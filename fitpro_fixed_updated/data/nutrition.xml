@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<foods>
+  <food id="1"><name>Boiled Egg</name><calories>78</calories><protein>6</protein><carbs>1</carbs><fat>5</fat><serving>1 egg (50g)</serving></food>
+  <food id="2"><name>Brown Rice</name><calories>216</calories><protein>5</protein><carbs>45</carbs><fat>2</fat><serving>1 cup cooked (195g)</serving></food>
+  <food id="3"><name>Chicken Breast</name><calories>165</calories><protein>31</protein><carbs>0</carbs><fat>4</fat><serving>100g</serving></food>
+  <food id="4"><name>Banana</name><calories>89</calories><protein>1</protein><carbs>23</carbs><fat>0</fat><serving>1 medium (118g)</serving></food>
+  <food id="5"><name>Whey Protein</name><calories>120</calories><protein>25</protein><carbs>3</carbs><fat>2</fat><serving>1 scoop (30g)</serving></food>
+  <food id="6"><name>Almonds</name><calories>164</calories><protein>6</protein><carbs>6</carbs><fat>14</fat><serving>1 oz (28g)</serving></food>
+  <food id="7"><name>Greek Yogurt</name><calories>59</calories><protein>10</protein><carbs>4</carbs><fat>0</fat><serving>100g</serving></food>
+  <food id="8"><name>Oats</name><calories>150</calories><protein>5</protein><carbs>27</carbs><fat>3</fat><serving>40g dry</serving></food>
+  <food id="9"><name>Dal (Lentils)</name><calories>116</calories><protein>9</protein><carbs>20</carbs><fat>0</fat><serving>100g cooked</serving></food>
+  <food id="10"><name>Paneer</name><calories>265</calories><protein>18</protein><carbs>4</carbs><fat>20</fat><serving>100g</serving></food>
+</foods>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rewards>
+  <rule id="1"><name>7-Day Warrior</name><streak_required>7</streak_required><type>Badge</type><value>Gold Badge</value><description>Complete 7 days of activity</description></rule>
+  <rule id="2"><name>30-Day Champion</name><streak_required>30</streak_required><type>Discount</type><value>20% Off Membership</value><description>30 consecutive active days</description></rule>
+  <rule id="3"><name>60-Day Legend</name><streak_required>60</streak_required><type>Free Service</type><value>1 Month Free</value><description>60-day unbroken streak</description></rule>
+  <rule id="4"><name>Consistency King</name><streak_required>14</streak_required><type>Badge</type><value>Silver Badge</value><description>14-day habit streak</description></rule>
+  <rule id="5"><name>100-Day Elite</name><streak_required>100</streak_required><type>Discount</type><value>50% Off</value><description>100 days of elite training</description></rule>
+</rewards>

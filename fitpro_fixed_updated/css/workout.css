@@ -1,0 +1,140 @@
+/* ============================================================
+   FITPRO – workout.css  (Workout & Exercise pages)
+   ============================================================ */
+
+/* ── WORKOUT PLAN CARDS ── */
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.plan-card {
+  background: var(--card); border: 2px solid var(--border);
+  border-radius: 16px; padding: 22px; cursor: pointer;
+  transition: all .25s;
+}
+.plan-card:hover { border-color: rgba(200,245,59,.4); transform: translateY(-3px); }
+.plan-card.selected { border-color: var(--lime); background: var(--lime-dim); }
+.plan-badge {
+  display: inline-block; padding: 4px 10px; border-radius: 100px;
+  font-size: .68rem; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; margin-bottom: 12px;
+}
+.badge-beginner     { background: rgba(46,204,113,.15);  color: #2ecc71; }
+.badge-intermediate { background: rgba(243,156,18,.15);  color: #f39c12; }
+.badge-advanced     { background: rgba(231,76,60,.15);   color: #e74c3c; }
+.plan-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem; letter-spacing: 1px; margin-bottom: 8px;
+}
+.plan-desc { color: var(--muted); font-size: .82rem; line-height: 1.5; margin-bottom: 14px; }
+.plan-meta { display: flex; gap: 14px; }
+.plan-meta-item { font-size: .76rem; color: var(--muted); }
+.plan-meta-item span { color: var(--lime); font-weight: 600; }
+
+/* ── EXERCISE CARDS ── */
+.exercise-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.exercise-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden;
+  transition: all .25s;
+}
+.exercise-card:hover { border-color: rgba(200,245,59,.3); transform: translateY(-2px); }
+.exercise-thumb {
+  width: 100%; height: 180px;
+  background: var(--card2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem; position: relative; overflow: hidden;
+}
+.exercise-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.exercise-body { padding: 16px; }
+.exercise-name { font-size: .95rem; font-weight: 700; margin-bottom: 6px; }
+.exercise-tags { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.ex-tag {
+  padding: 3px 10px; border-radius: 100px;
+  font-size: .66rem; font-weight: 700; letter-spacing: .5px;
+}
+.tag-muscle { background: rgba(200,245,59,.12); color: var(--lime); }
+.tag-level  { background: rgba(52,152,219,.12);  color: #3498db; }
+.tag-equip  { background: rgba(243,156,18,.12);  color: #f39c12; }
+.exercise-desc { font-size: .78rem; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+.btn-watch {
+  background: transparent; border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 14px;
+  color: var(--muted); font-family: 'DM Sans', sans-serif;
+  font-size: .78rem; cursor: pointer; transition: all .2s; width: 100%;
+}
+.btn-watch:hover { border-color: var(--lime); color: var(--lime); }
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.filter-chip {
+  padding: 7px 16px; border-radius: 100px;
+  background: var(--card2); border: 1px solid var(--border);
+  font-size: .78rem; color: var(--muted); cursor: pointer;
+  transition: all .2s;
+}
+.filter-chip:hover,
+.filter-chip.active { border-color: var(--lime); color: var(--lime); background: var(--lime-dim); }
+
+/* ── WORKOUT TIMER ── */
+.timer-wrap { text-align: center; padding: 30px 0; }
+.timer-display {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem; letter-spacing: 4px; color: var(--lime); line-height: 1;
+}
+.timer-label { color: var(--muted); font-size: .88rem; margin-top: 6px; }
+.timer-controls { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+.timer-btn {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; cursor: pointer; transition: all .2s; border: none;
+}
+.timer-btn.play  { background: var(--lime); color: var(--dark); }
+.timer-btn.pause { background: var(--card2); border: 1px solid var(--border); color: var(--white); }
+.timer-btn.reset { background: var(--card2); border: 1px solid var(--border); color: var(--muted); }
+
+/* ── SET TRACKER ── */
+.set-row {
+  display: grid; grid-template-columns: 40px 1fr 1fr 1fr 40px;
+  gap: 10px; align-items: center; padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.set-row:last-child { border-bottom: none; }
+.set-num { font-family: 'Bebas Neue', sans-serif; color: var(--muted); font-size: 1.1rem; text-align: center; }
+.set-input {
+  background: var(--card2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px; color: var(--white);
+  font-family: 'DM Sans', sans-serif; text-align: center;
+  font-size: .88rem; outline: none; width: 100%;
+  transition: border-color .2s;
+}
+.set-input:focus { border-color: var(--lime); }
+.set-done {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 2px solid var(--border); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s; margin: 0 auto;
+}
+.set-done.checked { background: var(--lime); border-color: var(--lime); color: var(--dark); }
+
+/* ── VIDEO MODAL ── */
+.video-modal-body { padding: 0 !important; background: #000; border-radius: 0 0 16px 16px; }
+.video-modal-body iframe { border-radius: 0 0 16px 16px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+  .plan-grid     { grid-template-columns: 1fr 1fr; }
+  .exercise-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  .plan-grid     { grid-template-columns: 1fr; }
+  .exercise-grid { grid-template-columns: 1fr; }
+}

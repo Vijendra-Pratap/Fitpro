@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FitPro — Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/fitproglobal.css"/>
+  <style>
+    :root,[data-theme="dark"]{--bg:#080808;--surface:#111;--card:#171717;--card2:#1d1d1d;--border:#252525;--border2:#2a2a2a;--accent:#c6f135;--accent2:#a8d424;--accent-glow:rgba(198,241,53,.12);--text:#efefef;--muted:#666;--muted2:#444;--success:#4ade80;--danger:#f87171;}
+    [data-theme="light"]{--bg:#f2f5ee;--surface:#fff;--card:#fff;--card2:#f0f4ea;--border:#dde5d4;--border2:#cdd7c4;--accent:#6a9a00;--accent2:#547a00;--accent-glow:rgba(90,140,0,.1);--text:#1a1a1a;--muted:#888;--muted2:#aaa;--success:#15803d;--danger:#dc2626;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg)!important;color:var(--text)!important;transition:background .3s,color .2s;font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+    .wrap{width:100%;max-width:420px;}
+    .logo{text-align:center;margin-bottom:28px;}
+    .logo-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px;}
+    .logo-icon{width:44px;height:44px;background:#c6f135;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;color:#000;}
+    .logo-name{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;letter-spacing:2px;color:var(--text);}
+    .logo-sub{font-size:.72rem;color:var(--muted);letter-spacing:2.5px;text-transform:uppercase;}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 32px;}
+    .tabs{display:flex;gap:5px;background:var(--card2);border-radius:10px;padding:5px;margin-bottom:22px;}
+    .tab-btn{flex:1;padding:9px;border:none;border-radius:7px;font-size:.86rem;font-weight:600;cursor:pointer;transition:.18s;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;}
+    .tab-btn.active{background:var(--accent);color:#000;}
+    .lbl{font-size:.8rem;color:var(--muted);margin-bottom:6px;display:block;font-weight:500;}
+    .inp{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;color:var(--text);font-size:.9rem;font-family:'DM Sans',sans-serif;outline:none;transition:.2s;margin-bottom:14px;}
+    .inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);}
+    .inp::placeholder{color:var(--muted2);}
+    .btn-main{width:100%;background:var(--accent);color:#000;border:none;border-radius:11px;padding:14px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:'Syne',sans-serif;letter-spacing:1px;transition:.18s;margin-top:4px;}
+    .btn-main:hover{filter:brightness(1.1);transform:translateY(-1px);}
+    .btn-main:active{transform:translateY(0);}
+    .divider{text-align:center;color:var(--border);font-size:.78rem;margin:18px 0;position:relative;}
+    .divider::before,.divider::after{content:'';position:absolute;top:50%;width:38%;height:1px;background:var(--border);}
+    .divider::before{left:0;} .divider::after{right:0;}
+    .quick-row{display:flex;gap:8px;margin-bottom:10px;}
+    .role-btn{flex:1;padding:12px 6px;border:1px solid var(--border2);background:var(--card);color:var(--muted);border-radius:11px;cursor:pointer;font-size:.82rem;font-weight:600;text-align:center;transition:.2s;font-family:'DM Sans',sans-serif;}
+    .role-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow);}
+    .role-btn:active{transform:scale(.97);}
+    .quick-hint{text-align:center;font-size:.72rem;color:var(--muted2);margin-top:4px;}
+    .alert-box{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);border-radius:9px;padding:10px 14px;font-size:.82rem;color:var(--danger);margin-bottom:12px;display:none;}
+    .success-box{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.25);border-radius:9px;padding:10px 14px;font-size:.82rem;color:var(--success);margin-bottom:12px;display:none;}
+    .forgot{float:right;font-size:.78rem;color:var(--muted);text-decoration:none;}
+    .forgot:hover{color:var(--accent);}
+    .row2{display:flex;gap:10px;}
+    .row2 > div{flex:1;}
+    select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;}
+    .gender-row{display:flex;gap:8px;margin-bottom:14px;}
+    .gender-btn{flex:1;padding:10px;border:1px solid var(--border2);background:var(--surface);color:var(--muted);border-radius:9px;cursor:pointer;font-size:.84rem;text-align:center;transition:.18s;font-family:'DM Sans',sans-serif;}
+    .gender-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-glow);}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">
+    <div class="logo-row">
+      <div class="logo-icon">⚡</div>
+      <div class="logo-name">FITPRO</div>
+    </div>
+    <div class="logo-sub">Your Personal Fitness Coach</div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabLogin" onclick="showTab('login')">Login</button>
+      <button class="tab-btn" id="tabReg" onclick="showTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginSection">
+      <div id="loginAlert" class="alert-box"></div>
+      <div id="loginSuccess" class="success-box"></div>
+      <label class="lbl">Email Address</label>
+      <input class="inp" type="email" id="loginEmail" placeholder="you@example.com"/>
+      <label class="lbl">
+        Password
+        <a class="forgot" href="#">Forgot Password?</a>
+      </label>
+      <input class="inp" type="password" id="loginPassword" placeholder="Your password"/>
+      <button class="btn-main" onclick="doLogin()">⚡ LOGIN</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerSection" style="display:none">
+      <div id="regAlert" class="alert-box"></div>
+      <label class="lbl">Full Name</label>
+      <input class="inp" type="text" id="regName" placeholder="John Doe"/>
+      <div class="row2">
+        <div>
+          <label class="lbl">Age</label>
+          <input class="inp" type="number" id="regAge" placeholder="25" min="10" max="99"/>
+        </div>
+        <div>
+          <label class="lbl">Weight (kg)</label>
+          <input class="inp" type="number" id="regWeight" placeholder="70"/>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label class="lbl">Height (cm)</label>
+          <input class="inp" type="number" id="regHeight" placeholder="175"/>
+        </div>
+        <div>
+          <label class="lbl">Email</label>
+          <input class="inp" type="email" id="regEmail" placeholder="you@example.com"/>
+        </div>
+      </div>
+      <label class="lbl">Fitness Goal</label>
+      <select class="inp" id="regGoal">
+        <option value="weight_loss">Weight Loss</option>
+        <option value="muscle_gain">Muscle Gain</option>
+        <option value="general_fitness" selected>General Fitness</option>
+        <option value="endurance">Improve Endurance</option>
+        <option value="flexibility">Flexibility</option>
+      </select>
+      <label class="lbl">Gender</label>
+      <div class="gender-row">
+        <button class="gender-btn active" id="gMale" onclick="setGender('male')">👨 Male</button>
+        <button class="gender-btn" id="gFemale" onclick="setGender('female')">👩 Female</button>
+      </div>
+      <label class="lbl">Password</label>
+      <input class="inp" type="password" id="regPassword" placeholder="Min 6 characters"/>
+      <label class="lbl">Activity Level</label>
+      <select class="inp" id="regActivity">
+        <option value="sedentary">Sedentary (desk job)</option>
+        <option value="light">Lightly Active (1–3 days/week)</option>
+        <option value="moderate" selected>Moderately Active (3–5 days/week)</option>
+        <option value="active">Very Active (6–7 days/week)</option>
+      </select>
+      <button class="btn-main" onclick="doRegister()">⚡ CREATE ACCOUNT</button>
+    </div>
+
+    <!-- QUICK ACCESS -->
+    <div class="divider">Quick Access</div>
+    <div class="quick-row">
+      <button class="role-btn" onclick="demoLogin('user')">👤<br/>User</button>
+      <button class="role-btn" onclick="demoLogin('trainer')">💪<br/>Trainer</button>
+      <button class="role-btn" onclick="demoLogin('admin')">🛡️<br/>Admin</button>
+    </div>
+    <div class="quick-hint">Demo: Click any role to enter instantly — no password needed</div>
+  </div>
+</div>
+
+<script>
+// ── Tab switching ──────────────────────────────────
+function showTab(t) {
+  document.getElementById('loginSection').style.display   = t==='login'    ? 'block' : 'none';
+  document.getElementById('registerSection').style.display = t==='register' ? 'block' : 'none';
+  document.getElementById('tabLogin').classList.toggle('active', t==='login');
+  document.getElementById('tabReg').classList.toggle('active', t==='register');
+}
+
+// ── Gender picker ──────────────────────────────────
+var selectedGender = 'male';
+function setGender(g) {
+  selectedGender = g;
+  document.getElementById('gMale').classList.toggle('active', g==='male');
+  document.getElementById('gFemale').classList.toggle('active', g==='female');
+}
+
+// ── Save user & redirect ───────────────────────────
+function saveAndGo(userObj) {
+  localStorage.setItem('fitpro_user', JSON.stringify(userObj));
+  sessionStorage.setItem('fitpro_user', JSON.stringify(userObj));
+  var dest = (userObj.role === 'admin')
+    ? 'fitpro_admin/admin-dashboard.html'
+    : 'fitpro_pages/workout.html';
+  // Try dashboard first, fall back to workout page
+  window.location.href = 'dashboard.html';
+}
+
+// ── Demo one-click login ───────────────────────────
+function demoLogin(role) {
+  var demos = {
+    user:    {id:'demo_user',    name:'Alex Johnson', fullname:'Alex Johnson', email:'demo@fitpro.com',    role:'user',    password:'demo123'},
+    trainer: {id:'demo_trainer', name:'Mike Coach',   fullname:'Mike Coach',   email:'trainer@fitpro.com', role:'trainer', password:'demo123'},
+    admin:   {id:'demo_admin',   name:'Admin',        fullname:'Admin',        email:'admin@fitpro.com',   role:'admin',   password:'demo123'}
+  };
+  var u = demos[role];
+  var userObj = Object.assign({}, u, {age:28, weight:75, height:175, goal:'general_fitness', activity:'moderate', gender:'male'});
+  localStorage.setItem('fitpro_user', JSON.stringify(userObj));
+  sessionStorage.setItem('fitpro_user', JSON.stringify(userObj));
+
+  var msg = document.getElementById('loginSuccess');
+  msg.style.display = 'block';
+  msg.textContent   = '✓ Welcome ' + u.name + '! Redirecting…';
+
+  setTimeout(function() {
+    if (role === 'admin') {
+      window.location.href = 'fitpro_admin/admin-dashboard.html';
+    } else {
+      window.location.href = 'dashboard.html';
+    }
+  }, 600);
+}
+
+// ── Login with email/password ──────────────────────
+function doLogin() {
+  var email    = document.getElementById('loginEmail').value.trim();
+  var password = document.getElementById('loginPassword').value.trim();
+  var alertEl  = document.getElementById('loginAlert');
+  var successEl= document.getElementById('loginSuccess');
+  alertEl.style.display   = 'none';
+  successEl.style.display = 'none';
+
+  if (!email || !password) {
+    alertEl.style.display = 'block';
+    alertEl.textContent   = '⚠ Please enter your email and password.';
+    return;
+  }
+
+  // Demo accounts
+  var demos = [
+    {id:'demo_user',    name:'Alex Johnson', fullname:'Alex Johnson', email:'demo@fitpro.com',    password:'demo123', role:'user'},
+    {id:'demo_trainer', name:'Mike Coach',   fullname:'Mike Coach',   email:'trainer@fitpro.com', password:'demo123', role:'trainer'},
+    {id:'demo_admin',   name:'Admin',        fullname:'Admin',        email:'admin@fitpro.com',   password:'demo123', role:'admin'},
+  ];
+
+  // Registered users
+  var registered = [];
+  try { registered = JSON.parse(localStorage.getItem('fitpro_users') || '[]'); } catch(e) {}
+
+  var all  = demos.concat(registered);
+  var found = null;
+  for (var i = 0; i < all.length; i++) {
+    if (all[i].email === email && all[i].password === password) { found = all[i]; break; }
+  }
+
+  if (!found) {
+    alertEl.style.display = 'block';
+    alertEl.textContent   = '✗ Wrong email or password. Try: demo@fitpro.com / demo123';
+    return;
+  }
+
+  var userObj = Object.assign({age:28,weight:75,height:175,goal:'general_fitness',activity:'moderate',gender:'male'}, found);
+  localStorage.setItem('fitpro_user', JSON.stringify(userObj));
+  sessionStorage.setItem('fitpro_user', JSON.stringify(userObj));
+
+  successEl.style.display = 'block';
+  successEl.textContent   = '✓ Welcome back, ' + found.name + '! Redirecting…';
+
+  setTimeout(function() {
+    if (found.role === 'admin') window.location.href = 'fitpro_admin/admin-dashboard.html';
+    else window.location.href = 'dashboard.html';
+  }, 600);
+}
+
+// ── Register ───────────────────────────────────────
+function doRegister() {
+  var name     = document.getElementById('regName').value.trim();
+  var email    = document.getElementById('regEmail').value.trim();
+  var password = document.getElementById('regPassword').value.trim();
+  var age      = document.getElementById('regAge').value || 22;
+  var weight   = document.getElementById('regWeight').value || 70;
+  var height   = document.getElementById('regHeight').value || 170;
+  var goal     = document.getElementById('regGoal').value;
+  var activity = document.getElementById('regActivity').value;
+  var alertEl  = document.getElementById('regAlert');
+  alertEl.style.display = 'none';
+
+  if (!name || !email || !password) {
+    alertEl.style.display = 'block';
+    alertEl.textContent   = '⚠ Please fill in Name, Email and Password.';
+    return;
+  }
+  if (password.length < 6) {
+    alertEl.style.display = 'block';
+    alertEl.textContent   = '⚠ Password must be at least 6 characters.';
+    return;
+  }
+
+  var users = [];
+  try { users = JSON.parse(localStorage.getItem('fitpro_users') || '[]'); } catch(e) {}
+  if (users.find(function(u){ return u.email===email; })) {
+    alertEl.style.display = 'block';
+    alertEl.textContent   = '⚠ Email already registered. Please login.';
+    return;
+  }
+
+  var newUser = {
+    id:       'user_' + Date.now(),
+    name:     name,
+    fullname: name,
+    email:    email,
+    password: password,
+    role:     'user',
+    age:      parseInt(age),
+    weight:   parseFloat(weight),
+    height:   parseFloat(height),
+    goal:     goal,
+    activity: activity,
+    gender:   selectedGender,
+    joined:   new Date().toISOString()
+  };
+  users.push(newUser);
+  localStorage.setItem('fitpro_users', JSON.stringify(users));
+  localStorage.setItem('fitpro_user',  JSON.stringify(newUser));
+  sessionStorage.setItem('fitpro_user', JSON.stringify(newUser));
+
+  window.location.href = 'dashboard.html';
+}
+
+// ── Enter key support ──────────────────────────────
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    var ls = document.getElementById('loginSection');
+    if (ls && ls.style.display !== 'none') doLogin();
+    else doRegister();
+  }
+});
+</script>
+<script src="js/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FitPro – Recipes</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+    :root{
+      --bg:#080808; --surface:#111; --card:#171717; --card2:#1d1d1d;
+      --border:#252525; --border2:#2e2e2e;
+      --accent:#c6f135; --accent2:#a8d424; --accent-glow:rgba(198,241,53,.18);
+      --text:#efefef; --muted:#666; --muted2:#444;
+      --veg:#4ade80; --veg-bg:rgba(74,222,128,.08); --veg-border:rgba(74,222,128,.2);
+      --nonveg:#fb7185; --nonveg-bg:rgba(251,113,133,.08); --nonveg-border:rgba(251,113,133,.2);
+      --gold:#f59e0b;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;overflow-x:hidden;}
+
+    /* ── Sidebar ─────────────────────────────────── */
+    .sidebar{
+      width:240px;height:100vh;background:var(--surface);
+      border-right:1px solid var(--border);position:fixed;top:0;left:0;
+      display:flex;flex-direction:column;z-index:200;
+      transition:transform .3s;overflow-y:auto;
+    }
+    .sidebar::-webkit-scrollbar{width:4px;}
+    .sidebar::-webkit-scrollbar-track{background:transparent;}
+    .sidebar::-webkit-scrollbar-thumb{background:#3a3a3a;border-radius:4px;}
+    .sidebar::-webkit-scrollbar-thumb:hover{background:#555;}
+    .logo-wrap{padding:24px 20px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+    .logo-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+    .logo-text{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;letter-spacing:.5px;}
+    .logo-text span{color:var(--accent);}
+    .nav-group{padding:18px 12px 6px;font-size:.62rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600;}
+    .nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:var(--muted);text-decoration:none;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;font-family:'DM Sans',sans-serif;}
+    .nav-a:hover{color:var(--text);background:var(--card2);}
+    .nav-a.active{color:var(--accent);background:var(--accent-glow);}
+    .nav-a i{width:16px;font-size:.95rem;}
+    .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+    .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border-radius:10px;cursor:pointer;}
+    .user-av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+    .user-name{font-size:.82rem;font-weight:600;}
+    .user-role{font-size:.7rem;color:var(--muted);}
+
+    /* ── Main ─────────────────────────────────────── */
+    .main{margin-left:240px;flex:1;min-height:100vh;display:flex;flex-direction:column;}
+
+    /* ── Hero ─────────────────────────────────────── */
+    .hero{
+      background:linear-gradient(135deg,#0f0f0f 0%,#141a06 50%,#0a0a0a 100%);
+      border-bottom:1px solid var(--border);padding:40px 40px 32px;position:relative;overflow:hidden;
+    }
+    .hero::before{
+      content:'';position:absolute;top:-60px;right:-60px;
+      width:300px;height:300px;border-radius:50%;
+      background:radial-gradient(circle,rgba(198,241,53,.12) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .hero-tag{display:inline-flex;align-items:center;gap:6px;background:var(--accent-glow);border:1px solid rgba(198,241,53,.25);border-radius:20px;padding:4px 14px;font-size:.72rem;font-weight:600;color:var(--accent);margin-bottom:14px;font-family:'Syne',sans-serif;letter-spacing:.5px;}
+    .hero-title{font-family:'Syne',sans-serif;font-size:2.4rem;font-weight:800;line-height:1.1;margin-bottom:10px;}
+    .hero-title span{color:var(--accent);}
+    .hero-sub{color:var(--muted);font-size:.92rem;max-width:500px;line-height:1.6;margin-bottom:24px;}
+    .hero-stats{display:flex;gap:24px;flex-wrap:wrap;}
+    .hstat{text-align:center;}
+    .hstat-num{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--accent);}
+    .hstat-lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
+
+    /* ── Search & Filter Bar ─────────────────────── */
+    .filter-bar{padding:20px 40px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);}
+    .search-wrap{position:relative;flex:1;min-width:220px;}
+    .search-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.9rem;}
+    .search-input{width:100%;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:10px 14px 10px 38px;color:var(--text);font-size:.86rem;font-family:'DM Sans',sans-serif;outline:none;transition:.2s;}
+    .search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);}
+    .search-input::placeholder{color:var(--muted);}
+    .filter-btn{background:var(--card);border:1px solid var(--border2);color:var(--muted);border-radius:10px;padding:9px 16px;font-size:.82rem;cursor:pointer;transition:.2s;white-space:nowrap;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px;}
+    .filter-btn:hover{border-color:var(--accent);color:var(--text);}
+    .filter-btn.active{background:var(--accent-glow);border-color:var(--accent);color:var(--accent);font-weight:600;}
+    .filter-btn.veg-active{background:var(--veg-bg);border-color:var(--veg-border);color:var(--veg);}
+    .filter-btn.nonveg-active{background:var(--nonveg-bg);border-color:var(--nonveg-border);color:var(--nonveg);}
+    .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+    .dot-veg{background:var(--veg);}
+    .dot-nonveg{background:var(--nonveg);}
+
+    /* ── Content Area ─────────────────────────────── */
+    .content{padding:32px 40px;flex:1;}
+
+    /* ── Section Headers ──────────────────────────── */
+    .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+    .section-title{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;display:flex;align-items:center;gap:10px;}
+    .section-badge{padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:700;}
+    .veg-badge{background:var(--veg-bg);color:var(--veg);border:1px solid var(--veg-border);}
+    .nonveg-badge{background:var(--nonveg-bg);color:var(--nonveg);border:1px solid var(--nonveg-border);}
+    .count-badge{background:var(--card2);color:var(--muted);border:1px solid var(--border2);padding:3px 10px;border-radius:20px;font-size:.72rem;}
+
+    /* ── Recipe Grid ──────────────────────────────── */
+    .recipe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-bottom:48px;}
+
+    /* ── Recipe Card ──────────────────────────────── */
+    .recipe-card{
+      background:var(--card);border:1px solid var(--border);border-radius:16px;
+      overflow:hidden;cursor:pointer;transition:all .25s;position:relative;
+    }
+    .recipe-card:hover{transform:translateY(-4px);border-color:var(--border2);box-shadow:0 16px 40px rgba(0,0,0,.4);}
+    .recipe-card.veg-card:hover{border-color:var(--veg-border);}
+    .recipe-card.nonveg-card:hover{border-color:var(--nonveg-border);}
+
+    /* thumbnail area */
+    .recipe-thumb{
+      height:160px;display:flex;align-items:center;justify-content:center;
+      font-size:4rem;position:relative;overflow:hidden;
+    }
+    .recipe-thumb img{
+      position:absolute;inset:0;width:100%;height:100%;
+      object-fit:cover;transition:transform .4s;
+    }
+    .recipe-card:hover .recipe-thumb img{transform:scale(1.07);}
+    .recipe-thumb::after{
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.65) 100%);
+    }
+    .recipe-thumb .emoji-fb{
+      position:relative;z-index:1;font-size:4rem;
+    }
+    .recipe-type-dot{
+      position:absolute;top:12px;right:12px;z-index:2;
+      width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.3);
+    }
+    .recipe-save{
+      position:absolute;top:10px;left:10px;z-index:2;
+      background:rgba(0,0,0,.5);border:none;border-radius:50%;
+      width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+      color:var(--muted);font-size:.85rem;cursor:pointer;transition:.2s;backdrop-filter:blur(4px);
+    }
+    .recipe-save:hover,.recipe-save.saved{color:#fb7185;}
+    .recipe-save.saved i::before{content:"\f415";}
+
+    /* card body */
+    .recipe-body{padding:16px;}
+    .recipe-cat{font-size:.68rem;text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:5px;}
+    .recipe-name{font-family:'Syne',sans-serif;font-size:.98rem;font-weight:700;margin-bottom:8px;line-height:1.3;}
+    .recipe-meta{display:flex;gap:12px;margin-bottom:12px;}
+    .rmeta{display:flex;align-items:center;gap:4px;font-size:.74rem;color:var(--muted);}
+    .rmeta i{font-size:.75rem;}
+    .recipe-macros{display:flex;gap:6px;flex-wrap:wrap;}
+    .macro-chip{padding:3px 9px;border-radius:6px;font-size:.69rem;font-weight:600;background:var(--card2);color:var(--muted);border:1px solid var(--border2);}
+    .macro-chip.cal{color:var(--accent);border-color:rgba(198,241,53,.2);}
+    .macro-chip.pro{color:#60a5fa;border-color:rgba(96,165,250,.2);}
+    .macro-chip.carb{color:#f59e0b;border-color:rgba(245,158,11,.2);}
+    .macro-chip.fat{color:#c084fc;border-color:rgba(192,132,252,.2);}
+
+    /* difficulty stars */
+    .diff-wrap{display:flex;gap:2px;margin-top:10px;align-items:center;}
+    .diff-star{font-size:.7rem;color:var(--muted2);}
+    .diff-star.lit{color:var(--gold);}
+    .diff-label{font-size:.7rem;color:var(--muted);margin-left:5px;}
+
+    /* ── Modal ────────────────────────────────────── */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s;}
+    .modal-overlay.open{opacity:1;pointer-events:all;}
+    .modal-box{background:var(--card);border:1px solid var(--border2);border-radius:20px;width:100%;max-width:620px;max-height:90vh;overflow-y:auto;transform:scale(.95) translateY(20px);transition:transform .3s;}
+    .modal-overlay.open .modal-box{transform:scale(1) translateY(0);}
+    .modal-hero{height:200px;display:flex;align-items:center;justify-content:center;font-size:6rem;position:relative;border-radius:20px 20px 0 0;overflow:hidden;}
+    .modal-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--card) 100%);}
+    .modal-body{padding:24px;}
+    .modal-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:6px;}
+    .modal-desc{color:var(--muted);font-size:.87rem;line-height:1.6;margin-bottom:20px;}
+    .modal-macros{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+    .m-macro{background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;text-align:center;flex:1;min-width:70px;}
+    .m-macro-num{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;}
+    .m-macro-lbl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+    .ingredients-title,.steps-title{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+    .ingredient-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:.84rem;}
+    .ingredient-item:last-child{border:none;}
+    .ing-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+    .step-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.84rem;line-height:1.6;color:var(--muted);}
+    .step-item:last-child{border:none;}
+    .step-num-badge{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#000;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+    .modal-close{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.6);border:none;border-radius:50%;width:34px;height:34px;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;z-index:10;backdrop-filter:blur(4px);}
+
+    /* ── Empty state ──────────────────────────────── */
+    .empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+    .empty-icon{font-size:3.5rem;margin-bottom:14px;opacity:.4;}
+
+    /* ── Saved tab badge ──────────────────────────── */
+    .saved-count{background:var(--nonveg);color:#fff;font-size:.65rem;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:4px;}
+
+    /* ── Scrollbar ────────────────────────────────── */
+    ::-webkit-scrollbar{width:5px;}
+    ::-webkit-scrollbar-track{background:transparent;}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px;}
+
+    /* ── Animations ───────────────────────────────── */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+    .recipe-card{animation:fadeUp .35s ease both;}
+    @keyframes shimmer{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+
+    /* No results */
+    #noResults{display:none;text-align:center;padding:50px;color:var(--muted);}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo-wrap"><div class="logo-box">⚡</div><div class="logo-txt">Fit<span>Pro</span></div></div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a active" href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div><div class="user-name" id="userName">User</div><div class="user-role">Member</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-tag">🍽️ RECIPE COLLECTION</div>
+    <h1 class="hero-title">Fuel Your Body<br>with <span>Smart Recipes</span></h1>
+    <p class="hero-sub">Carefully curated healthy recipes for every fitness goal — from high-protein muscle meals to light vegetarian detox dishes.</p>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-num" id="totalCount">0</div><div class="hstat-lbl">Total Recipes</div></div>
+      <div class="hstat"><div class="hstat-num" style="color:var(--veg)" id="vegCount">0</div><div class="hstat-lbl">Vegetarian</div></div>
+      <div class="hstat"><div class="hstat-num" style="color:var(--nonveg)" id="nonvegCount">0</div><div class="hstat-lbl">Non-Veg</div></div>
+      <div class="hstat"><div class="hstat-num" style="color:#fb923c" id="indianCount">0</div><div class="hstat-lbl">🇮🇳 Indian</div></div>
+      <div class="hstat"><div class="hstat-num" id="savedCount">0</div><div class="hstat-lbl">Saved</div></div>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input class="search-input" id="searchInput" placeholder="Search recipes, ingredients…" oninput="filterRecipes()">
+    </div>
+    <button class="filter-btn active" id="btn-all" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" id="btn-veg" onclick="setFilter('veg',this)"><span class="dot dot-veg"></span> Vegetarian</button>
+    <button class="filter-btn" id="btn-nonveg" onclick="setFilter('nonveg',this)"><span class="dot dot-nonveg"></span> Non-Veg</button>
+    <button class="filter-btn" id="btn-indian" onclick="setFilter('indian',this)">🇮🇳 Indian</button>
+    <button class="filter-btn" id="btn-saved" onclick="setFilter('saved',this)"><i class="bi bi-bookmark-fill"></i> Saved <span class="saved-count" id="savedBadge">0</span></button>
+    <select id="mealFilter" onchange="filterRecipes()" style="background:var(--card);border:1px solid var(--border2);color:var(--muted);border-radius:10px;padding:9px 12px;font-size:.82rem;font-family:'DM Sans',sans-serif;outline:none;cursor:pointer;">
+      <option value="">All Meals</option>
+      <option value="Breakfast">Breakfast</option>
+      <option value="Lunch">Lunch</option>
+      <option value="Dinner">Dinner</option>
+      <option value="Snack">Snack</option>
+      <option value="Pre-Workout">Pre-Workout</option>
+      <option value="Post-Workout">Post-Workout</option>
+    </select>
+    <select id="goalFilter" onchange="filterRecipes()" style="background:var(--card);border:1px solid var(--border2);color:var(--muted);border-radius:10px;padding:9px 12px;font-size:.82rem;font-family:'DM Sans',sans-serif;outline:none;cursor:pointer;">
+      <option value="">All Goals</option>
+      <option value="Weight Loss">Weight Loss</option>
+      <option value="Muscle Gain">Muscle Gain</option>
+      <option value="High Protein">High Protein</option>
+      <option value="Low Carb">Low Carb</option>
+      <option value="Energy Boost">Energy Boost</option>
+    </select>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- No Results -->
+    <div id="noResults">
+      <div style="font-size:3rem;margin-bottom:12px;">🔍</div>
+      <div style="font-size:1rem;font-weight:600;margin-bottom:6px;">No recipes found</div>
+      <div style="font-size:.85rem;color:var(--muted)">Try a different search or filter</div>
+    </div>
+
+    <!-- VEG SECTION -->
+    <div id="vegSection">
+      <div class="section-header">
+        <div class="section-title">
+          <span style="color:var(--veg)">🥗</span> Vegetarian Recipes
+          <span class="veg-badge section-badge">VEG</span>
+        </div>
+        <span class="count-badge" id="vegSectionCount"></span>
+      </div>
+      <div class="recipe-grid" id="vegGrid"></div>
+    </div>
+
+    <!-- NON-VEG SECTION -->
+    <div id="nonvegSection">
+      <div class="section-header">
+        <div class="section-title">
+          <span style="color:var(--nonveg)">🍗</span> Non-Vegetarian Recipes
+          <span class="nonveg-badge section-badge">NON-VEG</span>
+        </div>
+        <span class="count-badge" id="nonvegSectionCount"></span>
+      </div>
+      <div class="recipe-grid" id="nonvegGrid"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ RECIPE DETAIL MODAL ════════════════════════════════ -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" onclick="closeModalDirect()"><i class="bi bi-x-lg"></i></button>
+    <div class="modal-hero" id="modalHero"></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// RECIPE DATABASE — 40+ Recipes
+// ════════════════════════════════════════════════════
+const RECIPES = [
+
+  // ─── VEG RECIPES ──────────────────────────────────
+  {
+    id:1, type:'veg', name:'Masala Oats Bowl', emoji:'🥣',
+    category:'Breakfast', goal:'Weight Loss', time:'10 min', diff:1,
+    cal:280, protein:9, carbs:48, fat:5,
+    desc:'A spiced Indian-style oatmeal loaded with veggies — filling, nutritious, and perfect for a weight-loss breakfast.',
+    color:'linear-gradient(135deg,#1a2a1a,#0d1f0d)',
+    ingredients:['½ cup rolled oats','1 cup water / milk','½ tomato, chopped','¼ onion, chopped','1 green chili','½ tsp cumin seeds','¼ tsp turmeric','Salt to taste','Fresh coriander'],
+    steps:['Heat a pan, add cumin seeds until they splutter.','Add onion and green chili, sauté 2 minutes.','Add tomato, turmeric and salt. Cook 2 minutes.','Add oats and water/milk. Stir well.','Cook on medium heat 5 minutes until thick.','Garnish with fresh coriander and serve hot.']
+  },
+  {
+    id:2, type:'veg', name:'Greek Yogurt Parfait', emoji:'🍧',
+    category:'Breakfast', goal:'High Protein', time:'5 min', diff:1,
+    cal:320, protein:18, carbs:42, fat:6,
+    desc:'Layers of Greek yogurt, granola, and fresh berries — a protein-packed breakfast you can make in 5 minutes.',
+    color:'linear-gradient(135deg,#1a1a2e,#16213e)',
+    ingredients:['1 cup Greek yogurt (full fat)','3 tbsp granola','½ cup mixed berries','1 tbsp honey','1 tsp chia seeds','Handful of almonds'],
+    steps:['Spoon half the Greek yogurt into a glass.','Add a layer of granola and berries.','Repeat layers with remaining yogurt.','Drizzle honey on top.','Sprinkle chia seeds and almonds.','Serve immediately or refrigerate overnight.']
+  },
+  {
+    id:3, type:'veg', name:'Paneer Bhurji', emoji:'🧀',
+    category:'Lunch', goal:'Muscle Gain', time:'15 min', diff:2,
+    cal:380, protein:22, carbs:14, fat:26,
+    desc:'Scrambled cottage cheese cooked with onions, tomatoes, and spices — a high-protein Indian classic.',
+    color:'linear-gradient(135deg,#2a1f00,#1a1200)',
+    ingredients:['200g paneer, crumbled','1 onion, finely chopped','2 tomatoes, chopped','1 green chili','½ tsp cumin','½ tsp garam masala','¼ tsp turmeric','1 tbsp oil','Salt, coriander'],
+    steps:['Heat oil in a pan. Add cumin seeds.','Sauté onions until golden brown.','Add tomatoes and green chili. Cook until mushy.','Add turmeric, garam masala and salt.','Add crumbled paneer. Mix gently.','Cook 3-4 minutes. Garnish with coriander.']
+  },
+  {
+    id:4, type:'veg', name:'Avocado Toast with Egg', emoji:'🥑',
+    category:'Breakfast', goal:'Energy Boost', time:'8 min', diff:1,
+    cal:360, protein:14, carbs:28, fat:22,
+    desc:'Smashed avocado on multigrain toast topped with a poached egg — the ultimate nutritious quick breakfast.',
+    color:'linear-gradient(135deg,#0d2010,#061408)',
+    ingredients:['2 slices multigrain bread','1 ripe avocado','1 egg','Lemon juice (few drops)','Red chili flakes','Salt and pepper','Olive oil spray'],
+    steps:['Toast the bread slices until golden.','Smash avocado with lemon juice, salt, pepper.','Poach the egg in simmering water for 3 minutes.','Spread avocado generously on toast.','Place poached egg on top.','Sprinkle chili flakes and serve immediately.']
+  },
+  {
+    id:5, type:'veg', name:'Dal Tadka', emoji:'🍲',
+    category:'Lunch', goal:'Weight Loss', time:'30 min', diff:2,
+    cal:290, protein:16, carbs:45, fat:6,
+    desc:'Yellow lentils tempered with ghee, cumin, and garlic — a complete protein meal that is light yet satisfying.',
+    color:'linear-gradient(135deg,#2a1500,#1a0d00)',
+    ingredients:['1 cup yellow moong dal','2 tomatoes','1 onion','4 cloves garlic','1 tsp cumin','½ tsp turmeric','1 tsp coriander powder','1 tbsp ghee','Fresh coriander'],
+    steps:['Pressure cook dal with turmeric and water (3 whistles).','Heat ghee, add cumin seeds until crackling.','Add garlic, sauté golden. Add onion, cook golden.','Add tomatoes and spices. Cook until oil separates.','Add cooked dal, simmer 10 minutes.','Garnish with coriander. Serve with roti/rice.']
+  },
+  {
+    id:6, type:'veg', name:'Quinoa Veggie Bowl', emoji:'🥙',
+    category:'Lunch', goal:'High Protein', time:'20 min', diff:2,
+    cal:420, protein:18, carbs:58, fat:10,
+    desc:'A power bowl with quinoa, roasted vegetables, and tahini dressing — a complete meal with all essential amino acids.',
+    color:'linear-gradient(135deg,#0d1a2a,#06101a)',
+    ingredients:['1 cup quinoa','1 bell pepper','1 zucchini','½ cup chickpeas','2 tbsp tahini','Lemon juice','Olive oil','Cumin, paprika, salt'],
+    steps:['Cook quinoa in 2 cups water, 15 minutes.','Toss veggies and chickpeas in olive oil and spices.','Roast veggies at 200°C for 20 minutes.','Make dressing: tahini + lemon + water + garlic.','Assemble bowl: quinoa base, roasted veggies.','Drizzle tahini dressing on top and serve.']
+  },
+  {
+    id:7, type:'veg', name:'Palak Paneer', emoji:'🌿',
+    category:'Dinner', goal:'Muscle Gain', time:'25 min', diff:3,
+    cal:350, protein:20, carbs:18, fat:22,
+    desc:'Fresh spinach puree with soft paneer cubes in a creamy spiced sauce — iron-rich and protein-dense.',
+    color:'linear-gradient(135deg,#051a05,#030f03)',
+    ingredients:['200g paneer','3 cups fresh spinach','1 onion','2 tomatoes','3 cloves garlic','1 tsp ginger paste','1 tsp garam masala','2 tbsp cream','Oil, salt, spices'],
+    steps:['Blanch spinach 2 minutes, blend smooth.','Fry paneer cubes until golden, keep aside.','Sauté onion-tomato-garlic masala until oil separates.','Add spinach puree, cook 5 minutes.','Add paneer, garam masala, cream.','Simmer 5 minutes. Serve with naan or rice.']
+  },
+  {
+    id:8, type:'veg', name:'Banana Protein Smoothie', emoji:'🍌',
+    category:'Pre-Workout', goal:'Energy Boost', time:'5 min', diff:1,
+    cal:340, protein:20, carbs:55, fat:4,
+    desc:'A creamy banana and peanut butter smoothie with milk — the perfect pre-workout energy booster with natural sugars.',
+    color:'linear-gradient(135deg,#2a2000,#1a1400)',
+    ingredients:['2 ripe bananas','1 cup milk','2 tbsp peanut butter','1 scoop protein powder','1 tsp honey','Ice cubes','Pinch of cinnamon'],
+    steps:['Add bananas and milk to blender.','Add peanut butter and protein powder.','Add honey and a pinch of cinnamon.','Blend on high for 45 seconds until smooth.','Add ice cubes, blend again briefly.','Pour and drink 30 minutes before workout.']
+  },
+  {
+    id:9, type:'veg', name:'Sprouts Chaat', emoji:'🌱',
+    category:'Snack', goal:'Weight Loss', time:'10 min', diff:1,
+    cal:180, protein:12, carbs:28, fat:3,
+    desc:'Mixed sprouts tossed with raw vegetables and chaat masala — a zero-cook high-fiber snack loaded with plant protein.',
+    color:'linear-gradient(135deg,#0a1f0a,#060f06)',
+    ingredients:['1 cup mixed sprouts (moong, chana)','½ tomato, chopped','½ onion, chopped','1 small cucumber','Green chili, coriander','Chaat masala, lemon juice','Salt to taste'],
+    steps:['Steam sprouts lightly for 3-4 minutes (optional).','Chop all vegetables finely.','Mix sprouts and vegetables together.','Add chaat masala, lemon juice, salt.','Toss well and taste for seasoning.','Serve immediately as a fresh snack.']
+  },
+  {
+    id:10, type:'veg', name:'Rajma Chawal', emoji:'🍱',
+    category:'Lunch', goal:'Muscle Gain', time:'40 min', diff:2,
+    cal:480, protein:22, carbs:82, fat:8,
+    desc:'Kidney beans in a rich tomato-onion gravy with rice — a protein-packed North Indian muscle-building classic.',
+    color:'linear-gradient(135deg,#2a0a0a,#1a0505)',
+    ingredients:['1 cup rajma (soaked overnight)','2 onions','3 tomatoes','Ginger-garlic paste','Rajma masala','Cumin, bay leaf','1 cup basmati rice','Oil, salt, coriander'],
+    steps:['Pressure cook soaked rajma 5-6 whistles.','Make masala: onion-tomato-ginger-garlic base.','Add rajma masala, cook until oil separates.','Add cooked rajma with water. Simmer 15 min.','Cook basmati rice separately.','Serve rajma over rice with onion and pickle.']
+  },
+  {
+    id:11, type:'veg', name:'Spinach Omelette', emoji:'🍳',
+    category:'Breakfast', goal:'High Protein', time:'8 min', diff:1,
+    cal:220, protein:16, carbs:6, fat:14,
+    desc:'Fluffy eggs loaded with spinach and cheese — a low-carb, high-protein breakfast ready in under 10 minutes.',
+    color:'linear-gradient(135deg,#0a1a10,#050f08)',
+    ingredients:['3 eggs','1 cup spinach, chopped','2 tbsp cheese (optional)','1 green onion','Salt, pepper','Olive oil spray','Red chili flakes'],
+    steps:['Beat eggs with salt, pepper, and chili flakes.','Heat pan with olive oil spray.','Add green onion, sauté 1 minute.','Add spinach, cook 1 minute until wilted.','Pour egg mixture over spinach.','Cook until set, fold and serve with toast.']
+  },
+  {
+    id:12, type:'veg', name:'Chickpea Curry', emoji:'🫘',
+    category:'Dinner', goal:'Weight Loss', time:'25 min', diff:2,
+    cal:310, protein:14, carbs:50, fat:7,
+    desc:'Spiced chickpeas in a coconut tomato sauce — a fiber-rich, satisfying dinner that keeps you full for hours.',
+    color:'linear-gradient(135deg,#1f1500,#0f0a00)',
+    ingredients:['1 can chickpeas (400g)','1 can coconut milk','2 tomatoes, pureed','1 onion','Curry powder, cumin','Turmeric, garam masala','Ginger, garlic','Fresh coriander'],
+    steps:['Sauté onion-ginger-garlic 5 minutes.','Add tomato puree and spices. Cook 5 minutes.','Add coconut milk, stir well. Simmer 5 minutes.','Add chickpeas. Cook 10 minutes.','Season and adjust consistency with water.','Garnish coriander. Serve with roti or rice.']
+  },
+  {
+    id:13, type:'veg', name:'Mango Chia Pudding', emoji:'🥭',
+    category:'Snack', goal:'Energy Boost', time:'5 min + overnight', diff:1,
+    cal:260, protein:7, carbs:42, fat:9,
+    desc:'Overnight chia seeds soaked in coconut milk topped with fresh mango — a refreshing high-fiber dessert snack.',
+    color:'linear-gradient(135deg,#2a1a00,#1a1000)',
+    ingredients:['3 tbsp chia seeds','1 cup coconut milk','1 ripe mango, diced','1 tbsp honey','½ tsp vanilla extract','Mint leaves for garnish'],
+    steps:['Mix chia seeds with coconut milk and vanilla.','Add honey and stir well.','Refrigerate overnight or at least 4 hours.','Next morning: check consistency, stir once.','Top with fresh mango pieces.','Garnish with mint and serve cold.']
+  },
+  {
+    id:14, type:'veg', name:'Tofu Stir Fry', emoji:'🥦',
+    category:'Dinner', goal:'Weight Loss', time:'20 min', diff:2,
+    cal:290, protein:18, carbs:22, fat:14,
+    desc:'Crispy tofu with colorful bell peppers and broccoli in a savory soy-ginger sauce — low-calorie, high-protein.',
+    color:'linear-gradient(135deg,#0a1a10,#050f08)',
+    ingredients:['200g firm tofu, cubed','1 bell pepper','1 cup broccoli','2 tbsp soy sauce','1 tsp sesame oil','Ginger, garlic','1 tsp cornstarch','Sesame seeds'],
+    steps:['Press tofu dry with paper towels, cut cubes.','Pan-fry tofu in oil until golden all sides.','In same pan, stir-fry ginger and garlic.','Add vegetables, cook 3-4 minutes on high heat.','Mix soy sauce + cornstarch + sesame oil.','Add tofu and sauce, toss and serve over rice.']
+  },
+  {
+    id:15, type:'veg', name:'Peanut Butter Energy Balls', emoji:'🥜',
+    category:'Snack', goal:'Pre-Workout', time:'15 min', diff:1,
+    cal:180, protein:6, carbs:22, fat:9,
+    desc:'No-bake energy balls made with oats, peanut butter, and honey — the perfect grab-and-go pre-workout snack.',
+    color:'linear-gradient(135deg,#1f1200,#0f0900)',
+    ingredients:['1 cup rolled oats','½ cup peanut butter','3 tbsp honey','2 tbsp chia seeds','2 tbsp dark chocolate chips','1 tsp vanilla extract'],
+    steps:['Mix all ingredients together in a bowl.','Refrigerate mixture 30 minutes to firm up.','Roll into small balls (1 inch diameter).','Place on baking sheet lined with parchment.','Refrigerate again 30 minutes to set.','Store in airtight container up to 1 week.']
+  },
+  {
+    id:16, type:'veg', name:'Moong Dal Cheela', emoji:'🥞',
+    category:'Breakfast', goal:'High Protein', time:'20 min', diff:2,
+    cal:240, protein:14, carbs:32, fat:5,
+    desc:'Savory moong dal pancakes with vegetables — a traditional Indian high-protein breakfast without any flour.',
+    color:'linear-gradient(135deg,#1a1500,#0d0a00)',
+    ingredients:['1 cup moong dal (soaked 4hr)','1 green chili','Ginger paste','½ cup mixed veggies (onion, carrot)','Cumin seeds','Salt, coriander powder','Oil for cooking'],
+    steps:['Blend soaked moong dal with green chili and ginger.','Add cumin, coriander powder, salt. Mix well.','Fold in finely chopped vegetables.','Heat tawa, spread thin batter circles.','Cook on medium heat 2-3 minutes each side.','Serve with green chutney and yogurt.']
+  },
+  {
+    id:17, type:'veg', name:'Sweet Potato Buddha Bowl', emoji:'🍠',
+    category:'Lunch', goal:'Low Carb', time:'35 min', diff:2,
+    cal:380, protein:12, carbs:62, fat:11,
+    desc:'Roasted sweet potato, black beans, corn, and greens in a bowl with chipotle dressing — colorful and nutritious.',
+    color:'linear-gradient(135deg,#2a1500,#1a0d00)',
+    ingredients:['1 sweet potato, cubed','½ cup black beans','½ cup corn','2 cups mixed greens','¼ avocado','Lime, cumin, paprika','Chipotle sauce / curd dressing'],
+    steps:['Toss sweet potato in olive oil, cumin, paprika.','Roast at 200°C for 25 minutes until caramelized.','Warm black beans with cumin and salt.','Arrange greens as base in bowl.','Add roasted sweet potato and black beans.','Top with corn, avocado, dressing and lime.']
+  },
+  {
+    id:18, type:'veg', name:'Curd Rice', emoji:'🍚',
+    category:'Lunch', goal:'Weight Loss', time:'15 min', diff:1,
+    cal:310, protein:9, carbs:55, fat:7,
+    desc:'Soft cooked rice mixed with yogurt and tempered with mustard seeds and curry leaves — a probiotic light meal.',
+    color:'linear-gradient(135deg,#1a1a1a,#0f0f0f)',
+    ingredients:['1 cup cooked rice','¾ cup thick curd','Mustard seeds, curry leaves','1 green chili','Ginger (small piece)','Pomegranate seeds','Salt, coriander'],
+    steps:['Cool cooked rice slightly, mash gently.','Mix in curd until creamy consistency.','Heat oil, add mustard seeds until they pop.','Add curry leaves and green chili. Sauté.','Pour tempering over curd rice. Mix.','Garnish with pomegranate and coriander. Serve.']
+  },
+  {
+    id:19, type:'veg', name:'Almond Banana Overnight Oats', emoji:'🌙',
+    category:'Breakfast', goal:'Energy Boost', time:'5 min + overnight', diff:1,
+    cal:390, protein:13, carbs:62, fat:12,
+    desc:'Creamy overnight oats with almond milk, banana, and almonds — prep the night before for a hassle-free morning.',
+    color:'linear-gradient(135deg,#1a1505,#0d0a00)',
+    ingredients:['½ cup rolled oats','¾ cup almond milk','1 banana, sliced','2 tbsp almond butter','1 tbsp chia seeds','1 tbsp maple syrup / honey','Sliced almonds to top'],
+    steps:['Add oats and chia seeds to a jar.','Pour almond milk over them.','Add maple syrup and mix well.','Cover and refrigerate overnight.','Next morning, add banana slices on top.','Add almond butter and sliced almonds. Enjoy cold.']
+  },
+  {
+    id:20, type:'veg', name:'Veggie Egg Fried Rice', emoji:'🍛',
+    category:'Dinner', goal:'Muscle Gain', time:'20 min', diff:2,
+    cal:440, protein:16, carbs:65, fat:12,
+    desc:'Leftover rice stir-fried with eggs and colorful vegetables in soy sauce — a quick high-protein dinner in 20 minutes.',
+    color:'linear-gradient(135deg,#101a10,#080f08)',
+    ingredients:['2 cups cooked rice (cold)','2 eggs','½ cup mixed vegetables','3 tbsp soy sauce','1 tsp sesame oil','Ginger, garlic, spring onion','White pepper, salt'],
+    steps:['Heat wok/pan on high heat with oil.','Scramble eggs and push to the side.','Add garlic-ginger, stir 30 seconds.','Add vegetables, stir-fry 2 minutes on high.','Add cold rice, break clumps, mix everything.','Add soy sauce, sesame oil, spring onion. Toss and serve.']
+  },
+
+  // ─── NON-VEG RECIPES ──────────────────────────────
+  {
+    id:21, type:'nonveg', name:'Grilled Chicken Breast', emoji:'🍗',
+    category:'Dinner', goal:'Muscle Gain', time:'20 min', diff:2,
+    cal:220, protein:42, carbs:2, fat:5,
+    desc:'Perfectly grilled chicken breast marinated in herbs and lemon — the gold standard of bodybuilding meals with minimal fat.',
+    color:'linear-gradient(135deg,#2a1000,#1a0800)',
+    ingredients:['2 chicken breasts (200g each)','2 tbsp olive oil','Juice of 1 lemon','3 cloves garlic, minced','1 tsp oregano','1 tsp paprika','Salt, pepper','Fresh parsley'],
+    steps:['Mix olive oil, lemon, garlic, and spices for marinade.','Score chicken breasts with shallow cuts.','Coat chicken in marinade. Refrigerate 1-2 hours.','Grill on medium-high heat 6-7 minutes per side.','Check internal temp reaches 75°C.','Rest 5 minutes before slicing. Serve with vegetables.']
+  },
+  {
+    id:22, type:'nonveg', name:'Egg White Omelette', emoji:'🍳',
+    category:'Breakfast', goal:'Weight Loss', time:'8 min', diff:1,
+    cal:140, protein:24, carbs:3, fat:3,
+    desc:'A light omelette using only egg whites with mushrooms and spinach — ultra-low calorie, ultra-high protein for cutting.',
+    color:'linear-gradient(135deg,#1a1a0d,#0f0f08)',
+    ingredients:['5 egg whites','½ cup mushrooms, sliced','1 cup baby spinach','¼ onion, chopped','Salt, pepper, oregano','Olive oil spray','Hot sauce (optional)'],
+    steps:['Whisk egg whites with salt, pepper, oregano.','Spray pan with olive oil, heat on medium.','Sauté mushrooms and onion 2-3 minutes.','Add spinach, cook 1 minute until wilted.','Pour egg whites over vegetables.','Cook until set, fold gently and serve.']
+  },
+  {
+    id:23, type:'nonveg', name:'Chicken Tikka', emoji:'🔥',
+    category:'Dinner', goal:'Muscle Gain', time:'30 min + marinate', diff:2,
+    cal:290, protein:38, carbs:8, fat:11,
+    desc:'Tender chicken pieces marinated in yogurt and spices, grilled in the oven — high-protein Indian classic.',
+    color:'linear-gradient(135deg,#2a0800,#1a0400)',
+    ingredients:['500g chicken pieces','1 cup thick yogurt','2 tbsp tikka masala','Lemon juice','Ginger-garlic paste','Red chili powder','Oil, salt','Chaat masala for serving'],
+    steps:['Mix yogurt with all spices, ginger-garlic, lemon.','Score chicken pieces deeply, add to marinade.','Marinate minimum 4 hours (overnight is best).','Preheat oven to 220°C. Place chicken on rack.','Bake 20 minutes, flip, bake 10 more minutes.','Finish under broiler 2 minutes for charred effect. Serve with chutney.']
+  },
+  {
+    id:24, type:'nonveg', name:'Salmon with Quinoa', emoji:'🐟',
+    category:'Dinner', goal:'High Protein', time:'25 min', diff:2,
+    cal:480, protein:44, carbs:38, fat:16,
+    desc:'Pan-seared salmon fillet with lemon-butter sauce on a bed of quinoa — omega-3 rich and perfectly balanced macros.',
+    color:'linear-gradient(135deg,#0a1520,#060d14)',
+    ingredients:['200g salmon fillet','1 cup quinoa','Lemon, butter','2 cloves garlic','Dill or parsley','Salt, pepper','Olive oil','Baby spinach'],
+    steps:['Cook quinoa in 2 cups water, 15 minutes.','Season salmon with salt, pepper, lemon zest.','Heat pan with olive oil on medium-high.','Sear salmon 4 minutes each side until cooked.','In same pan, melt butter with garlic and dill.','Plate quinoa, place salmon, drizzle butter sauce.']
+  },
+  {
+    id:25, type:'nonveg', name:'Tuna Salad Wrap', emoji:'🌯',
+    category:'Lunch', goal:'Weight Loss', time:'10 min', diff:1,
+    cal:320, protein:30, carbs:28, fat:9,
+    desc:'Canned tuna mixed with Greek yogurt, celery and wrapped in a whole wheat tortilla — quick, easy and macro-friendly.',
+    color:'linear-gradient(135deg,#0a1a20,#060f14)',
+    ingredients:['1 can tuna in water (180g)','2 tbsp Greek yogurt','1 stalk celery, chopped','½ onion, chopped','1 tbsp lemon juice','2 whole wheat tortillas','Lettuce, tomato','Salt, pepper, mustard'],
+    steps:['Drain tuna completely, flake with fork.','Mix tuna with Greek yogurt, celery, onion.','Add lemon juice, mustard, salt, pepper.','Lay tortilla flat, add lettuce and tomato.','Spoon tuna mixture down the center.','Fold sides and roll tightly. Cut diagonally and serve.']
+  },
+  {
+    id:26, type:'nonveg', name:'Keema with Peas', emoji:'🥩',
+    category:'Lunch', goal:'Muscle Gain', time:'25 min', diff:2,
+    cal:420, protein:35, carbs:20, fat:22,
+    desc:'Spiced minced chicken or mutton with green peas — a protein-dense Indian dish that pairs well with roti.',
+    color:'linear-gradient(135deg,#1a0a0a,#0d0505)',
+    ingredients:['300g chicken/mutton mince','½ cup green peas','2 onions, chopped','2 tomatoes, chopped','Keema masala or biryani masala','Ginger-garlic paste','Oil, salt, coriander','Garam masala'],
+    steps:['Heat oil, fry onions golden brown.','Add ginger-garlic paste, cook 2 minutes.','Add tomatoes and spices. Cook until oil separates.','Add mince, break lumps, cook on high heat.','Add peas, reduce heat, cover and cook 10 minutes.','Garnish coriander and garam masala. Serve with roti.']
+  },
+  {
+    id:27, type:'nonveg', name:'Boiled Egg Salad', emoji:'🥚',
+    category:'Snack', goal:'High Protein', time:'15 min', diff:1,
+    cal:200, protein:18, carbs:8, fat:11,
+    desc:'Hard-boiled eggs with greens, cucumber, and a light dressing — the simplest post-workout protein snack.',
+    color:'linear-gradient(135deg,#1a1a0a,#0d0d05)',
+    ingredients:['4 eggs, hard boiled','2 cups mixed greens','1 cucumber, sliced','Cherry tomatoes','1 tbsp olive oil','Lemon juice','Salt, pepper, paprika','Mustard dressing'],
+    steps:['Boil eggs 8-10 minutes, cool and peel.','Slice eggs in half lengthwise.','Arrange greens and cucumber on plate.','Add cherry tomatoes and egg halves.','Drizzle olive oil and lemon juice.','Sprinkle paprika and salt. Serve immediately.']
+  },
+  {
+    id:28, type:'nonveg', name:'Chicken Soup', emoji:'🍜',
+    category:'Dinner', goal:'Weight Loss', time:'45 min', diff:2,
+    cal:240, protein:28, carbs:18, fat:6,
+    desc:'Clear chicken broth with vegetables and herbs — low calorie, filling, anti-inflammatory and great for recovery.',
+    color:'linear-gradient(135deg,#1a1500,#0d0a00)',
+    ingredients:['300g chicken (with bone)','2 carrots, sliced','2 stalks celery','1 onion','3 cloves garlic','Bay leaf, thyme','Salt, pepper','Fresh parsley'],
+    steps:['Add chicken and 6 cups water in pot.','Bring to boil, skim off foam.','Add all vegetables, herbs, garlic, salt.','Simmer on low heat 35-40 minutes.','Remove chicken, shred meat, discard bones.','Return shredded chicken to soup. Serve hot with bread.']
+  },
+  {
+    id:29, type:'nonveg', name:'Egg Bhurji', emoji:'🍳',
+    category:'Breakfast', goal:'High Protein', time:'10 min', diff:1,
+    cal:260, protein:18, carbs:8, fat:18,
+    desc:'Indian-style scrambled eggs with onions, tomatoes, and spices — a quick high-protein breakfast loaded with flavor.',
+    color:'linear-gradient(135deg,#1a1a00,#0d0d00)',
+    ingredients:['4 eggs','1 onion, finely chopped','1 tomato, chopped','2 green chilies','½ tsp cumin seeds','¼ tsp turmeric','Salt, coriander','1 tbsp oil or butter'],
+    steps:['Heat oil, add cumin seeds until they splutter.','Add onion, green chili. Sauté golden brown.','Add tomato, turmeric, salt. Cook until mushy.','Beat eggs and pour over the masala.','Scramble on medium heat, stirring gently.','Add coriander, serve with paratha or toast.']
+  },
+  {
+    id:30, type:'nonveg', name:'Prawn Stir Fry', emoji:'🦐',
+    category:'Dinner', goal:'Low Carb', time:'15 min', diff:2,
+    cal:230, protein:32, carbs:10, fat:7,
+    desc:'Quick garlic butter prawns with bell peppers — extremely low carb, very high protein, ready in 15 minutes.',
+    color:'linear-gradient(135deg,#1a0a20,#0d0514)',
+    ingredients:['250g prawns, cleaned','1 bell pepper, sliced','4 cloves garlic','2 tbsp butter','Lemon juice','Red chili flakes','Salt, pepper','Fresh parsley'],
+    steps:['Clean and devein prawns, pat dry.','Heat butter in pan until foamy.','Add garlic, cook 1 minute until fragrant.','Add prawns in single layer. Cook 2 min each side.','Add bell pepper, chili flakes, salt.','Squeeze lemon, add parsley and serve immediately.']
+  },
+  {
+    id:31, type:'nonveg', name:'Chicken Rice Bowl', emoji:'🍱',
+    category:'Post-Workout', goal:'Muscle Gain', time:'25 min', diff:2,
+    cal:520, protein:45, carbs:58, fat:10,
+    desc:'The classic post-workout meal — grilled chicken over brown rice with steamed broccoli and teriyaki glaze.',
+    color:'linear-gradient(135deg,#101a10,#080f08)',
+    ingredients:['200g chicken breast','1 cup brown rice','1 cup broccoli florets','3 tbsp teriyaki sauce','Sesame seeds','Spring onion','Soy sauce','Garlic powder'],
+    steps:['Cook brown rice (20-25 minutes).','Season chicken with garlic powder and salt.','Grill chicken 6-7 minutes each side.','Steam broccoli 4-5 minutes until tender.','Slice chicken into strips.','Assemble bowl: rice, chicken, broccoli. Drizzle teriyaki sauce.']
+  },
+  {
+    id:32, type:'nonveg', name:'Mutton Rogan Josh', emoji:'🥘',
+    category:'Dinner', goal:'Muscle Gain', time:'60 min', diff:3,
+    cal:480, protein:38, carbs:14, fat:28,
+    desc:'Classic Kashmiri slow-cooked mutton in aromatic red spices — a special occasion high-protein dinner.',
+    color:'linear-gradient(135deg,#2a0505,#1a0202)',
+    ingredients:['500g mutton pieces','1 cup yogurt','2 onions','Rogan josh masala','Kashmiri red chili','Ginger, garlic','Whole spices (bay, cardamom, cloves)','Oil, salt'],
+    steps:['Marinate mutton in yogurt and spices 2 hours.','Heat oil, fry whole spices until aromatic.','Add onions, cook dark golden brown.','Add ginger-garlic paste, cook 3 minutes.','Add marinated mutton. Brown on high heat.','Add water, pressure cook 4-5 whistles. Simmer 15 min.']
+  },
+  {
+    id:33, type:'nonveg', name:'Tuna Stuffed Avocado', emoji:'🥑',
+    category:'Lunch', goal:'Low Carb', time:'10 min', diff:1,
+    cal:350, protein:28, carbs:8, fat:24,
+    desc:'Halved avocado filled with spiced tuna mix — zero cooking, keto-friendly, and incredibly satisfying.',
+    color:'linear-gradient(135deg,#0a1a0a,#050f05)',
+    ingredients:['1 can tuna (180g)','1 ripe avocado','2 tbsp mayo or Greek yogurt','1 tbsp lemon juice','½ celery stalk, chopped','Salt, pepper, paprika','Chives or parsley'],
+    steps:['Cut avocado in half, remove pit.','Drain tuna and mix with mayo/yogurt.','Add celery, lemon juice, salt, pepper.','Scoop out a little avocado to make more space.','Dice removed avocado, add to tuna mix.','Fill avocado halves with tuna. Sprinkle paprika.']
+  },
+  {
+    id:34, type:'nonveg', name:'Egg Muffin Cups', emoji:'🧁',
+    category:'Breakfast', goal:'High Protein', time:'25 min', diff:2,
+    cal:180, protein:16, carbs:4, fat:11,
+    desc:'Mini egg muffins baked in a muffin tin with veggies and cheese — meal-prep friendly breakfast for the whole week.',
+    color:'linear-gradient(135deg,#1a0a0a,#0d0505)',
+    ingredients:['6 eggs','¼ cup milk','½ cup bell pepper, diced','¼ cup spinach, chopped','¼ cup cheese, grated','Salt, pepper','Olive oil spray','Optional: chicken pieces'],
+    steps:['Preheat oven to 180°C.','Spray muffin tin with olive oil.','Beat eggs with milk, salt and pepper.','Divide vegetables and cheese into muffin cups.','Pour egg mixture over the fillings (⅔ full).','Bake 18-20 minutes until set and golden. Lasts 5 days in fridge.']
+  },
+  {
+    id:35, type:'nonveg', name:'Chicken Breast Salad', emoji:'🥗',
+    category:'Lunch', goal:'Weight Loss', time:'20 min', diff:2,
+    cal:290, protein:38, carbs:12, fat:9,
+    desc:'Sliced grilled chicken on a bed of mixed greens with cherry tomatoes and balsamic dressing — clean and filling.',
+    color:'linear-gradient(135deg,#0d1a0d,#060f06)',
+    ingredients:['180g grilled chicken breast','3 cups mixed greens','Cherry tomatoes (10)','½ cucumber, sliced','¼ red onion, thinly sliced','2 tbsp balsamic vinaigrette','Salt, pepper','Parmesan shavings (optional)'],
+    steps:['Grill chicken breast 6-7 minutes each side.','Let chicken rest 3 minutes, slice thinly.','Arrange mixed greens on a large plate.','Add cherry tomatoes, cucumber, red onion.','Place sliced chicken on top of greens.','Drizzle balsamic dressing. Add parmesan if desired.']
+  },
+  {
+    id:36, type:'nonveg', name:'Fish Tacos', emoji:'🌮',
+    category:'Dinner', goal:'Low Carb', time:'20 min', diff:2,
+    cal:340, protein:28, carbs:30, fat:12,
+    desc:'Spiced tilapia or basa fish in corn tortillas with cabbage slaw and lime crema — light and bursting with flavor.',
+    color:'linear-gradient(135deg,#0a1020,#050814)',
+    ingredients:['200g white fish fillet','4 corn tortillas','1 cup purple cabbage, shredded','Sour cream / hung curd','Taco seasoning (cumin, chili, garlic)','Lime juice','Cilantro, avocado'],
+    steps:['Season fish with taco seasoning, salt, pepper.','Cook fish in oiled pan 3-4 minutes each side.','Mix cabbage with lime juice and salt for slaw.','Warm tortillas on dry pan.','Flake fish, assemble tacos with fish and slaw.','Top with sour cream, cilantro, lime. Serve immediately.']
+  },
+  {
+    id:37, type:'nonveg', name:'Protein Chicken Curry', emoji:'🍛',
+    category:'Dinner', goal:'Muscle Gain', time:'35 min', diff:2,
+    cal:380, protein:40, carbs:15, fat:18,
+    desc:'Lean chicken pieces in a rich tomato-onion gravy — a balanced curry that delivers 40g protein per serving.',
+    color:'linear-gradient(135deg,#1a0800,#0d0400)',
+    ingredients:['400g chicken breast, cubed','2 onions, sliced','3 tomatoes, pureed','Chicken masala','Ginger-garlic paste','Turmeric, coriander powder','½ cup curd','Oil, salt, coriander'],
+    steps:['Marinate chicken in curd and spices 30 minutes.','Fry onions golden brown, add ginger-garlic.','Add tomato puree and all spices. Cook 8 minutes.','Add marinated chicken. Brown on high heat.','Add 1 cup water, cover, simmer 20 minutes.','Garnish coriander. Serve with jeera rice or roti.']
+  },
+  {
+    id:38, type:'nonveg', name:'Turkey Lettuce Wraps', emoji:'🥬',
+    category:'Lunch', goal:'Weight Loss', time:'15 min', diff:1,
+    cal:250, protein:30, carbs:10, fat:8,
+    desc:'Spiced ground turkey in crisp lettuce cups with water chestnuts — a low-carb, high-protein light lunch.',
+    color:'linear-gradient(135deg,#0a1a0a,#050f05)',
+    ingredients:['300g ground chicken/turkey','Iceberg lettuce leaves','Water chestnuts, sliced','2 tbsp hoisin sauce','1 tbsp soy sauce','Ginger, garlic, sesame oil','Spring onion, sesame seeds'],
+    steps:['Cook ground meat in sesame oil on medium-high.','Add garlic and ginger, cook 1 minute.','Add water chestnuts. Stir well.','Add hoisin sauce and soy sauce. Mix.','Cook 5 more minutes until sauce thickens.','Spoon into lettuce leaves, top with spring onion.']
+  },
+  {
+    id:39, type:'nonveg', name:'Omelette with Chicken', emoji:'🍳',
+    category:'Post-Workout', goal:'Muscle Gain', time:'12 min', diff:2,
+    cal:380, protein:42, carbs:5, fat:20,
+    desc:'A loaded omelette stuffed with shredded chicken and cheese — the ultimate post-workout muscle-repair meal.',
+    color:'linear-gradient(135deg,#1a1200,#0d0900)',
+    ingredients:['4 eggs','100g shredded cooked chicken','2 tbsp cheese, grated','½ onion, chopped','Salt, pepper','Butter or olive oil','Herbs of your choice'],
+    steps:['Beat eggs with salt, pepper and herbs.','Heat butter in pan on medium heat.','Add onion, sauté 1 minute.','Pour egg mixture, tilt to cover pan.','Add shredded chicken and cheese on one side.','Fold omelette in half, cook 30 more seconds. Serve hot.']
+  },
+  {
+    id:40, type:'nonveg', name:'Baked Lemon Herb Fish', emoji:'🐠',
+    category:'Dinner', goal:'Weight Loss', time:'25 min', diff:2,
+    cal:230, protein:34, carbs:4, fat:9,
+    desc:'Light white fish baked with lemon, garlic, and fresh herbs — incredibly low calorie yet satisfying and flavorful.',
+    color:'linear-gradient(135deg,#0a1520,#060d14)',
+    ingredients:['300g white fish (basa/tilapia)','2 lemons, sliced','4 cloves garlic, minced','Fresh thyme, rosemary, parsley','2 tbsp olive oil','Salt, pepper','Cherry tomatoes (optional)'],
+    steps:['Preheat oven to 200°C.','Place fish in baking dish. Season with salt and pepper.','Rub garlic and olive oil over fish.','Place lemon slices on top of fish.','Add fresh herbs and cherry tomatoes around fish.','Bake 18-20 minutes until fish flakes easily.']
+  },
+
+  // ─── INDIAN VEG RECIPES ───────────────────────────
+  {
+    id:41, type:'veg', name:'Aloo Gobi', emoji:'🥔',
+    category:'Lunch', goal:'Weight Loss', time:'25 min', diff:2,
+    cal:210, protein:6, carbs:32, fat:8,
+    desc:'Classic North Indian dry curry of potatoes and cauliflower cooked with aromatic spices — a wholesome everyday meal.',
+    color:'linear-gradient(135deg,#1f1a00,#0f0d00)',
+    ingredients:['2 medium potatoes, cubed','1 small cauliflower, florets','1 onion, chopped','2 tomatoes','1 tsp cumin seeds','½ tsp turmeric','1 tsp coriander powder','½ tsp garam masala','Oil, salt, fresh coriander'],
+    steps:['Heat oil, add cumin seeds until they splutter.','Add onion, sauté golden brown.','Add tomatoes, turmeric, coriander powder. Cook until oil separates.','Add potatoes, mix well and cook 5 minutes.','Add cauliflower, salt and ¼ cup water.','Cover and cook on low heat 12-15 minutes until tender. Garnish coriander.']
+  },
+  {
+    id:42, type:'veg', name:'Methi Thepla', emoji:'🫓',
+    category:'Breakfast', goal:'Weight Loss', time:'20 min', diff:2,
+    cal:180, protein:6, carbs:28, fat:5,
+    desc:'Gujarati flatbread made with fresh fenugreek leaves — iron-rich, fibre-dense and perfect for a healthy breakfast.',
+    color:'linear-gradient(135deg,#0a1f0a,#050f05)',
+    ingredients:['1 cup whole wheat flour','1 cup fresh methi (fenugreek) leaves, chopped','¼ cup curd','1 tsp ginger paste','½ tsp turmeric','½ tsp red chili powder','1 tsp sesame seeds','Oil, salt'],
+    steps:['Mix flour, methi leaves, curd, ginger paste and all spices.','Knead into a soft dough using water as needed.','Divide into small balls, roll into thin circles.','Cook on a hot tawa with a little oil on both sides.','Cook until golden spots appear on both sides.','Serve hot with curd, pickle or green chutney.']
+  },
+  {
+    id:43, type:'veg', name:'Baingan Bharta', emoji:'🍆',
+    category:'Dinner', goal:'Weight Loss', time:'30 min', diff:2,
+    cal:160, protein:4, carbs:20, fat:7,
+    desc:'Smoky roasted eggplant mashed with onions, tomatoes and spices — low calorie, high fibre North Indian classic.',
+    color:'linear-gradient(135deg,#200a2a,#0d0514)',
+    ingredients:['2 large brinjals (baingan)','2 onions, finely chopped','3 tomatoes, chopped','2 green chilies','Ginger-garlic paste','½ tsp cumin seeds','½ tsp turmeric','1 tsp coriander powder','Oil, salt, coriander'],
+    steps:['Roast brinjals directly on flame until charred all over.','Cool, peel the skin, mash the pulp well.','Heat oil, add cumin, then onions. Sauté golden brown.','Add ginger-garlic, green chili. Cook 2 minutes.','Add tomatoes and spices. Cook until oil separates.','Add mashed brinjal. Mix and cook 5 minutes. Serve with roti.']
+  },
+  {
+    id:44, type:'veg', name:'Sabudana Khichdi', emoji:'🍚',
+    category:'Breakfast', goal:'Energy Boost', time:'20 min', diff:2,
+    cal:320, protein:5, carbs:60, fat:8,
+    desc:'Sago pearls stir-fried with peanuts, green chili and curry leaves — a popular fasting food and quick energy breakfast.',
+    color:'linear-gradient(135deg,#1a1a0a,#0d0d05)',
+    ingredients:['1 cup sabudana (soaked 4-6 hours)','½ cup roasted peanuts, crushed','2 potatoes, boiled and cubed','2 green chilies','Curry leaves','1 tsp cumin seeds','1 tbsp ghee','Salt, lemon juice, coriander'],
+    steps:['Soak sabudana overnight. Drain completely.','Heat ghee, add cumin seeds and curry leaves.','Add green chili, sauté 30 seconds.','Add boiled potato cubes, cook 2 minutes.','Add sabudana and peanuts. Mix gently.','Cook on medium heat 5-6 minutes. Add lemon juice. Serve.']
+  },
+  {
+    id:45, type:'veg', name:'Kadhi Pakora', emoji:'🍛',
+    category:'Lunch', goal:'Weight Loss', time:'40 min', diff:3,
+    cal:280, protein:10, carbs:35, fat:11,
+    desc:'Besan fritters in a tangy yogurt-based curry — a comforting Punjabi meal packed with protein and probiotics.',
+    color:'linear-gradient(135deg,#2a1f00,#1a1300)',
+    ingredients:['2 cups curd (sour)','3 tbsp besan (gram flour)','1 cup spinach/onion pakoras','Mustard seeds, curry leaves','Dried red chilies','½ tsp turmeric','1 tsp coriander powder','Oil, salt, coriander'],
+    steps:['Whisk curd with besan, turmeric, salt and 2 cups water.','Bring this mixture to boil stirring continuously.','Simmer on low heat 25 minutes until thick.','In another pan, make tadka: oil, mustard, curry leaves, chilies.','Make small pakoras and add to kadhi.','Pour tadka over kadhi. Serve with steamed rice.']
+  },
+  {
+    id:46, type:'veg', name:'Poha', emoji:'🍽️',
+    category:'Breakfast', goal:'Energy Boost', time:'15 min', diff:1,
+    cal:250, protein:5, carbs:48, fat:5,
+    desc:'Flattened rice cooked with onions, peas, curry leaves and mustard seeds — Maharashtra\'s most beloved breakfast.',
+    color:'linear-gradient(135deg,#1a1500,#0d0a00)',
+    ingredients:['2 cups thick poha','1 onion, finely chopped','½ cup green peas','2 green chilies','Curry leaves, mustard seeds','½ tsp turmeric','1 tbsp oil','Salt, lemon juice, coriander, sev'],
+    steps:['Rinse poha under water until soft. Drain completely.','Heat oil, add mustard seeds until they pop.','Add curry leaves, green chili, onion. Sauté 3 minutes.','Add peas, turmeric and salt. Cook 2 minutes.','Add softened poha. Mix gently and cook 3 minutes.','Squeeze lemon, garnish with coriander and sev. Serve.']
+  },
+  {
+    id:47, type:'veg', name:'Sambar with Idli', emoji:'🥣',
+    category:'Breakfast', goal:'Weight Loss', time:'35 min', diff:2,
+    cal:290, protein:12, carbs:52, fat:4,
+    desc:'South Indian steamed rice cakes with protein-rich lentil vegetable stew — low calorie, filling and probiotic-rich.',
+    color:'linear-gradient(135deg,#1a1000,#0d0800)',
+    ingredients:['6 idlis (steamed)','½ cup toor dal','Mixed vegetables (drum sticks, brinjal, tomato)','2 tsp sambar powder','Mustard seeds, curry leaves','Tamarind pulp (small ball)','2 dried red chilies','Oil, salt, coriander'],
+    steps:['Pressure cook toor dal until mushy (3 whistles).','Boil vegetables with tamarind water until tender.','Add cooked dal, sambar powder, salt. Simmer 10 minutes.','In a small pan, heat oil and make tadka with mustard, curry leaves, chilies.','Pour tadka into sambar. Boil 2 more minutes.','Serve hot sambar with steamed idlis and coconut chutney.']
+  },
+  {
+    id:48, type:'veg', name:'Aloo Paratha', emoji:'🫓',
+    category:'Breakfast', goal:'Energy Boost', time:'30 min', diff:2,
+    cal:350, protein:8, carbs:55, fat:11,
+    desc:'Whole wheat flatbread stuffed with spiced mashed potato — Punjab\'s iconic breakfast that keeps you full for hours.',
+    color:'linear-gradient(135deg,#1f1500,#0f0a00)',
+    ingredients:['2 cups whole wheat flour','3 medium potatoes, boiled mashed','1 tsp cumin seeds','Green chili, ginger (grated)','½ tsp garam masala','Amchur (dry mango powder)','Oil/ghee for cooking','Salt, fresh coriander'],
+    steps:['Make soft dough from flour with warm water and salt.','Mix mashed potato with all spices, green chili, coriander.','Divide dough into balls. Flatten each, add potato filling inside.','Seal and roll gently into thick circle.','Cook on hot tawa with ghee until golden on both sides.','Serve with curd, butter and pickle.']
+  },
+  {
+    id:49, type:'veg', name:'Vegetable Biryani', emoji:'🍚',
+    category:'Dinner', goal:'Muscle Gain', time:'45 min', diff:3,
+    cal:420, protein:10, carbs:72, fat:12,
+    desc:'Fragrant basmati rice layered with spiced vegetables and saffron — India\'s most celebrated rice dish in a healthy vegetarian form.',
+    color:'linear-gradient(135deg,#1a0a00,#0d0500)',
+    ingredients:['2 cups basmati rice','Mixed vegetables (carrot, beans, peas, potato)','1 cup curd','Biryani masala','Fried onions (birista)','Saffron soaked in milk','Mint leaves, ghee','Whole spices: cloves, cardamom, bay leaf'],
+    steps:['Parboil rice 70% cooked with whole spices. Drain.','Cook vegetable masala with curd, biryani masala and spices.','Layer in pot: masala first, then rice, then fried onions, mint.','Add saffron milk on top. Seal with foil/dough.','Cook on dum (low heat) 20-25 minutes.','Mix gently and serve with raita and salan.']
+  },
+  {
+    id:50, type:'veg', name:'Dhokla', emoji:'🟡',
+    category:'Snack', goal:'Weight Loss', time:'30 min', diff:2,
+    cal:160, protein:8, carbs:26, fat:4,
+    desc:'Steamed fermented besan cake from Gujarat — extremely light, low calorie, high protein snack full of probiotics.',
+    color:'linear-gradient(135deg,#1f1a00,#0f0d00)',
+    ingredients:['1 cup besan (gram flour)','2 tbsp curd','1 tsp ginger-green chili paste','1 tsp Eno (fruit salt)','½ tsp turmeric','For tadka: oil, mustard seeds, curry leaves, green chili, sesame seeds','Salt, lemon juice, coriander'],
+    steps:['Mix besan, curd, ginger-chili paste, turmeric, salt with water to thick batter.','Rest 15 minutes. Add Eno just before steaming — mix quickly.','Pour into greased plate. Steam 15-18 minutes.','Check with toothpick — comes out clean when done.','Make tadka: splutter mustard, add curry leaves, sesame.','Pour tadka over dhokla, cut diamonds. Serve with chutney.']
+  },
+  {
+    id:51, type:'veg', name:'Lauki Sabzi', emoji:'🥒',
+    category:'Dinner', goal:'Weight Loss', time:'20 min', diff:1,
+    cal:120, protein:4, carbs:18, fat:5,
+    desc:'Bottle gourd cooked with simple spices — one of the lightest Indian vegetables, perfect for weight loss and digestion.',
+    color:'linear-gradient(135deg,#0a1f0a,#050f05)',
+    ingredients:['1 medium lauki (bottle gourd), peeled, cubed','1 onion, chopped','1 tomato, chopped','½ tsp cumin seeds','¼ tsp turmeric','½ tsp coriander powder','½ tsp garam masala','1 tbsp oil, salt, coriander'],
+    steps:['Heat oil, add cumin seeds until they splutter.','Add onion, sauté until translucent.','Add tomato, turmeric, coriander powder. Cook 3 minutes.','Add lauki cubes, salt and ¼ cup water.','Cover and cook on low heat 10-12 minutes.','Add garam masala, garnish coriander. Serve with dal and roti.']
+  },
+  {
+    id:52, type:'veg', name:'Masala Dosa', emoji:'🥞',
+    category:'Breakfast', goal:'Energy Boost', time:'20 min', diff:2,
+    cal:330, protein:8, carbs:55, fat:10,
+    desc:'Crispy fermented rice-lentil crepe filled with spiced potato — South India\'s most iconic healthy breakfast.',
+    color:'linear-gradient(135deg,#1a1500,#0d0a00)',
+    ingredients:['4 dosas (from ready batter or homemade)','3 potatoes, boiled mashed','1 onion, sliced','Mustard seeds, curry leaves','½ tsp turmeric','2 green chilies','Oil, salt, coriander','Coconut chutney and sambar to serve'],
+    steps:['For filling: heat oil, add mustard seeds, curry leaves.','Add onion and green chili. Sauté until golden.','Add mashed potato, turmeric, salt. Mix well. Cook 3 minutes.','Spread dosa batter thin on hot non-stick tawa.','When crispy, place potato filling on one side.','Fold dosa over. Serve immediately with chutney and sambar.']
+  },
+  {
+    id:53, type:'veg', name:'Paneer Lababdar', emoji:'🧡',
+    category:'Dinner', goal:'Muscle Gain', time:'30 min', diff:3,
+    cal:400, protein:22, carbs:20, fat:28,
+    desc:'Rich creamy tomato-based paneer curry — restaurant-style, high protein dinner made healthier with less cream.',
+    color:'linear-gradient(135deg,#2a0a00,#1a0500)',
+    ingredients:['250g paneer cubes','4 tomatoes','2 onions','Cashews (10)','Ginger-garlic paste','1 tsp kashmiri red chili','1 tsp coriander powder','2 tbsp low-fat cream','Oil, salt, butter, coriander'],
+    steps:['Blend roasted onions, tomatoes, and cashews to smooth paste.','Heat butter and oil, add ginger-garlic paste. Sauté 2 min.','Add blended paste. Cook on medium heat 8-10 minutes.','Add all spices, salt. Cook until oil separates.','Add paneer cubes and cream. Simmer 5 minutes.','Garnish with coriander and cream. Serve with naan/roti.']
+  },
+  {
+    id:54, type:'veg', name:'Vegetable Upma', emoji:'🌾',
+    category:'Breakfast', goal:'Energy Boost', time:'15 min', diff:1,
+    cal:220, protein:6, carbs:38, fat:6,
+    desc:'Semolina stir-fried with vegetables and curry leaves — a quick South Indian breakfast that is light yet energising.',
+    color:'linear-gradient(135deg,#1a1a00,#0d0d00)',
+    ingredients:['1 cup rava (semolina)','½ cup mixed veggies (carrot, peas, beans)','1 onion, chopped','Mustard seeds, curry leaves','2 green chilies','1 tbsp oil','Salt, lemon juice, coriander','Cashews (optional)'],
+    steps:['Dry roast rava in pan until lightly golden. Set aside.','Heat oil, add mustard seeds, curry leaves, cashews.','Add onion and green chili. Sauté until soft.','Add vegetables, cook 3 minutes.','Add 2.5 cups boiling water and salt.','Add rava slowly stirring continuously. Cook until thick. Serve with chutney.']
+  },
+  {
+    id:55, type:'veg', name:'Chana Masala', emoji:'🫘',
+    category:'Lunch', goal:'High Protein', time:'30 min', diff:2,
+    cal:330, protein:15, carbs:50, fat:8,
+    desc:'Spiced chickpeas in a robust onion-tomato gravy — one of India\'s best plant-based protein sources in a fiery curry.',
+    color:'linear-gradient(135deg,#1a0f00,#0d0800)',
+    ingredients:['2 cups boiled chickpeas (kabuli chana)','2 onions, finely chopped','3 tomatoes, pureed','Chana masala powder','Ginger-garlic paste','Amchur, cumin, coriander powder','1 bay leaf','Oil, salt, coriander, lemon'],
+    steps:['Heat oil, add bay leaf then onions. Cook dark golden.','Add ginger-garlic paste. Sauté 2 minutes.','Add tomato puree and all spices. Cook until oil separates.','Add boiled chana and 1 cup water.','Simmer 15 minutes, mashing some chana for thick gravy.','Add amchur and lemon. Garnish coriander. Serve with bhature or rice.']
+  },
+
+  // ─── INDIAN NON-VEG RECIPES ───────────────────────
+  {
+    id:56, type:'nonveg', name:'Chicken Biryani', emoji:'🍛',
+    category:'Dinner', goal:'Muscle Gain', time:'60 min', diff:3,
+    cal:550, protein:42, carbs:62, fat:14,
+    desc:'Fragrant basmati rice slow-cooked with marinated chicken on dum — India\'s most iconic celebration rice dish.',
+    color:'linear-gradient(135deg,#2a1000,#1a0800)',
+    ingredients:['500g chicken pieces','2 cups basmati rice','1 cup curd','Biryani masala','Fried onions','Saffron in warm milk','Mint and coriander','Whole spices, ghee, oil'],
+    steps:['Marinate chicken in curd, biryani masala, ginger-garlic, fried onions for 2+ hours.','Parboil basmati rice with whole spices to 70%.','Cook chicken masala in a heavy pot until oil separates.','Layer parboiled rice over chicken masala.','Add fried onions, mint, saffron milk on top.','Seal with foil, cook on dum (low heat) 25-30 minutes. Serve with raita.']
+  },
+  {
+    id:57, type:'nonveg', name:'Butter Chicken', emoji:'🍗',
+    category:'Dinner', goal:'High Protein', time:'40 min', diff:2,
+    cal:420, protein:38, carbs:16, fat:22,
+    desc:'Tender chicken in a velvety tomato-butter-cream sauce — Delhi\'s most beloved curry, lightened up for fitness.',
+    color:'linear-gradient(135deg,#2a1000,#1a0600)',
+    ingredients:['400g chicken breast, cubed','4 tomatoes, pureed','2 tbsp butter','Cashew paste (8 cashews)','1 tsp kashmiri chili','Garam masala, coriander powder','2 tbsp low-fat cream','Ginger-garlic paste, salt'],
+    steps:['Grill or pan-cook marinated chicken until slightly charred.','Make sauce: melt butter, add ginger-garlic, then tomato puree.','Cook sauce 10 minutes, add cashew paste and spices.','Blend sauce smooth, return to pan.','Add grilled chicken, cream, salt. Simmer 8 minutes.','Garnish with cream and coriander. Serve with naan.']
+  },
+  {
+    id:58, type:'nonveg', name:'Hyderabadi Dum Ka Gosht', emoji:'🥘',
+    category:'Dinner', goal:'Muscle Gain', time:'90 min', diff:3,
+    cal:520, protein:44, carbs:12, fat:30,
+    desc:'Mutton slow-cooked in dum style with aromatic whole spices — Hyderabad\'s royal high-protein delicacy.',
+    color:'linear-gradient(135deg,#2a0800,#1a0400)',
+    ingredients:['600g mutton, bone-in','1 cup curd','Fried onions (birista)','Raw papaya paste (tenderiser)','Dum ka gosht masala','Whole spices (large cardamom, mace)','Ginger-garlic paste','Ghee, mint, saffron'],
+    steps:['Marinate mutton with curd, papaya paste, spices, fried onion for 4+ hours.','Transfer to heavy pot. Add ghee on top.','Seal pot with dough or heavy lid (dum technique).','Cook on high heat 5 minutes then very low for 60-70 minutes.','Do not open during cooking.','Open seal at table for the aromatic effect. Serve with roti or rice.']
+  },
+  {
+    id:59, type:'nonveg', name:'Tandoori Chicken', emoji:'🔥',
+    category:'Dinner', goal:'Weight Loss', time:'30 min + marinate', diff:2,
+    cal:240, protein:40, carbs:5, fat:7,
+    desc:'Classic clay-oven chicken marinated in yogurt and tandoori spices — very high protein, very low fat when skin is removed.',
+    color:'linear-gradient(135deg,#2a0500,#1a0200)',
+    ingredients:['1 whole chicken, cut into pieces','1 cup thick curd','2 tbsp tandoori masala','Red food color (optional)','Ginger-garlic paste','Lemon juice','1 tsp kashmiri chili','Oil, chaat masala, onion rings'],
+    steps:['Score chicken pieces deeply with a knife.','Mix curd with all spices and ginger-garlic paste.','Coat chicken completely. Marinate minimum 6 hours (overnight best).','Grill at 220°C for 20 minutes flipping halfway.','Baste with butter/oil and grill 5 more minutes.','Sprinkle chaat masala, serve with onion rings and green chutney.']
+  },
+  {
+    id:60, type:'nonveg', name:'Fish Curry (Kerala Style)', emoji:'🐟',
+    category:'Dinner', goal:'High Protein', time:'30 min', diff:2,
+    cal:310, protein:35, carbs:12, fat:14,
+    desc:'King fish in a tangy coconut milk and kokum curry — Kerala\'s signature omega-3 rich coastal fish curry.',
+    color:'linear-gradient(135deg,#0a1520,#060d14)',
+    ingredients:['400g kingfish (surmai) pieces','1 cup coconut milk','2 tbsp coconut oil','Kokum or tamarind','Green chilies, ginger','1 tsp turmeric','Kerala fish curry masala','Curry leaves, mustard seeds'],
+    steps:['Heat coconut oil, add mustard seeds and curry leaves.','Add ginger and green chili. Sauté 1 minute.','Add turmeric and fish curry masala. Mix.','Add kokum and 1 cup water. Bring to boil.','Add fish pieces. Cook 8-10 minutes gently.','Add coconut milk. Simmer 3 minutes — do not boil. Serve with red rice.']
+  },
+  {
+    id:61, type:'nonveg', name:'Egg Curry (Desi Style)', emoji:'🥚',
+    category:'Lunch', goal:'High Protein', time:'20 min', diff:1,
+    cal:280, protein:18, carbs:16, fat:16,
+    desc:'Hard-boiled eggs in a rich onion-tomato-spiced gravy — the most affordable high-protein Indian curry.',
+    color:'linear-gradient(135deg,#1a1500,#0d0a00)',
+    ingredients:['6 eggs, hard boiled, halved','2 onions, finely chopped','3 tomatoes, pureed','Ginger-garlic paste','1 tsp egg curry masala','½ tsp turmeric','Whole spices (cloves, cardamom)','Oil, salt, coriander'],
+    steps:['Score boiled eggs lightly. Shallow-fry until golden. Keep aside.','Heat oil, add whole spices, then onions. Cook golden.','Add ginger-garlic paste. Cook 2 minutes.','Add tomato puree and all spices. Cook until oil separates.','Add 1 cup water, bring to boil. Simmer 5 minutes.','Add fried eggs. Simmer 3 minutes. Garnish coriander. Serve with rice.']
+  },
+  {
+    id:62, type:'nonveg', name:'Goan Chicken Xacuti', emoji:'🫕',
+    category:'Dinner', goal:'Muscle Gain', time:'50 min', diff:3,
+    cal:380, protein:36, carbs:16, fat:20,
+    desc:'Goan spiced chicken in a complex coconut-based masala with roasted spices — a rich, aromatic coastal curry.',
+    color:'linear-gradient(135deg,#1a0a00,#0d0500)',
+    ingredients:['500g chicken, bone-in pieces','1 cup fresh coconut, grated','2 onions','Xacuti masala (kashmiri chili, coriander seeds, poppy seeds)','Tamarind small ball','Coconut oil','Ginger-garlic paste'],
+    steps:['Dry roast xacuti spices and grated coconut until aromatic.','Grind with tamarind and water to a thick paste.','Fry onions golden in coconut oil. Add ginger-garlic.','Add chicken, brown well on all sides.','Add ground masala paste and water. Mix well.','Pressure cook 3 whistles or simmer 30 minutes. Serve with pav or rice.']
+  },
+  {
+    id:63, type:'nonveg', name:'Chicken Saag', emoji:'🌿',
+    category:'Dinner', goal:'High Protein', time:'35 min', diff:2,
+    cal:320, protein:36, carbs:12, fat:14,
+    desc:'Lean chicken pieces simmered in a fresh spinach-based sauce — high iron, high protein, low carb North Indian classic.',
+    color:'linear-gradient(135deg,#051a05,#030f03)',
+    ingredients:['400g chicken breast, cubed','3 cups fresh spinach, blanched','1 onion','2 tomatoes','Ginger-garlic paste','1 tsp garam masala','½ tsp cumin','2 tbsp low-fat cream','Oil, salt'],
+    steps:['Blend blanched spinach to smooth puree. Set aside.','Sauté onion-tomato-ginger-garlic masala until oil separates.','Add chicken pieces. Brown on high heat 5 minutes.','Add spinach puree and ½ cup water.','Simmer covered 15 minutes until chicken is tender.','Add garam masala and cream. Cook 2 minutes. Serve with roti.']
+  },
+  {
+    id:64, type:'nonveg', name:'Prawn Masala (Maharashtrian)', emoji:'🦐',
+    category:'Dinner', goal:'High Protein', time:'25 min', diff:2,
+    cal:270, protein:34, carbs:14, fat:9,
+    desc:'Tiger prawns cooked in a fiery Maharashtrian dry masala with coconut — coastal India\'s favourite protein-rich dinner.',
+    color:'linear-gradient(135deg,#1a0a00,#0d0500)',
+    ingredients:['300g tiger prawns, cleaned','1 onion, finely chopped','3 tbsp grated coconut','2 tbsp kolhapuri or malvani masala','Tamarind small piece','Ginger-garlic paste','Coconut oil, salt, coriander','Kokum (optional)'],
+    steps:['Marinate prawns with ginger-garlic, turmeric and salt for 20 minutes.','Roast grated coconut until golden, grind with masala and tamarind.','Heat coconut oil, fry onions until dark brown.','Add ground masala, cook 3 minutes.','Add prawns, mix well. Cook 5-6 minutes — prawns cook fast.','Serve dry or with a little water as gravy. Top with coriander.']
+  },
+  {
+    id:65, type:'nonveg', name:'Mutton Korma', emoji:'🫕',
+    category:'Dinner', goal:'Muscle Gain', time:'60 min', diff:3,
+    cal:490, protein:40, carbs:15, fat:28,
+    desc:'Mutton slow-cooked in a Mughlai-style yogurt, cashew and aromatic spice sauce — a rich, deeply flavourful dinner.',
+    color:'linear-gradient(135deg,#1f1500,#0f0a00)',
+    ingredients:['500g mutton pieces','1 cup curd, whisked','Cashew paste (15 cashews)','2 onions, caramelised','Korma masala','Whole spices (cardamom, cloves, cinnamon)','Rose water','Ghee, salt, fried onions to garnish'],
+    steps:['Marinate mutton in curd, korma masala, ginger-garlic for 2 hours.','Heat ghee, add whole spices until fragrant.','Add caramelised onion paste, cook 5 minutes.','Add marinated mutton. Brown well on high heat.','Add cashew paste and ½ cup water. Mix.','Pressure cook 4-5 whistles. Simmer until gravy thickens. Garnish fried onions.']
+  },
+  {
+    id:66, type:'nonveg', name:'Andhra Chicken Fry', emoji:'🌶️',
+    category:'Dinner', goal:'Weight Loss', time:'25 min', diff:2,
+    cal:260, protein:38, carbs:6, fat:10,
+    desc:'Dry-spiced Andhra-style chicken — fiery, bold and high-protein, cooked without gravy for a guilt-free dinner.',
+    color:'linear-gradient(135deg,#2a0000,#1a0000)',
+    ingredients:['400g chicken, small pieces','2 onions, thinly sliced','Andhra chicken masala (or use extra chili + coriander)','Ginger-garlic paste','Curry leaves','½ tsp turmeric','Oil, salt, lemon'],
+    steps:['Marinate chicken with ginger-garlic, masala, turmeric, salt for 30 minutes.','Heat oil in wok on high flame.','Add curry leaves, then sliced onions. Fry until crispy.','Add marinated chicken. Cook on high heat without lid.','Stir frequently for 15-18 minutes until chicken is dry and slightly charred.','Squeeze lemon juice, serve dry with roti or as a starter.']
+  },
+  {
+    id:67, type:'nonveg', name:'Mughlai Chicken', emoji:'👑',
+    category:'Dinner', goal:'Muscle Gain', time:'40 min', diff:3,
+    cal:430, protein:38, carbs:18, fat:22,
+    desc:'Royal Mughlai-style chicken in an almond-cream-saffron sauce — a nutritious celebration dinner high in protein.',
+    color:'linear-gradient(135deg,#1f1500,#0f0a00)',
+    ingredients:['400g chicken breast, cubed','Almond paste (20 almonds)','1 cup curd','Saffron in warm milk','Ginger-garlic paste','Mughlai masala','2 tbsp cream','Ghee, onion, rose water'],
+    steps:['Marinate chicken in curd, ginger-garlic and masala for 1 hour.','Sauté onions in ghee until light golden.','Add marinated chicken. Cook on medium heat 10 minutes.','Add almond paste and saffron milk. Mix well.','Add cream and cook 5 minutes until rich and thick.','Add rose water, garnish with almonds and serve with naan.']
+  },
+  {
+    id:68, type:'nonveg', name:'Chicken Kali Mirch', emoji:'⚫',
+    category:'Dinner', goal:'Weight Loss', time:'30 min', diff:2,
+    cal:290, protein:40, carbs:8, fat:11,
+    desc:'Chicken cooked with freshly ground black pepper in a white creamy sauce — a light, elegant high-protein dinner.',
+    color:'linear-gradient(135deg,#111111,#080808)',
+    ingredients:['400g chicken breast, cubed','2 tsp freshly ground black pepper','1 onion, thinly sliced','½ cup curd','Ginger-garlic paste','½ tsp garam masala','2 tbsp cream','Oil, salt, coriander, mint'],
+    steps:['Marinate chicken in curd, ginger-garlic, half the black pepper for 1 hour.','Heat oil, sauté onions until golden.','Add marinated chicken. Cook on medium-high heat 8-10 minutes.','Add remaining black pepper, garam masala, salt.','Add cream and ¼ cup water. Simmer 5 minutes.','Garnish with fresh mint and coriander. Serve with roti.']
+  },
+  {
+    id:69, type:'nonveg', name:'Chettinad Chicken Curry', emoji:'🌺',
+    category:'Dinner', goal:'High Protein', time:'45 min', diff:3,
+    cal:350, protein:38, carbs:14, fat:16,
+    desc:'Tamil Nadu\'s most iconic spice-laden chicken curry with kalpasi and marathi mokku — an intensely aromatic masterpiece.',
+    color:'linear-gradient(135deg,#1a0500,#0d0200)',
+    ingredients:['500g chicken, bone-in','Chettinad masala (kalpasi, marathi mokku, pepper, fennel)','2 onions, sliced','3 tomatoes','Ginger-garlic paste','Coconut oil','Curry leaves, turmeric','Coriander, fennel seeds'],
+    steps:['Dry roast Chettinad spices, grind to coarse powder.','Heat coconut oil, add curry leaves and onions. Cook golden.','Add ginger-garlic paste and tomatoes. Cook until oil separates.','Add ground masala, turmeric, salt. Cook 3 minutes.','Add chicken pieces. Coat well and brown on high heat.','Add 1.5 cups water. Simmer 25 minutes. Serve with appam or rice.']
+  },
+  {
+    id:70, type:'nonveg', name:'Chicken Seekh Kebab', emoji:'🍢',
+    category:'Snack', goal:'High Protein', time:'25 min', diff:2,
+    cal:220, protein:32, carbs:5, fat:9,
+    desc:'Minced chicken mixed with herbs and spices, grilled on skewers — a low-carb, high-protein starter perfect for demos.',
+    color:'linear-gradient(135deg,#1a1000,#0d0800)',
+    ingredients:['300g chicken mince','1 onion, very finely chopped','2 green chilies, minced','Ginger-garlic paste','1 tbsp besan (binding)','Seekh kebab masala','Fresh coriander, mint','Oil for grilling'],
+    steps:['Mix chicken mince with all ingredients thoroughly.','Refrigerate for 30 minutes — helps in shaping.','Wet your hands, shape mixture around metal skewers.','Grill on a hot griddle or oven at 200°C for 12-15 minutes.','Turn halfway and brush with oil for colour.','Serve with green chutney, sliced onions and lemon.']
+  }
+];
+
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+let savedRecipes = JSON.parse(localStorage.getItem('fitpro_saved_recipes') || '[]');
+let currentFilter = 'all';
+let currentSearch = '';
+let currentMeal   = '';
+let currentGoal   = '';
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  // Load user info
+  const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+  if (user.name) {
+    document.getElementById('userName').textContent = user.name;
+    document.getElementById('userAv').textContent   = user.name[0].toUpperCase();
+  }
+
+  // Set stats
+  const veg    = RECIPES.filter(r => r.type === 'veg').length;
+  const nonveg = RECIPES.filter(r => r.type === 'nonveg').length;
+  const indian = RECIPES.filter(r => INDIAN_IDS.includes(r.id)).length;
+  document.getElementById('totalCount').textContent  = RECIPES.length;
+  document.getElementById('vegCount').textContent    = veg;
+  document.getElementById('nonvegCount').textContent = nonveg;
+  document.getElementById('indianCount').textContent = indian;
+  document.getElementById('savedCount').textContent  = savedRecipes.length;
+  document.getElementById('savedBadge').textContent  = savedRecipes.length;
+
+  renderAll();
+});
+
+// ════════════════════════════════════════════════════
+// FILTER & RENDER
+// ════════════════════════════════════════════════════
+function setFilter(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.remove('active','veg-active','nonveg-active');
+  });
+  if (type === 'veg')    btn.classList.add('veg-active');
+  else if (type === 'nonveg') btn.classList.add('nonveg-active');
+  else btn.classList.add('active');
+  filterRecipes();
+}
+
+function filterRecipes() {
+  currentSearch = document.getElementById('searchInput').value.toLowerCase();
+  currentMeal   = document.getElementById('mealFilter').value;
+  currentGoal   = document.getElementById('goalFilter').value;
+  renderAll();
+}
+
+// IDs of all Indian recipes (41-70)
+const INDIAN_IDS = [3,5,7,10,12,16,18,26,29,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70];
+
+function matchRecipe(r) {
+  const textMatch = !currentSearch ||
+    r.name.toLowerCase().includes(currentSearch) ||
+    r.ingredients.some(i => i.toLowerCase().includes(currentSearch)) ||
+    r.goal.toLowerCase().includes(currentSearch) ||
+    r.category.toLowerCase().includes(currentSearch);
+  const mealMatch  = !currentMeal || r.category === currentMeal;
+  const goalMatch  = !currentGoal || r.goal === currentGoal;
+  const savedMatch = currentFilter !== 'saved'  || savedRecipes.includes(r.id);
+  const indianMatch= currentFilter !== 'indian' || INDIAN_IDS.includes(r.id);
+  const typeMatch  = (currentFilter === 'all' || currentFilter === 'saved' || currentFilter === 'indian') || r.type === currentFilter;
+  return textMatch && mealMatch && goalMatch && savedMatch && indianMatch && typeMatch;
+}
+
+function renderAll() {
+  const filteredVeg    = RECIPES.filter(r => r.type === 'veg'    && matchRecipe(r));
+  const filteredNonVeg = RECIPES.filter(r => r.type === 'nonveg' && matchRecipe(r));
+
+  const vegGrid    = document.getElementById('vegGrid');
+  const nonvegGrid = document.getElementById('nonvegGrid');
+
+  vegGrid.innerHTML    = filteredVeg.map((r,i)    => buildCard(r,i)).join('');
+  nonvegGrid.innerHTML = filteredNonVeg.map((r,i) => buildCard(r,i)).join('');
+
+  // Section visibility
+  document.getElementById('vegSection').style.display    = filteredVeg.length    ? 'block' : 'none';
+  document.getElementById('nonvegSection').style.display = filteredNonVeg.length ? 'block' : 'none';
+  document.getElementById('vegSectionCount').textContent    = filteredVeg.length    + ' recipes';
+  document.getElementById('nonvegSectionCount').textContent = filteredNonVeg.length + ' recipes';
+
+  // No results
+  const none = filteredVeg.length === 0 && filteredNonVeg.length === 0;
+  document.getElementById('noResults').style.display = none ? 'block' : 'none';
+}
+
+// ════════════════════════════════════════════════════
+// REAL FOOD PHOTOS — Unsplash (free, no key needed)
+// ════════════════════════════════════════════════════
+const RECIPE_PHOTOS = {
+  // VEG
+  1:  'https://images.unsplash.com/photo-1574484284002-952d92456975?w=500&q=80', // oats bowl
+  2:  'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&q=80', // yogurt parfait
+  3:  'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500&q=80', // paneer
+  4:  'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=500&q=80', // avocado toast
+  5:  'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=500&q=80', // dal
+  6:  'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&q=80', // quinoa bowl
+  7:  'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=500&q=80', // palak paneer
+  8:  'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=500&q=80', // banana smoothie
+  9:  'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&q=80', // sprouts
+  10: 'https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=500&q=80', // rajma
+  11: 'https://images.unsplash.com/photo-1612240498936-65f5101365d2?w=500&q=80', // omelette
+  12: 'https://images.unsplash.com/photo-1512058454905-6b841e7ad132?w=500&q=80', // chickpea curry
+  13: 'https://images.unsplash.com/photo-1546039907-7fa05f864c02?w=500&q=80', // chia pudding
+  14: 'https://images.unsplash.com/photo-1546069901-d5bfd2cbfb1f?w=500&q=80', // tofu stir fry
+  15: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=500&q=80', // energy balls
+  16: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500&q=80', // cheela
+  17: 'https://images.unsplash.com/photo-1543362906-acfc16c67564?w=500&q=80', // buddha bowl
+  18: 'https://images.unsplash.com/photo-1536304993881-ff86e0c9b8b8?w=500&q=80', // curd rice
+  19: 'https://images.unsplash.com/photo-1587740896339-96a76170508d?w=500&q=80', // overnight oats
+  20: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=500&q=80', // fried rice
+  // NON-VEG
+  21: 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=500&q=80', // grilled chicken
+  22: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=500&q=80', // egg white omelette
+  23: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=500&q=80', // chicken tikka
+  24: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=500&q=80', // salmon
+  25: 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?w=500&q=80', // wrap
+  26: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&q=80', // keema
+  27: 'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=500&q=80', // egg salad
+  28: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=500&q=80', // chicken soup
+  29: 'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=500&q=80', // egg bhurji
+  30: 'https://images.unsplash.com/photo-1559847844-5315695dadae?w=500&q=80', // prawn
+  31: 'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=500&q=80', // chicken rice bowl
+  32: 'https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=500&q=80', // mutton rogan josh
+  33: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=500&q=80', // tuna avocado
+  34: 'https://images.unsplash.com/photo-1506084868230-bb9d95c24759?w=500&q=80', // egg muffins
+  35: 'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=500&q=80', // chicken salad
+  36: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500&q=80', // fish tacos
+  37: 'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=500&q=80', // chicken curry
+  38: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=500&q=80', // turkey wraps
+  39: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80', // omelette chicken
+  40: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=500&q=80', // baked fish
+  // INDIAN VEG DESI
+  41: 'https://images.unsplash.com/photo-1596797038530-2c107229654b?w=500&q=80', // aloo gobi
+  42: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=500&q=80', // methi thepla
+  43: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500&q=80', // baingan bharta
+  44: 'https://images.unsplash.com/photo-1567337710282-00832b415979?w=500&q=80', // sabudana
+  45: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&q=80', // kadhi
+  46: 'https://images.unsplash.com/photo-1630409346824-4f0e7b080087?w=500&q=80', // poha
+  47: 'https://images.unsplash.com/photo-1610192244261-3f33de3f55e4?w=500&q=80', // sambar idli
+  48: 'https://images.unsplash.com/photo-1571805341302-f857308690e3?w=500&q=80', // aloo paratha
+  49: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500&q=80', // veg biryani
+  50: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=500&q=80', // dhokla
+  51: 'https://images.unsplash.com/photo-1576107232684-1279f82b7b42?w=500&q=80', // lauki
+  52: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&q=80', // masala dosa
+  53: 'https://images.unsplash.com/photo-1585961124825-c0ac17d18063?w=500&q=80', // paneer lababdar
+  54: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80', // upma
+  55: 'https://images.unsplash.com/photo-1645696301019-35adcc18cff1?w=500&q=80', // chana masala
+  // INDIAN NON-VEG
+  56: 'https://images.unsplash.com/photo-1552611052-33e04de081de?w=500&q=80', // chicken biryani
+  57: 'https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7?w=500&q=80', // butter chicken
+  58: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=500&q=80', // hyderabadi gosht
+  59: 'https://images.unsplash.com/photo-1567234669003-dce7a7a88821?w=500&q=80', // tandoori
+  60: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=500&q=80', // fish curry
+  61: 'https://images.unsplash.com/photo-1534939561126-855b8675edd7?w=500&q=80', // egg curry
+  62: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=500&q=80', // goan chicken
+  63: 'https://images.unsplash.com/photo-1548943487-a2e4e43b4853?w=500&q=80', // chicken saag
+  64: 'https://images.unsplash.com/photo-1551218808-94e220e084d2?w=500&q=80', // prawn masala
+  65: 'https://images.unsplash.com/photo-1585325701956-60dd9c8e6f80?w=500&q=80', // mutton korma
+  66: 'https://images.unsplash.com/photo-1516714435131-44d6b64dc6a2?w=500&q=80', // andhra chicken
+  67: 'https://images.unsplash.com/photo-1565299507177-b0ac66763828?w=500&q=80', // mughlai chicken
+  68: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=500&q=80', // kali mirch
+  69: 'https://images.unsplash.com/photo-1529042410759-befb1204b468?w=500&q=80', // chettinad
+  70: 'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=500&q=80', // seekh kebab
+};
+
+// ════════════════════════════════════════════════════
+// CARD HTML
+// ════════════════════════════════════════════════════
+function buildCard(r, i) {
+  const isSaved = savedRecipes.includes(r.id);
+  const stars   = [1,2,3].map(n => `<span class="diff-star${n<=r.diff?' lit':''}">★</span>`).join('');
+  const diffLabel = ['','Easy','Medium','Hard'][r.diff];
+  const dotColor  = r.type === 'veg' ? 'var(--veg)' : 'var(--nonveg)';
+  const catColor  = r.type === 'veg' ? 'var(--veg)' : 'var(--nonveg)';
+  const photo = RECIPE_PHOTOS[r.id] || RECIPE_PHOTOS[r.name] || '';
+  return `
+    <div class="recipe-card ${r.type}-card" style="animation-delay:${i*0.04}s" onclick="openModal(${r.id})">
+      <div class="recipe-thumb" style="background:${r.color}">
+        ${photo
+          ? `<img src="${photo}" alt="${r.name}" loading="lazy"
+                  onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+             <span class="emoji-fb" style="display:none">${r.emoji}</span>`
+          : `<span class="emoji-fb">${r.emoji}</span>`}
+        <div class="recipe-type-dot" style="background:${dotColor}"></div>
+        <button class="recipe-save ${isSaved?'saved':''}" onclick="toggleSave(event,${r.id})">
+          <i class="bi ${isSaved?'bi-bookmark-fill':'bi-bookmark'}"></i>
+        </button>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-cat" style="color:${catColor}">${r.category} · ${r.goal}</div>
+        <div class="recipe-name">${r.name}</div>
+        <div class="recipe-meta">
+          <span class="rmeta"><i class="bi bi-clock"></i>${r.time}</span>
+          <span class="rmeta"><i class="bi bi-fire"></i>${r.cal} kcal</span>
+          <span class="rmeta"><i class="bi bi-people-fill"></i>1 serving</span>
+        </div>
+        <div class="recipe-macros">
+          <span class="macro-chip cal">🔥 ${r.cal}</span>
+          <span class="macro-chip pro">💪 ${r.protein}g</span>
+          <span class="macro-chip carb">⚡ ${r.carbs}g</span>
+          <span class="macro-chip fat">🥑 ${r.fat}g</span>
+        </div>
+        <div class="diff-wrap">${stars}<span class="diff-label">${diffLabel}</span></div>
+      </div>
+    </div>`;
+}
+
+// ════════════════════════════════════════════════════
+// SAVE / BOOKMARK
+// ════════════════════════════════════════════════════
+function toggleSave(e, id) {
+  e.stopPropagation();
+  const idx = savedRecipes.indexOf(id);
+  if (idx === -1) savedRecipes.push(id);
+  else savedRecipes.splice(idx, 1);
+  localStorage.setItem('fitpro_saved_recipes', JSON.stringify(savedRecipes));
+  document.getElementById('savedCount').textContent = savedRecipes.length;
+  document.getElementById('savedBadge').textContent = savedRecipes.length;
+  renderAll();
+}
+
+// ════════════════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════════════════
+function openModal(id) {
+  const r = RECIPES.find(x => x.id === id);
+  if (!r) return;
+  const isSaved  = savedRecipes.includes(r.id);
+  const typeColor = r.type === 'veg' ? 'var(--veg)' : 'var(--nonveg)';
+  const typeLabel = r.type === 'veg' ? '🟢 Vegetarian' : '🔴 Non-Vegetarian';
+
+  const modalHero = document.getElementById('modalHero');
+  const modalPhoto = RECIPE_PHOTOS[r.id] || '';
+  modalHero.style.background = r.color;
+  if (modalPhoto) {
+    modalHero.innerHTML = `
+      <img src="${modalPhoto}" alt="${r.name}" loading="lazy"
+           style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s;"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+      <span style="display:none;font-size:6rem;position:relative;z-index:1;">${r.emoji}</span>`;
+  } else {
+    modalHero.innerHTML = `<span style="font-size:6rem;position:relative;z-index:1;">${r.emoji}</span>`;
+  }
+
+  document.getElementById('modalBody').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+      <div>
+        <div style="font-size:.72rem;color:${typeColor};font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;">${typeLabel} · ${r.category}</div>
+        <div class="modal-title">${r.name}</div>
+      </div>
+      <button onclick="toggleSave(event,${r.id})" style="background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:8px 14px;color:${isSaved?'#fb7185':'var(--muted)'};font-size:.82rem;cursor:pointer;">
+        <i class="bi ${isSaved?'bi-bookmark-fill':'bi-bookmark'}"></i> ${isSaved?'Saved':'Save'}
+      </button>
+    </div>
+    <div class="modal-desc">${r.desc}</div>
+
+    <!-- Macros -->
+    <div class="modal-macros">
+      <div class="m-macro"><div class="m-macro-num" style="color:var(--accent)">${r.cal}</div><div class="m-macro-lbl">Calories</div></div>
+      <div class="m-macro"><div class="m-macro-num" style="color:#60a5fa">${r.protein}g</div><div class="m-macro-lbl">Protein</div></div>
+      <div class="m-macro"><div class="m-macro-num" style="color:#f59e0b">${r.carbs}g</div><div class="m-macro-lbl">Carbs</div></div>
+      <div class="m-macro"><div class="m-macro-num" style="color:#c084fc">${r.fat}g</div><div class="m-macro-lbl">Fat</div></div>
+      <div class="m-macro"><div class="m-macro-num" style="color:var(--veg)">${r.time}</div><div class="m-macro-lbl">Cook Time</div></div>
+      <div class="m-macro"><div class="m-macro-num" style="color:var(--gold)">${['','Easy','Med','Hard'][r.diff]}</div><div class="m-macro-lbl">Difficulty</div></div>
+    </div>
+
+    <!-- Ingredients -->
+    <div class="ingredients-title"><i class="bi bi-bag-fill" style="color:var(--accent)"></i> Ingredients</div>
+    <div style="margin-bottom:20px;">
+      ${r.ingredients.map(ing => `
+        <div class="ingredient-item">
+          <div class="ing-dot"></div>
+          <span>${ing}</span>
+        </div>`).join('')}
+    </div>
+
+    <!-- Steps -->
+    <div class="steps-title"><i class="bi bi-list-ol" style="color:var(--accent)"></i> Instructions</div>
+    <div>
+      ${r.steps.map((step,i) => `
+        <div class="step-item">
+          <div class="step-num-badge">${i+1}</div>
+          <div>${step}</div>
+        </div>`).join('')}
+    </div>
+
+    <!-- Goal tag -->
+    <div style="margin-top:18px;padding:10px 14px;background:var(--accent-glow);border:1px solid rgba(198,241,53,.2);border-radius:10px;font-size:.82rem;">
+      <strong style="color:var(--accent)">🎯 Best For:</strong>
+      <span style="color:var(--muted);margin-left:6px;">${r.goal}</span>
+    </div>`;
+
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/theme.js"></script>
+</body>
+</html>

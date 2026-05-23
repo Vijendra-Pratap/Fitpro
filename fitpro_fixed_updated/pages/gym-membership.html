@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FitPro – Gym Membership</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <style>
+    body{background:var(--bg);color:var(--text);display:flex;min-height:100vh;}
+    .sidebar{width:240px;height:100vh;overflow-y:auto;background:#0f0f0f;border-right:1px solid #1e1e1e;position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;}
+    .nav-group{padding:16px 12px 5px;font-size:.62rem;text-transform:uppercase;letter-spacing:1.2px;color:#555;}
+    .nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:#777;text-decoration:none;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;}
+    .nav-a:hover{color:#eee;background:rgba(255,255,255,.06);}
+    .nav-a.active{color:var(--accent);background:rgba(198,241,53,.1);}
+    .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid #1e1e1e;}
+    .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1a1a1a;border-radius:10px;}
+    .user-av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+    .main{margin-left:240px;flex:1;padding:32px;}
+    .page-title{font-size:1.8rem;font-weight:800;margin-bottom:4px;}.page-title span{color:var(--accent);}
+    .page-sub{color:var(--muted);font-size:.88rem;margin-bottom:28px;}
+    .fitcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:18px;}
+    .card-title{font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+    /* Plan cards */
+    .plans-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-bottom:28px;}
+    .plan-card{background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:24px;position:relative;transition:.2s;cursor:pointer;}
+    .plan-card:hover{transform:translateY(-4px);border-color:var(--border2);}
+    .plan-card.popular{border-color:var(--accent);}
+    .plan-card.selected{border-color:var(--accent);background:rgba(198,241,53,.06);}
+    .popular-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#000;padding:3px 14px;border-radius:20px;font-size:.72rem;font-weight:800;white-space:nowrap;}
+    .plan-name{font-size:1.1rem;font-weight:800;margin-bottom:6px;}
+    .plan-price{font-size:2rem;font-weight:900;color:var(--accent);line-height:1;}
+    .plan-period{font-size:.76rem;color:var(--muted);}
+    .plan-features{list-style:none;padding:0;margin:14px 0;font-size:.82rem;}
+    .plan-features li{padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+    .plan-features li:last-child{border:none;}
+    .plan-features .yes{color:#4ade80;}
+    .plan-features .no{color:#666;text-decoration:line-through;}
+    .plan-btn{width:100%;background:var(--accent);border:none;border-radius:10px;padding:11px;color:#000;font-weight:700;font-size:.88rem;cursor:pointer;margin-top:10px;transition:.2s;}
+    .plan-btn:hover{filter:brightness(1.1);}
+    .plan-btn.outline{background:none;border:1.5px solid var(--border2);color:var(--muted);}
+    /* Current plan banner */
+    .active-plan{background:linear-gradient(135deg,#0a1a00,#141f00);border:1px solid rgba(198,241,53,.2);border-radius:16px;padding:22px;margin-bottom:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+    .active-plan-icon{font-size:2.4rem;}
+    /* Equipment status */
+    .equip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+    .equip-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;font-size:.82rem;}
+    .equip-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+    .dot-green{background:#4ade80;}
+    .dot-yellow{background:#fbbf24;}
+    .dot-red{background:#f87171;}
+    /* Class schedule */
+    .class-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:14px;}
+    .class-time{background:var(--card2);border-radius:8px;padding:8px 12px;text-align:center;flex-shrink:0;}
+    .class-time-val{font-size:.9rem;font-weight:800;color:var(--accent);}
+    .class-time-day{font-size:.65rem;color:var(--muted);}
+    .class-name{font-weight:700;font-size:.88rem;}
+    .class-trainer{font-size:.74rem;color:var(--muted);}
+    .class-spots{font-size:.72rem;margin-left:auto;flex-shrink:0;}
+    .spots-ok{color:#4ade80;}
+    .spots-few{color:#fbbf24;}
+    .spots-full{color:#f87171;}
+    .btn-book{background:var(--accent);border:none;border-radius:8px;padding:7px 16px;color:#000;font-size:.76rem;font-weight:700;cursor:pointer;margin-left:10px;}
+    ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo-wrap"><div class="logo-box">⚡</div><div class="logo-txt">Fit<span>Pro</span></div></div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div><div style="font-size:.82rem;font-weight:600;" id="userName">User</div><div style="font-size:.7rem;color:#555;">Member</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="page-title">🏢 Gym <span>Membership</span></div>
+  <div class="page-sub">Choose your plan, check equipment availability and book fitness classes</div>
+
+  <!-- Current Plan -->
+  <div class="active-plan" id="activePlanBanner">
+    <div class="active-plan-icon">🎫</div>
+    <div>
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:3px;">YOUR CURRENT PLAN</div>
+      <div style="font-size:1.2rem;font-weight:800;" id="activePlanName">No active plan</div>
+      <div style="font-size:.8rem;color:var(--muted);" id="activePlanExpiry">Subscribe below to get started</div>
+    </div>
+    <div style="margin-left:auto;" id="activePlanBadge"></div>
+  </div>
+
+  <!-- Plans -->
+  <div style="font-size:1rem;font-weight:700;margin-bottom:16px;">💳 Choose Your Plan</div>
+  <div class="plans-grid">
+    <!-- Basic -->
+    <div class="plan-card" id="plan-basic">
+      <div class="plan-name">Basic</div>
+      <div class="plan-price">₹499<span class="plan-period">/month</span></div>
+      <ul class="plan-features">
+        <li><span class="yes">✓</span> Gym Floor Access</li>
+        <li><span class="yes">✓</span> Locker Room</li>
+        <li><span class="yes">✓</span> Basic Equipment</li>
+        <li><span class="no">✗</span> Group Classes</li>
+        <li><span class="no">✗</span> Personal Trainer</li>
+        <li><span class="no">✗</span> Pool / Sauna</li>
+      </ul>
+      <button class="plan-btn outline" onclick="subscribe('Basic','₹499/month')">Get Basic</button>
+    </div>
+    <!-- Standard (popular) -->
+    <div class="plan-card popular" id="plan-standard">
+      <div class="popular-badge">⭐ Most Popular</div>
+      <div class="plan-name">Standard</div>
+      <div class="plan-price">₹999<span class="plan-period">/month</span></div>
+      <ul class="plan-features">
+        <li><span class="yes">✓</span> Gym Floor Access</li>
+        <li><span class="yes">✓</span> Locker Room</li>
+        <li><span class="yes">✓</span> All Equipment</li>
+        <li><span class="yes">✓</span> Group Classes (5/month)</li>
+        <li><span class="yes">✓</span> 1 PT Session/month</li>
+        <li><span class="no">✗</span> Pool / Sauna</li>
+      </ul>
+      <button class="plan-btn" onclick="subscribe('Standard','₹999/month')">Get Standard</button>
+    </div>
+    <!-- Premium -->
+    <div class="plan-card" id="plan-premium">
+      <div class="plan-name">Premium</div>
+      <div class="plan-price">₹1,799<span class="plan-period">/month</span></div>
+      <ul class="plan-features">
+        <li><span class="yes">✓</span> Unlimited Gym Access</li>
+        <li><span class="yes">✓</span> All Equipment</li>
+        <li><span class="yes">✓</span> Unlimited Classes</li>
+        <li><span class="yes">✓</span> 4 PT Sessions/month</li>
+        <li><span class="yes">✓</span> Pool & Sauna</li>
+        <li><span class="yes">✓</span> Nutrition Consultation</li>
+      </ul>
+      <button class="plan-btn" onclick="subscribe('Premium','₹1,799/month')">Get Premium</button>
+    </div>
+    <!-- Annual -->
+    <div class="plan-card" id="plan-annual">
+      <div class="plan-name">Annual 🎉</div>
+      <div class="plan-price">₹7,999<span class="plan-period">/year</span></div>
+      <div style="font-size:.72rem;color:#4ade80;margin-top:4px;">Save ₹3,989 vs monthly!</div>
+      <ul class="plan-features">
+        <li><span class="yes">✓</span> Everything in Premium</li>
+        <li><span class="yes">✓</span> Free Gym Kit (t-shirt)</li>
+        <li><span class="yes">✓</span> Freeze up to 2 months</li>
+        <li><span class="yes">✓</span> Guest passes (4/year)</li>
+        <li><span class="yes">✓</span> Priority class booking</li>
+        <li><span class="yes">✓</span> Free Body Assessment</li>
+      </ul>
+      <button class="plan-btn" onclick="subscribe('Annual','₹7,999/year')">Get Annual</button>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <!-- Equipment Status -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-tools" style="color:var(--accent)"></i> Equipment Availability
+          <button onclick="refreshEquip()" style="margin-left:auto;background:none;border:1px solid var(--border2);color:var(--muted);border-radius:6px;padding:3px 10px;font-size:.72rem;cursor:pointer;"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+        </div>
+        <div class="equip-grid" id="equipGrid"></div>
+        <div style="display:flex;gap:16px;margin-top:12px;font-size:.72rem;color:var(--muted);">
+          <span><span style="color:#4ade80">●</span> Available</span>
+          <span><span style="color:#fbbf24">●</span> Busy</span>
+          <span><span style="color:#f87171">●</span> In Use / Maintenance</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <!-- Class Schedule -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-calendar-week-fill" style="color:var(--accent)"></i> Class Schedule</div>
+        <div id="classList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const EQUIP = [
+  {name:'Treadmill 1',status:0},{name:'Treadmill 2',status:1},{name:'Treadmill 3',status:2},
+  {name:'Elliptical 1',status:0},{name:'Elliptical 2',status:0},
+  {name:'Bench Press',status:1},{name:'Squat Rack 1',status:2},{name:'Squat Rack 2',status:0},
+  {name:'Leg Press',status:0},{name:'Cable Machine',status:1},
+  {name:'Dumbbells',status:0},{name:'Lat Pulldown',status:2},
+  {name:'Rowing Machine',status:0},{name:'Spin Bike 1',status:1},{name:'Spin Bike 2',status:0},
+  {name:'Swimming Pool',status:0},
+];
+
+const CLASSES = [
+  {name:'Morning Yoga',trainer:'Priya S.',time:'6:00 AM',day:'Mon/Wed/Fri',spots:12,total:15},
+  {name:'HIIT Blast',trainer:'Rohan K.',time:'7:00 AM',day:'Tue/Thu/Sat',spots:3,total:12},
+  {name:'Zumba Dance',trainer:'Divya M.',time:'9:00 AM',day:'Mon/Wed/Sat',spots:8,total:20},
+  {name:'Pilates Core',trainer:'Ananya R.',time:'10:30 AM',day:'Tue/Thu',spots:0,total:10},
+  {name:'Spin Cycling',trainer:'Arjun P.',time:'6:00 PM',day:'Daily',spots:5,total:15},
+  {name:'Kickboxing',trainer:'Vikram S.',time:'7:00 PM',day:'Mon/Wed/Fri',spots:2,total:10},
+  {name:'Stretching & Flex',trainer:'Meera T.',time:'8:00 PM',day:'Daily',spots:10,total:12},
+];
+
+window.addEventListener('DOMContentLoaded', () => {
+  const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+  if(user.name){ document.getElementById('userName').textContent = user.name; document.getElementById('userAv').textContent = user.name[0].toUpperCase(); }
+  loadActivePlan();
+  renderEquip();
+  renderClasses();
+});
+
+function loadActivePlan(){
+  const plan = JSON.parse(localStorage.getItem('fitpro_membership') || 'null');
+  if(plan){
+    document.getElementById('activePlanName').textContent  = plan.name + ' Plan';
+    document.getElementById('activePlanExpiry').textContent = 'Subscribed on ' + plan.date + ' · ' + plan.price;
+    document.getElementById('activePlanBadge').innerHTML = `<span style="background:var(--accent);color:#000;padding:5px 14px;border-radius:20px;font-size:.78rem;font-weight:700;">✓ ACTIVE</span>`;
+    document.getElementById('plan-'+plan.name.toLowerCase())?.classList.add('selected');
+  }
+}
+
+function subscribe(name, price){
+  const plan = { name, price, date: new Date().toLocaleDateString('en-IN') };
+  localStorage.setItem('fitpro_membership', JSON.stringify(plan));
+  loadActivePlan();
+  alert(`🎉 Subscribed to ${name} plan (${price})!\n\nIn a real app this would go to a payment gateway.`);
+}
+
+function renderEquip(){
+  const labels = ['Available','Busy','In Use'];
+  const dots   = ['dot-green','dot-yellow','dot-red'];
+  // Randomise a bit each refresh
+  document.getElementById('equipGrid').innerHTML = EQUIP.map(e => {
+    const s = Math.random() > 0.7 ? Math.floor(Math.random()*3) : e.status;
+    return `<div class="equip-item"><div class="equip-dot ${dots[s]}"></div><div>${e.name}<div style="font-size:.65rem;color:var(--muted)">${labels[s]}</div></div></div>`;
+  }).join('');
+}
+
+function refreshEquip(){ renderEquip(); }
+
+function renderClasses(){
+  document.getElementById('classList').innerHTML = CLASSES.map(c => {
+    const pct   = c.spots / c.total * 100;
+    const cls   = c.spots === 0 ? 'spots-full' : c.spots <= 3 ? 'spots-few' : 'spots-ok';
+    const label = c.spots === 0 ? 'Full' : c.spots + ' spots left';
+    return `<div class="class-card">
+      <div class="class-time"><div class="class-time-val">${c.time}</div><div class="class-time-day">${c.day}</div></div>
+      <div><div class="class-name">${c.name}</div><div class="class-trainer">👤 ${c.trainer}</div></div>
+      <div style="margin-left:auto;text-align:right;">
+        <div class="class-spots ${cls}">${label}</div>
+        ${c.spots > 0 ? `<button class="btn-book" onclick="bookClass('${c.name}')">Book</button>` : `<span style="font-size:.72rem;color:#f87171;">Waitlist</span>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function bookClass(name){
+  alert(`✅ Booked: ${name}\n\nYou'll receive a confirmation in the app. See you there!`);
+}
+</script>
+<script src="../js/theme.js"></script>
+</body>
+</html>

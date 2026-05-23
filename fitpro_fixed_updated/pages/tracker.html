@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FitPro – Progress Tracker</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── ALL CSS VARS INLINED (no external fitpro-global.css needed) ── */
+    :root,[data-theme="dark"]{
+      --bg:#080808; --surface:#111; --card:#171717; --card2:#1d1d1d;
+      --border:#252525; --border2:#2e2e2e;
+      --accent:#c6f135; --accent2:#a8d424; --accent-glow:rgba(198,241,53,.13);
+      --text:#efefef; --text2:#b0b0b0; --muted:#666; --muted2:#444;
+      --danger:#f87171; --success:#4ade80; --info:#60a5fa; --warn:#fbbf24;
+    }
+    [data-theme="light"]{
+      --bg:#f2f5ee; --surface:#fff; --card:#fff; --card2:#f0f4ea;
+      --border:#dde5d4; --border2:#cdd7c4;
+      --accent:#6a9a00; --accent2:#547a00; --accent-glow:rgba(90,140,0,.1);
+      --text:#1a1a1a; --text2:#444; --muted:#888; --muted2:#aaa;
+      --danger:#dc2626; --success:#15803d; --info:#2563eb; --warn:#d97706;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html,body{background:var(--bg) !important;color:var(--text) !important;}
+    body{font-family:'DM Sans',sans-serif;display:flex;min-height:100vh;background:var(--bg) !important;}
+    /* Override ALL Bootstrap background/color */
+    .row,.col-lg-5,.col-lg-7,[class*="col-"]{background:transparent !important;color:var(--text) !important;}
+
+    /* ── SIDEBAR ── */
+    .sidebar{width:240px;height:100vh;overflow-y:auto;background:#0a0a0a !important;border-right:1px solid #1e1e1e;position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;}
+    .logo-wrap{padding:20px 18px;border-bottom:1px solid #1e1e1e;display:flex;align-items:center;gap:10px;}
+    .logo-icon{width:34px;height:34px;background:#c6f135;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;color:#000;font-weight:900;}
+    .logo-text{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:#efefef;}
+    .logo-text span{color:#c6f135;}
+    .nav-group{padding:16px 12px 5px;font-size:.62rem;text-transform:uppercase;letter-spacing:1.2px;color:#555;}
+    .nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:#777 !important;text-decoration:none !important;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;}
+    .nav-a:hover{color:#eee !important;background:rgba(255,255,255,.06) !important;}
+    .nav-a.active{color:#c6f135 !important;background:rgba(198,241,53,.1) !important;font-weight:600;}
+    .nav-a i{width:16px;font-size:.9rem;}
+    .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid #1e1e1e;}
+    .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#1a1a1a;border-radius:10px;}
+    .user-av{width:32px;height:32px;border-radius:50%;background:#c6f135;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+
+    /* ── MAIN ── */
+    .main{margin-left:240px;flex:1;padding:32px;background:var(--bg) !important;}
+    .page-title{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:4px;color:var(--text);}
+    .page-title span{color:var(--accent);}
+    .page-sub{color:var(--muted);font-size:.88rem;margin-bottom:28px;}
+
+    /* ── STAT BOXES ── */
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:24px;}
+    .stat-box{background:var(--card) !important;border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center;}
+    .stat-val{font-family:'DM Sans',sans-serif;font-size:1.8rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;}
+    .stat-lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:4px;}
+    .stat-change{font-size:.76rem;margin-top:4px;}
+    .pos{color:var(--success);}.neg{color:var(--danger);}
+
+    /* ── CARDS ── */
+    .fitcard{background:var(--card) !important;border:1px solid var(--border) !important;border-radius:16px;padding:22px;margin-bottom:18px;}
+    .card-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;color:var(--text);}
+
+    /* ── LOG FORM ── */
+    .log-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:14px;}
+    .log-field label{font-size:.76rem;color:var(--muted);margin-bottom:4px;display:block;}
+    .log-field input{width:100%;background:var(--surface) !important;border:1px solid var(--border2) !important;border-radius:8px;padding:9px 12px;color:var(--text) !important;font-size:.86rem;outline:none;transition:.2s;font-family:'DM Sans',sans-serif;}
+    .log-field input:focus{border-color:var(--accent) !important;box-shadow:0 0 0 3px var(--accent-glow) !important;}
+    .log-field input::placeholder{color:var(--muted);}
+    .btn-log{background:var(--accent);border:none;border-radius:10px;padding:11px 28px;color:#000;font-weight:700;font-size:.88rem;cursor:pointer;transition:.2s;font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:7px;}
+    .btn-log:hover{background:var(--accent2);}
+
+    /* ── TWO COLUMN GRID (replaces Bootstrap .row) ── */
+    .two-col{display:grid;grid-template-columns:5fr 7fr;gap:18px;align-items:start;}
+    @media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+
+    /* ── WEIGHT CHART ── */
+    .chart-wrap{height:150px;display:flex;align-items:flex-end;gap:6px;padding:10px 0 0;}
+    .bar-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px;}
+    .bar{background:var(--accent);border-radius:4px 4px 0 0;width:100%;transition:height .6s ease;}
+    .bar-lbl{font-size:.62rem;color:var(--muted);white-space:nowrap;}
+    .bar-val{font-size:.68rem;font-weight:700;color:var(--accent);}
+
+    /* ── HISTORY TABLE ── */
+    .history-table{width:100%;border-collapse:collapse;font-size:.82rem;color:var(--text) !important;}
+    .history-table th{color:#666;font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;background:transparent !important;}
+    .history-table td{padding:10px;border-bottom:1px solid var(--border);background:transparent !important;color:var(--text) !important;}
+    .history-table tr:last-child td{border:none;}
+    .history-table tr:hover td{background:var(--card2) !important;}
+
+    /* ── MEASUREMENTS ── */
+    .meas-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+    .meas-row:last-child{border:none;}
+    .meas-name{font-size:.84rem;color:var(--text);}
+    .meas-val{font-size:.9rem;font-weight:700;color:var(--accent);}
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+    /* ── TOAST ── */
+    .toast-pop{position:fixed;bottom:28px;right:28px;background:#c6f135;color:#000;padding:10px 20px;border-radius:10px;font-size:.84rem;font-weight:700;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;}
+
+    /* ── THEME BTN ── */
+    #themeToggleBtn{position:fixed;bottom:24px;right:24px;z-index:9999;width:46px;height:46px;border-radius:50%;background:#c6f135;border:none;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,.4);transition:transform .25s;}
+    #themeToggleBtn:hover{transform:scale(1.12) rotate(15deg);}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-box">⚡</div>
+    <div class="logo-txt">Fit<span>Pro</span></div>
+  </div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a active" href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div>
+        <div style="font-size:.82rem;font-weight:600;color:#efefef;" id="userName">User</div>
+        <div style="font-size:.7rem;color:#555;">Member</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══════════════════════════════════════════ -->
+<div class="main">
+  <div class="page-title">📊 Progress <span>Tracker</span></div>
+  <div class="page-sub">Log your weight, measurements and workouts — watch your transformation over time</div>
+
+  <!-- Summary Stats -->
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-val" id="curWeight">–</div>
+      <div class="stat-lbl">Current Weight (kg)</div>
+      <div class="stat-change" id="weightChange"></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="totalLogs">0</div>
+      <div class="stat-lbl">Total Logs</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="totalWorkouts">0</div>
+      <div class="stat-lbl">Workouts Logged</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="streakDays">0</div>
+      <div class="stat-lbl">Day Streak 🔥</div>
+    </div>
+  </div>
+
+  <!-- Two-column layout -->
+  <div class="two-col">
+
+    <!-- LEFT COLUMN -->
+    <div>
+      <!-- Log Entry Form -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-pencil-square" style="color:#c6f135"></i>Log Today's Progress</div>
+        <div class="log-grid">
+          <div class="log-field"><label>Weight (kg)</label><input type="number" id="inWeight" placeholder="e.g. 72.5" step="0.1"/></div>
+          <div class="log-field"><label>Body Fat %</label><input type="number" id="inFat" placeholder="e.g. 18" step="0.1"/></div>
+          <div class="log-field"><label>Chest (cm)</label><input type="number" id="inChest" placeholder="e.g. 95"/></div>
+          <div class="log-field"><label>Waist (cm)</label><input type="number" id="inWaist" placeholder="e.g. 80"/></div>
+          <div class="log-field"><label>Hips (cm)</label><input type="number" id="inHips" placeholder="e.g. 95"/></div>
+          <div class="log-field"><label>Arms (cm)</label><input type="number" id="inArms" placeholder="e.g. 35"/></div>
+          <div class="log-field"><label>Thighs (cm)</label><input type="number" id="inThighs" placeholder="e.g. 55"/></div>
+          <div class="log-field"><label>Workouts Today</label><input type="number" id="inWorkouts" placeholder="e.g. 1" min="0" max="10"/></div>
+        </div>
+        <div class="log-field" style="margin-bottom:16px;">
+          <label>Notes</label>
+          <input type="text" id="inNotes" placeholder="How are you feeling today?"/>
+        </div>
+        <button class="btn-log" onclick="logProgress()"><i class="bi bi-plus-circle"></i>Save Entry</button>
+      </div>
+
+      <!-- Latest Measurements -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-rulers" style="color:#c6f135"></i>Latest Measurements</div>
+        <div id="measDisplay">
+          <div style="color:#666;font-size:.84rem;padding:10px 0;">No measurements logged yet. Add your first entry above!</div>
+        </div>
+      </div>
+
+      <!-- BMI Calculator -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-calculator" style="color:#60a5fa"></i>Quick BMI Calculator</div>
+        <div class="log-grid" style="margin-bottom:12px;">
+          <div class="log-field"><label>Weight (kg)</label><input type="number" id="bmiW" placeholder="70"/></div>
+          <div class="log-field"><label>Height (cm)</label><input type="number" id="bmiH" placeholder="175"/></div>
+        </div>
+        <button onclick="calcBMI()" style="background:#1d1d1d;border:1px solid #2e2e2e;color:#efefef;border-radius:9px;padding:9px 20px;font-size:.82rem;cursor:pointer;font-family:'DM Sans',sans-serif;margin-bottom:12px;display:flex;align-items:center;gap:6px;"><i class="bi bi-calculator"></i>Calculate</button>
+        <div id="bmiResult" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;">
+          <div id="bmiNum" style="font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:#c6f135;"></div>
+          <div id="bmiCat" style="font-size:.84rem;color:#efefef;margin-top:4px;font-weight:600;"></div>
+          <div id="bmiTip" style="font-size:.76rem;color:#666;margin-top:4px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div>
+      <!-- Weight Chart -->
+      <div class="fitcard">
+        <div class="card-title">
+          <i class="bi bi-graph-up" style="color:#c6f135"></i>Weight History
+          <span style="font-size:.72rem;color:#666;margin-left:auto;font-weight:400;">Last 8 entries</span>
+        </div>
+        <div id="weightChart">
+          <div style="color:#666;font-size:.84rem;padding:20px 0;">Log at least 2 entries to see your weight chart here.</div>
+        </div>
+      </div>
+
+      <!-- Streak Calendar -->
+      <div class="fitcard">
+        <div class="card-title"><i class="bi bi-calendar-check" style="color:#fbbf24"></i>Activity This Month</div>
+        <div id="calendarGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;"></div>
+        <div style="display:flex;gap:12px;margin-top:10px;font-size:.7rem;color:#666;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:#c6f135;border-radius:3px;margin-right:4px;"></span>Logged</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#252525;border-radius:3px;margin-right:4px;"></span>No log</span>
+        </div>
+      </div>
+
+      <!-- Log History Table -->
+      <div class="fitcard">
+        <div class="card-title">
+          <i class="bi bi-clock-history" style="color:#c6f135"></i>Log History
+          <button onclick="clearHistory()" style="margin-left:auto;background:none;border:1px solid #2e2e2e;color:#666;border-radius:6px;padding:3px 10px;font-size:.72rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.18s;" onmouseover="this.style.color='#f87171';this.style.borderColor='rgba(248,113,113,.4)'" onmouseout="this.style.color='#666';this.style.borderColor='#2e2e2e'">Clear All</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="history-table" id="historyTable">
+            <thead><tr><th>Date</th><th>Weight</th><th>BF%</th><th>Waist</th><th>Workouts</th><th>Notes</th></tr></thead>
+            <tbody id="historyBody">
+              <tr><td colspan="6" style="color:#666;text-align:center;padding:20px;">No entries yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-pop" id="toastPop"></div>
+
+<script>
+const STORE_KEY = 'fitpro_progress';
+
+// Apply saved theme immediately
+(function(){var t=localStorage.getItem('fitpro_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();
+
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+    if (user.name) {
+      document.getElementById('userName').textContent = user.name;
+      document.getElementById('userAv').textContent   = user.name[0].toUpperCase();
+    }
+  } catch(e) {}
+  renderAll();
+  renderCalendar();
+  buildThemeBtn();
+});
+
+function logProgress() {
+  const entry = {
+    date:     new Date().toLocaleDateString('en-IN'),
+    weight:   parseFloat(document.getElementById('inWeight').value)   || null,
+    fat:      parseFloat(document.getElementById('inFat').value)      || null,
+    chest:    parseFloat(document.getElementById('inChest').value)    || null,
+    waist:    parseFloat(document.getElementById('inWaist').value)    || null,
+    hips:     parseFloat(document.getElementById('inHips').value)     || null,
+    arms:     parseFloat(document.getElementById('inArms').value)     || null,
+    thighs:   parseFloat(document.getElementById('inThighs').value)   || null,
+    workouts: parseInt(document.getElementById('inWorkouts').value)   || 0,
+    notes:    document.getElementById('inNotes').value.trim()         || '',
+    ts:       Date.now(),
+  };
+  if (!entry.weight && !entry.waist && !entry.chest) {
+    showToast('⚠️ Enter at least weight or a measurement', 'warn'); return;
+  }
+  const logs = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+  logs.unshift(entry);
+  localStorage.setItem(STORE_KEY, JSON.stringify(logs));
+  ['inWeight','inFat','inChest','inWaist','inHips','inArms','inThighs','inWorkouts','inNotes']
+    .forEach(id => document.getElementById(id).value = '');
+  renderAll();
+  renderCalendar();
+  showToast('✅ Progress logged successfully!');
+}
+
+function renderAll() {
+  const logs  = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+  const wLogs = logs.filter(l => l.weight);
+
+  // Stats
+  document.getElementById('curWeight').textContent = wLogs.length ? wLogs[0].weight + ' kg' : '–';
+  if (wLogs.length >= 2) {
+    const diff = (wLogs[0].weight - wLogs[wLogs.length-1].weight).toFixed(1);
+    const cl   = parseFloat(diff) < 0 ? 'pos' : parseFloat(diff) > 0 ? 'neg' : '';
+    document.getElementById('weightChange').innerHTML =
+      `<span class="${cl}">${diff > 0 ? '+' : ''}${diff} kg total</span>`;
+  }
+  document.getElementById('totalLogs').textContent      = logs.length;
+  document.getElementById('totalWorkouts').textContent  = logs.reduce((a,l) => a + (l.workouts||0), 0);
+
+  // Streak
+  let streak = 0;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const days  = [...new Set(logs.map(l => new Date(l.ts).toDateString()))];
+  for (let i = 0; i < days.length; i++) {
+    const d = new Date(days[i]); d.setHours(0,0,0,0);
+    if (Math.round((today - d) / 86400000) === i) streak++; else break;
+  }
+  document.getElementById('streakDays').textContent = streak;
+
+  // Chart
+  renderChart(wLogs.slice(0,8).reverse());
+
+  // Measurements
+  const latest = logs[0];
+  if (latest) {
+    const fields = [
+      {k:'chest', lbl:'Chest',    icon:'🫁'           },
+      {k:'waist', lbl:'Waist',    icon:'📏'           },
+      {k:'hips',  lbl:'Hips',     icon:'⬜'           },
+      {k:'arms',  lbl:'Arms',     icon:'💪'           },
+      {k:'thighs',lbl:'Thighs',   icon:'🦵'           },
+      {k:'fat',   lbl:'Body Fat', icon:'📊', unit:'%' },
+    ];
+    const rows = fields.filter(f => latest[f.k]).map(f => `
+      <div class="meas-row">
+        <div class="meas-name">${f.icon} ${f.lbl}</div>
+        <div class="meas-val">${latest[f.k]} ${f.unit||'cm'}</div>
+      </div>`).join('');
+    document.getElementById('measDisplay').innerHTML = rows ||
+      '<div style="color:#666;font-size:.84rem;">No measurements in latest entry.</div>';
+  }
+
+  // History table
+  document.getElementById('historyBody').innerHTML = logs.length
+    ? logs.map(l => `
+        <tr>
+          <td>${l.date}</td>
+          <td>${l.weight ? l.weight+' kg' : '–'}</td>
+          <td>${l.fat    ? l.fat+'%'      : '–'}</td>
+          <td>${l.waist  ? l.waist+' cm'  : '–'}</td>
+          <td>${l.workouts || 0}</td>
+          <td style="color:#666;font-size:.78rem;">${l.notes || '–'}</td>
+        </tr>`).join('')
+    : '<tr><td colspan="6" style="color:#666;text-align:center;padding:20px;">No entries yet</td></tr>';
+}
+
+function renderChart(wLogs) {
+  const el = document.getElementById('weightChart');
+  if (wLogs.length < 2) {
+    el.innerHTML = '<div style="color:#666;font-size:.84rem;padding:20px 0;">Log at least 2 entries to see your weight chart.</div>';
+    return;
+  }
+  const vals  = wLogs.map(l => l.weight);
+  const minV  = Math.min(...vals) - 1;
+  const maxV  = Math.max(...vals) + 1;
+  const range = maxV - minV || 1;
+  const maxH  = 120;
+  el.innerHTML = `<div style="display:flex;align-items:flex-end;gap:6px;width:100%;height:${maxH+24}px;padding-top:10px;">` +
+    wLogs.map(l => {
+      const h = Math.max(8, ((l.weight - minV) / range) * maxH);
+      const d = l.date.split('/').slice(0,2).join('/');
+      return `<div class="bar-col">
+        <div class="bar-val">${l.weight}</div>
+        <div class="bar" style="height:${h}px;"></div>
+        <div class="bar-lbl">${d}</div>
+      </div>`;
+    }).join('') + '</div>';
+}
+
+function renderCalendar() {
+  const logs  = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+  const dates = new Set(logs.map(l => new Date(l.ts).toDateString()));
+  const today = new Date();
+  const yr    = today.getFullYear();
+  const mo    = today.getMonth();
+  const days  = new Date(yr, mo+1, 0).getDate();
+  const first = new Date(yr, mo, 1).getDay();
+  const el    = document.getElementById('calendarGrid');
+  const dows  = ['S','M','T','W','T','F','S'];
+  let html    = dows.map(d => `<div style="font-size:.62rem;color:#555;text-align:center;padding:2px 0;">${d}</div>`).join('');
+  for (let i = 0; i < first; i++) html += '<div></div>';
+  for (let d = 1; d <= days; d++) {
+    const dt  = new Date(yr, mo, d);
+    const has = dates.has(dt.toDateString());
+    const isT = d === today.getDate();
+    html += `<div style="
+      height:22px;border-radius:4px;
+      background:${has?'#c6f135':isT?'#252525':'#1a1a1a'};
+      border:${isT?'1px solid #c6f135':'1px solid transparent'};
+      font-size:.62rem;color:${has?'#000':isT?'#c6f135':'#444'};
+      display:flex;align-items:center;justify-content:center;
+      font-weight:${isT||has?'700':'400'};
+    ">${d}</div>`;
+  }
+  el.innerHTML = html;
+}
+
+function calcBMI() {
+  const w = parseFloat(document.getElementById('bmiW').value);
+  const h = parseFloat(document.getElementById('bmiH').value) / 100;
+  if (!w || !h) { showToast('⚠️ Enter weight and height', 'warn'); return; }
+  const bmi = (w / (h*h)).toFixed(1);
+  let cat, tip, col;
+  if (bmi < 18.5) { cat='Underweight'; tip='Consider increasing calorie intake.'; col='#60a5fa'; }
+  else if (bmi < 25) { cat='Normal Weight ✓'; tip='Great job maintaining a healthy weight!'; col='#4ade80'; }
+  else if (bmi < 30) { cat='Overweight'; tip='Cardio + calorie deficit can help.'; col='#fbbf24'; }
+  else { cat='Obese'; tip='Consider consulting a healthcare provider.'; col='#f87171'; }
+  document.getElementById('bmiNum').textContent   = bmi;
+  document.getElementById('bmiNum').style.color   = col;
+  document.getElementById('bmiCat').textContent   = cat;
+  document.getElementById('bmiCat').style.color   = col;
+  document.getElementById('bmiTip').textContent   = tip;
+  document.getElementById('bmiResult').style.display = 'block';
+}
+
+function clearHistory() {
+  if (!confirm('Clear all progress history? This cannot be undone.')) return;
+  localStorage.removeItem(STORE_KEY);
+  renderAll();
+  renderCalendar();
+  showToast('🗑️ History cleared');
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toastPop');
+  t.textContent = msg;
+  t.style.background = type === 'warn' ? 'var(--warn)' : 'var(--accent)';
+  t.style.color = '#000';
+  t.style.opacity = '1';
+  setTimeout(() => { t.style.opacity = '0'; }, 2800);
+}
+
+function buildThemeBtn() {
+  const btn = document.createElement('button');
+  btn.id = 'themeToggleBtn';
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  btn.innerHTML = cur === 'dark' ? '☀️' : '🌙';
+  btn.title = 'Toggle theme';
+  btn.onclick = () => {
+    const c = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = c === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('fitpro_theme', next);
+    btn.innerHTML = next === 'dark' ? '☀️' : '🌙';
+  };
+  document.body.appendChild(btn);
+}
+</script>
+</body>
+</html>

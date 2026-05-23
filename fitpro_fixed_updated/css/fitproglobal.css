@@ -1,0 +1,193 @@
+/* ═══════════════════════════════════════════════════════
+   fitpro-global.css  — Load FIRST on every page
+   Unified fonts + Dark / Light theme for all pages
+   ═══════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap');
+
+/* Set base font — exclude icon fonts so Bootstrap Icons / emoji render correctly */
+body, p, span, div, a, button, input, select, textarea, label,
+td, th, li, ul, ol, nav, header, footer, section, article, aside,
+.card, .modal, .form-control, .btn {
+  font-family: 'DM Sans', sans-serif;
+}
+/* Icon font classes must never be overridden */
+[class*="bi-"], [class^="bi "], .bi,
+[class*="fa-"], [class^="fa "], .fa, .fas, .far, .fab,
+[class*="icon"], .material-icons {
+  font-family: inherit !important;
+}
+h1,h2,h3,h4,h5,h6,
+.page-title,.card-title,.hero-title,.modal-title,.section-title,
+.preset-name,.recipe-name,.brand-logo,.logo-text,
+.stat-value,.score-big,.hstat-num,.bmi-num,.ring-num,
+.mpill-val,.scard-val,.saved-cal,.result-val,.ring-center-num {
+  font-family: 'Syne', sans-serif !important;
+}
+
+
+/* ─── NUMERIC DISPLAY FIX ─── */
+/* Syne's zero looks like 'o' at display sizes — use DM Sans for pure number elements */
+.stat-val, .scard-val, .mpill-val, .ring-num, .bmi-num, .hstat-num,
+.ring-center-num, .result-val, .saved-cal {
+  font-family: 'DM Sans', sans-serif !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── DARK THEME (default) ─── */
+:root,[data-theme="dark"] {
+  --bg:#080808; --surface:#111; --card:#171717; --card2:#1d1d1d;
+  --border:#252525; --border2:#2e2e2e;
+  --accent:#c6f135; --accent2:#a8d424; --accent-glow:rgba(198,241,53,.13);
+  --text:#efefef; --text2:#b0b0b0; --muted:#666; --muted2:#444;
+  --veg:#4ade80; --veg-bg:rgba(74,222,128,.08); --veg-border:rgba(74,222,128,.2);
+  --nonveg:#fb7185; --nonveg-bg:rgba(251,113,133,.08); --nonveg-border:rgba(251,113,133,.2);
+  --danger:#f87171; --success:#4ade80; --info:#60a5fa; --warn:#fbbf24; --gold:#f59e0b;
+  --shadow:rgba(0,0,0,.55);
+  /* aliases for old main.css */
+  --bg-dark:#080808; --bg-card:#171717; --bg-card2:#1d1d1d;
+  --text-main:#efefef; --text-bright:#fff; --border-subtle:#252525;
+  --primary:#c6f135; --primary-dark:#a8d424;
+}
+
+/* ─── LIGHT THEME ─── */
+[data-theme="light"] {
+  --bg:#f2f5ee; --surface:#fff; --card:#fff; --card2:#f0f4ea;
+  --border:#dde5d4; --border2:#cdd7c4;
+  --accent:#6a9a00; --accent2:#547a00; --accent-glow:rgba(90,140,0,.1);
+  --text:#1a1a1a; --text2:#444; --muted:#888; --muted2:#aaa;
+  --veg:#15803d; --veg-bg:rgba(21,128,61,.08); --veg-border:rgba(21,128,61,.25);
+  --nonveg:#dc2626; --nonveg-bg:rgba(220,38,38,.07); --nonveg-border:rgba(220,38,38,.2);
+  --danger:#dc2626; --success:#15803d; --info:#2563eb; --warn:#d97706; --gold:#b45309;
+  --shadow:rgba(0,0,0,.1);
+  /* aliases */
+  --bg-dark:#f2f5ee; --bg-card:#fff; --bg-card2:#f0f4ea;
+  --text-main:#1a1a1a; --text-bright:#111; --border-subtle:#dde5d4;
+  --primary:#6a9a00; --primary-dark:#547a00;
+}
+
+/* ─── BASE ─── */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg)!important; color:var(--text)!important; line-height:1.6; transition:background .3s,color .2s; }
+a { color:var(--accent); text-decoration:none; }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px;}
+
+/* ─── SIDEBAR — full layout (shared across all pages) ─── */
+.sidebar{
+  width:240px; min-height:100vh;
+  background:#0a0a0a!important;
+  border-right:1px solid #1e1e1e!important;
+  position:fixed; top:0; left:0; z-index:200;
+  display:flex; flex-direction:column;
+  transition:transform .3s;
+}
+/* Logo area */
+.logo-wrap{
+  padding:20px 18px; border-bottom:1px solid #1e1e1e;
+  display:flex; align-items:center; gap:10px; flex-shrink:0;
+}
+.logo-box{
+  width:34px; height:34px; background:var(--accent,#c6f135);
+  border-radius:9px; display:flex; align-items:center;
+  justify-content:center; font-size:1rem; font-weight:900;
+  color:#000; flex-shrink:0;
+}
+.logo-txt{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:#efefef;}
+.logo-txt span{color:var(--accent,#c6f135);}
+/* sidebar-brand variant (dashboard) */
+.sidebar-brand{
+  padding:20px 18px; border-bottom:1px solid #1e1e1e;
+  display:flex; align-items:center; gap:10px; flex-shrink:0;
+}
+.sidebar-brand .brand-logo{
+  color:#c6f135!important; font-family:'Syne',sans-serif!important;
+  font-size:1.3rem!important; font-weight:800!important; letter-spacing:1px!important;
+}
+/* Nav groups and links */
+.nav-group,.nav-section-title{
+  padding:14px 14px 4px;
+  font-size:.6rem!important; text-transform:uppercase;
+  letter-spacing:1.4px; color:#555!important; font-weight:600;
+}
+.nav-a,.sidebar-link{
+  display:flex!important; align-items:center!important; gap:11px!important;
+  padding:9px 14px!important; color:#777!important;
+  text-decoration:none!important; font-size:.84rem!important;
+  border-radius:9px!important; margin:1px 8px!important; transition:.18s!important;
+}
+.nav-a i,.sidebar-link i{width:16px; font-size:.9rem;}
+.nav-a:hover,.sidebar-link:hover{color:#eee!important;background:rgba(255,255,255,.06)!important;}
+.nav-a.active,.sidebar-link.active{color:#c6f135!important;background:rgba(198,241,53,.1)!important;}
+/* Footer user chip */
+.sidebar-footer,.sf{
+  margin-top:auto; padding:16px;
+  border-top:1px solid #1e1e1e!important; flex-shrink:0;
+}
+.user-chip,.uc{
+  display:flex!important; align-items:center!important; gap:10px!important;
+  padding:10px 12px!important; background:#1a1a1a!important; border-radius:10px!important;
+}
+.user-av,.uav{
+  width:32px; height:32px; border-radius:50%;
+  background:var(--accent,#c6f135);
+  display:flex; align-items:center; justify-content:center;
+  font-size:.8rem; font-weight:700; color:#000; flex-shrink:0;
+}
+/* Main content offset */
+.main,.main-content{margin-left:240px;}
+/* Responsive */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main,.main-content{margin-left:0;}
+}
+
+/* ─── LIGHT THEME card/input overrides ─── */
+[data-theme="light"] .fitcard,
+[data-theme="light"] .stat-card,
+[data-theme="light"] .recipe-card,
+[data-theme="light"] .preset-card,
+[data-theme="light"] .scard,
+[data-theme="light"] .meal-section,
+[data-theme="light"] .water-card,
+[data-theme="light"] .bmi-card,
+[data-theme="light"] .tab-bar,
+[data-theme="light"] .filter-bar,
+[data-theme="light"] .fitcard {background:var(--card)!important;border-color:var(--border)!important;color:var(--text)!important;}
+[data-theme="light"] .modal-box{background:#fff!important;border-color:var(--border)!important;}
+[data-theme="light"] .modal-overlay{background:rgba(0,0,0,.6)!important;}
+[data-theme="light"] input,[data-theme="light"] select,[data-theme="light"] textarea,
+[data-theme="light"] .form-control,[data-theme="light"] .form-control-custom,
+[data-theme="light"] .search-input,[data-theme="light"] .sname-input,
+[data-theme="light"] .bmi-input,[data-theme="light"] .qty-input {
+  background:var(--surface)!important;color:var(--text)!important;border-color:var(--border2)!important;
+}
+[data-theme="light"] .food-results,.food-result-item{background:var(--surface)!important;}
+[data-theme="light"] .food-result-item:hover{background:var(--card2)!important;}
+[data-theme="light"] .hero{background:linear-gradient(135deg,#e6f0d4,#f4f9e8,#e8f2d8)!important;}
+[data-theme="light"] .section-header{background:var(--bg)!important;}
+
+/* ─── THEME TOGGLE BUTTON ─── */
+#themeToggleBtn {
+  position:fixed; bottom:24px; right:24px; z-index:9999;
+  width:50px; height:50px; border-radius:50%;
+  background:var(--accent); border:none; cursor:pointer;
+  font-size:1.3rem; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 20px rgba(0,0,0,.4);
+  transition:transform .25s,box-shadow .25s!important;
+}
+#themeToggleBtn:hover{transform:scale(1.12) rotate(15deg)!important;box-shadow:0 6px 28px rgba(0,0,0,.5);}
+
+/* ─── SMOOTH TRANSITIONS ─── */
+body,.sidebar,.fitcard,.recipe-card,.modal-box,.nav-a,input,select,.hero,
+.stat-card,.scard,.water-card,.bmi-card,.tab-bar,.filter-bar {
+  transition:background .3s,color .2s,border-color .25s!important;
+}
+.recipe-card:hover,.preset-card:hover,.ing-card:hover{
+  transition:transform .2s,box-shadow .2s,border-color .2s!important;
+}

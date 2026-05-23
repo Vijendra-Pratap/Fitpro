@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<exercises>
+  <exercise id="1"><name>Push-Up</name><muscle>Chest</muscle><equipment>None</equipment><difficulty>Beginner</difficulty><calories_per_set>8</calories_per_set></exercise>
+  <exercise id="2"><name>Pull-Up</name><muscle>Back</muscle><equipment>Pull-up Bar</equipment><difficulty>Intermediate</difficulty><calories_per_set>10</calories_per_set></exercise>
+  <exercise id="3"><name>Squat</name><muscle>Legs</muscle><equipment>None/Barbell</equipment><difficulty>Beginner</difficulty><calories_per_set>12</calories_per_set></exercise>
+  <exercise id="4"><name>Deadlift</name><muscle>Full Body</muscle><equipment>Barbell</equipment><difficulty>Advanced</difficulty><calories_per_set>15</calories_per_set></exercise>
+  <exercise id="5"><name>Plank</name><muscle>Core</muscle><equipment>None</equipment><difficulty>Beginner</difficulty><calories_per_set>4</calories_per_set></exercise>
+  <exercise id="6"><name>Burpee</name><muscle>Cardio</muscle><equipment>None</equipment><difficulty>Intermediate</difficulty><calories_per_set>15</calories_per_set></exercise>
+  <exercise id="7"><name>Bench Press</name><muscle>Chest</muscle><equipment>Barbell</equipment><difficulty>Intermediate</difficulty><calories_per_set>10</calories_per_set></exercise>
+  <exercise id="8"><name>Lateral Raise</name><muscle>Shoulders</muscle><equipment>Dumbbells</equipment><difficulty>Beginner</difficulty><calories_per_set>6</calories_per_set></exercise>
+</exercises>

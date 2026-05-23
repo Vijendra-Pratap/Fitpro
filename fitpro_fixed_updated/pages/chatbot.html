@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FitPro — AI Coach</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <style>
+    /* ── CSS VARIABLES (matches fitproglobal.css) ── */
+    :root, [data-theme="dark"] {
+      --bg:#080808; --surface:#111; --card:#171717; --card2:#1d1d1d;
+      --border:#252525; --border2:#2e2e2e;
+      --accent:#c6f135; --accent2:#a8d424; --accent-glow:rgba(198,241,53,.13);
+      --text:#efefef; --text2:#b0b0b0; --muted:#666; --muted2:#444;
+      --danger:#f87171; --success:#4ade80; --info:#60a5fa; --warn:#fbbf24;
+    }
+    [data-theme="light"] {
+      --bg:#f2f5ee; --surface:#fff; --card:#fff; --card2:#f0f4ea;
+      --border:#dde5d4; --border2:#cdd7c4;
+      --accent:#6a9a00; --accent-glow:rgba(90,140,0,.1);
+      --text:#1a1a1a; --text2:#444; --muted:#888;
+    }
+    *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+    html { overflow-y: auto; } body { height:auto; }
+    body {
+      background:var(--bg);
+      color:var(--text);
+      font-family:'DM Sans',sans-serif;
+      display:flex;
+      min-height:100vh;
+    }
+
+    /* ══════════════════════════════
+       SIDEBAR
+    ══════════════════════════════ */
+    .sidebar {
+      width:240px; height:100vh; overflow-y:auto;
+      background:#0f0f0f !important;
+      border-right:1px solid #1e1e1e !important;
+      position:fixed; top:0; left:0;
+      display:flex; flex-direction:column;
+      z-index:200; flex-shrink:0;
+    }
+    .logo-wrap {
+      padding:24px 20px 20px;
+      border-bottom:1px solid #1e1e1e;
+      display:flex; align-items:center; gap:10px;
+    }
+    .logo-icon {
+      width:36px; height:36px;
+      background:var(--accent); border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.1rem; color:#000; font-weight:900;
+    }
+    .logo-text {
+      font-family:'Syne',sans-serif;
+      font-size:1.15rem; font-weight:800; letter-spacing:.5px;
+      color:#efefef;
+    }
+    .logo-text span { color:var(--accent); }
+    .nav-group {
+      padding:18px 12px 6px;
+      font-size:.62rem; text-transform:uppercase;
+      letter-spacing:1.2px; color:#555; font-weight:600;
+    }
+    .nav-a {
+      display:flex; align-items:center; gap:11px;
+      padding:9px 14px; color:#777 !important;
+      text-decoration:none; font-size:.84rem;
+      border-radius:9px; margin:1px 8px;
+      transition:.18s;
+    }
+    .nav-a:hover { color:#eee !important; background:rgba(255,255,255,.06) !important; }
+    .nav-a.active { color:#c6f135 !important; background:rgba(198,241,53,.1) !important; }
+    .nav-a i { width:16px; font-size:.95rem; }
+    .sidebar-footer {
+      margin-top:auto; padding:16px;
+      border-top:1px solid #1e1e1e;
+    }
+    .user-chip {
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px; background:#1a1a1a; border-radius:10px;
+    }
+    .user-av {
+      width:32px; height:32px; border-radius:50%;
+      background:var(--accent);
+      display:flex; align-items:center; justify-content:center;
+      font-size:.8rem; font-weight:700; color:#000;
+    }
+    .user-name { font-size:.82rem; font-weight:600; color:#efefef; }
+    .user-role { font-size:.7rem; color:#555; }
+
+    /* ══════════════════════════════
+       MAIN LAYOUT
+    ══════════════════════════════ */
+    .main {
+      margin-left:240px;
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      height:100vh;
+      overflow:hidden;
+    }
+
+    /* ── CHAT HEADER ── */
+    .chat-header {
+      padding:14px 28px;
+      border-bottom:1px solid var(--border);
+      background:var(--surface);
+      display:flex; align-items:center; justify-content:space-between;
+      flex-shrink:0;
+    }
+    .header-left { display:flex; align-items:center; gap:14px; }
+    .bot-av {
+      width:44px; height:44px;
+      background:linear-gradient(135deg,#c6f135 0%,#7ab800 100%);
+      border-radius:13px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.3rem;
+      box-shadow:0 4px 16px rgba(198,241,53,.22);
+      flex-shrink:0;
+    }
+    .bot-name {
+      font-family:'Syne',sans-serif;
+      font-size:.98rem; font-weight:800; margin-bottom:2px;
+    }
+    .online-pill {
+      display:inline-flex; align-items:center; gap:5px;
+      font-size:.7rem; color:var(--success);
+      background:rgba(74,222,128,.1);
+      padding:2px 9px; border-radius:20px;
+    }
+    .online-dot {
+      width:6px; height:6px; border-radius:50%;
+      background:var(--success);
+      animation:blink 2s infinite;
+    }
+    @keyframes blink {
+      0%,100%{opacity:1} 50%{opacity:.35}
+    }
+    .header-btns { display:flex; gap:8px; }
+    .hbtn {
+      background:var(--card); border:1px solid var(--border2);
+      color:var(--muted); border-radius:9px;
+      padding:6px 13px; font-size:.77rem;
+      cursor:pointer; font-family:'DM Sans',sans-serif;
+      display:flex; align-items:center; gap:6px;
+      transition:.18s;
+    }
+    .hbtn:hover { border-color:var(--border); color:var(--text2); }
+    .hbtn.red:hover { border-color:var(--danger); color:var(--danger); }
+
+    /* ── MESSAGES SCROLL AREA ── */
+    .msgs {
+      flex:1;
+      overflow-y:auto;
+      padding:28px 28px 12px;
+      display:flex; flex-direction:column;
+      gap:6px;
+    }
+    .msgs::-webkit-scrollbar { width:4px; }
+    .msgs::-webkit-scrollbar-track { background:transparent; }
+    .msgs::-webkit-scrollbar-thumb { background:var(--border2); border-radius:4px; }
+
+    /* ── WELCOME SCREEN ── */
+    .welcome {
+      display:flex; flex-direction:column;
+      align-items:center; text-align:center;
+      padding:20px 10px 10px;
+      animation:fadeUp .5s ease;
+    }
+    .welcome-icon {
+      width:68px; height:68px;
+      background:linear-gradient(135deg,#c6f135,#7ab800);
+      border-radius:20px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.8rem; margin-bottom:18px;
+      box-shadow:0 8px 30px rgba(198,241,53,.28);
+    }
+    .welcome h1 {
+      font-family:'Syne',sans-serif;
+      font-size:1.5rem; font-weight:800; margin-bottom:8px;
+    }
+    .welcome h1 span { color:var(--accent); }
+    .welcome p {
+      color:var(--muted); font-size:.88rem;
+      line-height:1.7; max-width:380px; margin-bottom:26px;
+    }
+    .cap-grid {
+      display:grid; grid-template-columns:repeat(2,1fr);
+      gap:10px; max-width:500px; width:100%; margin-bottom:10px;
+    }
+    .cap-card {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:12px; padding:13px 14px;
+      text-align:left; cursor:pointer;
+      transition:.2s;
+    }
+    .cap-card:hover {
+      border-color:var(--accent);
+      background:var(--accent-glow);
+      transform:translateY(-2px);
+    }
+    .cap-icon { font-size:1.25rem; margin-bottom:5px; }
+    .cap-title { font-size:.81rem; font-weight:700; margin-bottom:2px; }
+    .cap-desc { font-size:.71rem; color:var(--muted); line-height:1.4; }
+
+    /* ── MESSAGE ROWS ── */
+    .msg-row {
+      display:flex; gap:10px;
+      align-items:flex-start;
+      animation:fadeUp .28s ease;
+      margin-bottom:12px;
+    }
+    .msg-row.user { flex-direction:row-reverse; }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(8px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .msg-av-sm {
+      width:32px; height:32px; border-radius:9px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.8rem; flex-shrink:0; margin-top:1px;
+    }
+    .msg-av-sm.bot { background:linear-gradient(135deg,#c6f135,#7ab800); color:#000; font-weight:800; font-size:.68rem; }
+    .msg-av-sm.usr { background:var(--card2); border:1px solid var(--border2); }
+    .bubble-wrap { max-width:74%; display:flex; flex-direction:column; }
+    .msg-row.user .bubble-wrap { align-items:flex-end; }
+    .bubble {
+      padding:11px 15px;
+      border-radius:16px;
+      font-size:.865rem;
+      line-height:1.65;
+      word-break:break-word;
+    }
+    .msg-row.bot .bubble {
+      background:var(--card); border:1px solid var(--border);
+      border-top-left-radius:4px; color:var(--text);
+    }
+    .msg-row.user .bubble {
+      background:var(--accent); color:#0a0a0a;
+      font-weight:500; border-top-right-radius:4px;
+    }
+    .bubble strong { font-weight:700; }
+    .bubble em { font-style:italic; }
+    .bubble ul,.bubble ol { margin:6px 0 8px 20px; }
+    .bubble li { margin:3px 0; }
+    .bubble p { margin-bottom:7px; }
+    .bubble p:last-child { margin-bottom:0; }
+    .bubble h3 { font-family:'Syne',sans-serif; font-size:.9rem; font-weight:700; margin:10px 0 4px; }
+    .bubble h4 { font-size:.85rem; font-weight:700; margin:8px 0 3px; }
+    .bubble code { background:rgba(255,255,255,.08); padding:1px 6px; border-radius:4px; font-size:.8rem; }
+    .bubble hr { border:none; border-top:1px solid var(--border); margin:10px 0; }
+    .msg-time { font-size:.64rem; color:var(--muted); margin-top:4px; padding:0 3px; }
+
+    /* ── TYPING INDICATOR ── */
+    .typing-row { display:flex; gap:10px; align-items:flex-start; margin-bottom:14px; }
+    .typing-bub {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:16px; border-top-left-radius:4px;
+      padding:13px 16px;
+      display:flex; gap:5px; align-items:center;
+    }
+    .tdot {
+      width:7px; height:7px; border-radius:50%;
+      background:var(--muted);
+      animation:tdot 1.4s infinite ease-in-out;
+    }
+    .tdot:nth-child(2) { animation-delay:.22s; }
+    .tdot:nth-child(3) { animation-delay:.44s; }
+    @keyframes tdot {
+      0%,80%,100% { transform:translateY(0); opacity:.35; }
+      40%          { transform:translateY(-7px); opacity:1; }
+    }
+
+    /* ── QUICK CHIPS ── */
+    .chips-area {
+      padding:0 28px 12px;
+      flex-shrink:0;
+    }
+    .chips-label { font-size:.66rem; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:7px; }
+    .chips-row { display:flex; flex-wrap:wrap; gap:7px; }
+    .chip {
+      background:var(--card); border:1px solid var(--border2);
+      color:var(--text2); padding:5px 12px;
+      border-radius:20px; font-size:.75rem;
+      cursor:pointer; font-family:'DM Sans',sans-serif;
+      transition:.17s; white-space:nowrap;
+    }
+    .chip:hover { border-color:var(--accent); color:var(--accent); background:var(--accent-glow); }
+
+    /* ── INPUT BAR ── */
+    .input-area {
+      padding:12px 28px 18px;
+      flex-shrink:0;
+      border-top:1px solid var(--border);
+      background:var(--surface);
+    }
+    .input-box {
+      display:flex; align-items:flex-end; gap:10px;
+      background:var(--card); border:1.5px solid var(--border2);
+      border-radius:14px; padding:10px 12px;
+      transition:border-color .2s;
+    }
+    .input-box:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+    #chatInput {
+      flex:1; background:transparent;
+      border:none; outline:none;
+      color:var(--text); font-family:'DM Sans',sans-serif;
+      font-size:.875rem; resize:none;
+      max-height:110px; line-height:1.55;
+      padding:2px 0;
+    }
+    #chatInput::placeholder { color:var(--muted); }
+    .send-btn {
+      width:38px; height:38px;
+      background:var(--accent); border:none; border-radius:10px;
+      cursor:pointer; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      transition:opacity .15s, transform .1s;
+    }
+    .send-btn:hover { opacity:.85; transform:scale(1.06); }
+    .send-btn:disabled { opacity:.28; cursor:not-allowed; transform:none; }
+    .send-btn svg { width:16px; height:16px; fill:#0a0a0a; }
+    .input-hint { font-size:.67rem; color:var(--muted); margin-top:7px; text-align:center; }
+    .input-hint kbd {
+      background:var(--card2); border:1px solid var(--border2);
+      border-radius:4px; padding:1px 5px; font-size:.65rem;
+    }
+
+    /* ── ERROR STRIP ── */
+    .err-strip {
+      background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.25);
+      color:#fca5a5; padding:9px 14px; border-radius:10px;
+      font-size:.81rem; margin-bottom:12px;
+    }
+
+    /* ── THEME BTN ── */
+    #themeToggleBtn {
+      position:fixed; bottom:24px; right:24px; z-index:9999;
+      width:46px; height:46px; border-radius:50%;
+      background:var(--accent); border:none; cursor:pointer;
+      font-size:1.2rem; display:flex; align-items:center; justify-content:center;
+      box-shadow:0 4px 18px rgba(0,0,0,.4);
+      transition:transform .25s;
+    }
+    #themeToggleBtn:hover { transform:scale(1.12) rotate(15deg); }
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-box">⚡</div>
+    <div class="logo-txt">Fit<span>Pro</span></div>
+  </div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a active" href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div>
+        <div class="user-name" id="userName">User</div>
+        <div class="user-role">Member</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="header-left">
+      <div class="bot-av">🤖</div>
+      <div>
+        <div class="bot-name">FitPro AI Coach</div>
+        <div class="online-pill"><div class="online-dot"></div> Online · FitPro AI Coach</div>
+      </div>
+    </div>
+    <div class="header-btns">
+      <button class="hbtn" onclick="exportChat()"><i class="bi bi-download"></i> Export</button>
+      <button class="hbtn red" onclick="clearChat()"><i class="bi bi-trash3"></i> Clear</button>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="msgs" id="msgs">
+    <!-- Welcome injected by JS -->
+  </div>
+
+  <!-- Quick Chips -->
+  <div class="chips-area" id="chipsArea" style="display:none">
+    <div class="chips-label">Quick questions</div>
+    <div class="chips-row">
+      <span class="chip" onclick="sendQuick('Give me a 5-day workout split for muscle gain')">💪 5-Day Split</span>
+      <span class="chip" onclick="sendQuick('How much protein do I need per day?')">🥩 Protein Needs</span>
+      <span class="chip" onclick="sendQuick('Best exercises for six-pack abs')">🔥 Abs Workout</span>
+      <span class="chip" onclick="sendQuick('How to improve sleep for better recovery?')">😴 Sleep Tips</span>
+      <span class="chip" onclick="sendQuick('What is intermittent fasting and does it actually work?')">⏰ Intermittent Fasting</span>
+      <span class="chip" onclick="sendQuick('Create a 30-day fat loss plan for me')">🏃 Fat Loss Plan</span>
+      <span class="chip" onclick="sendQuick('How to stay hydrated during intense workouts?')">💧 Hydration</span>
+      <span class="chip" onclick="sendQuick('Best Indian foods for muscle building?')">🇮🇳 Indian Diet</span>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="input-area">
+    <div class="input-box">
+      <textarea id="chatInput" rows="1"
+        placeholder="Ask your AI fitness coach anything…"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div class="input-hint"><kbd>Enter</kbd> to send &nbsp;·&nbsp; <kbd>Shift+Enter</kbd> for new line</div>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+// SYSTEM PROMPT
+// ════════════════════════════════════════════════
+const SYSTEM = `You are FitPro AI Coach — an expert, warm, and motivating personal fitness assistant built into the FitPro fitness app.
+
+## Your Expertise Covers:
+- **Workouts**: Strength training, HIIT, cardio, yoga, mobility, sports performance, progressive overload, periodisation, workout splits
+- **Nutrition**: Macros, calories, TDEE, meal planning, bulking/cutting/maintenance, Indian & international foods, hydration, meal timing
+- **Weight Management**: Fat loss, muscle gain, body recomposition, BMI calculations, body fat %
+- **Recovery**: Sleep optimisation, rest days, injury prevention, foam rolling, active recovery
+- **Mental Wellness**: Motivation, habit building, burnout, consistency, mindset, stress management
+- **Supplements**: Protein, creatine, BCAAs, vitamins — evidence-based guidance only
+- **Health Metrics**: BMI, TDEE, 1RM estimates, heart rate zones
+
+## Tone & Style:
+- Warm, direct, encouraging — like a knowledgeable best friend who is a certified trainer
+- Give REAL, actionable advice. No vague generalities.
+- Use formatting where helpful: bullet lists, numbered steps, bold key terms
+- Use relevant emojis occasionally (💪 🔥 🥗 ⚡) but not excessively
+- Celebrate wins, empathise with struggles
+- Keep answers focused and concise — don't pad unnecessarily
+
+## Formatting:
+- Workout plans: numbered days with bullet exercises
+- Meal plans: organised by meal with macros listed
+- Explanations: short paragraphs + bold key terms
+- Always end with a motivating one-liner for complex plans
+
+## Safety:
+- Always recommend consulting a doctor/physio for injuries, medical conditions, or medications
+- Never diagnose medical conditions
+- For mental health crises, gently suggest professional help
+- Be honest when something is outside your expertise`;
+
+// ════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════
+let chatHistory = [];
+let isLoading   = false;
+const SAVE_KEY  = 'fitpro_ai_chat_v2';
+
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  // Load user
+  try {
+    const u = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+    if (u.name) {
+      document.getElementById('userName').textContent = u.name;
+      document.getElementById('userAv').textContent   = u.name[0].toUpperCase();
+    }
+  } catch(e) {}
+
+  // Apply saved theme
+  const t = localStorage.getItem('fitpro_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  buildThemeBtn();
+
+  // Load history
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '[]');
+    if (saved.length) {
+      chatHistory = saved;
+      hideWelcome();
+      saved.forEach(m => {
+        if (m.role === 'user')      appendUser(m.content, m.ts || '');
+        else if (m.role === 'assistant') appendBot(m.content, m.ts || '');
+      });
+      scrollDown();
+      return;
+    }
+  } catch(e) {}
+
+  // Show welcome
+  showWelcome();
+  document.getElementById('chatInput').focus();
+});
+
+// ════════════════════════════════════════════════
+// WELCOME SCREEN
+// ════════════════════════════════════════════════
+function showWelcome() {
+  document.getElementById('msgs').innerHTML = `
+    <div class="welcome" id="welcomeBlock">
+      <div class="welcome-icon">💪</div>
+      <h1>Your Personal <span>AI Coach</span></h1>
+      <p>Ask me anything about fitness, nutrition, weight loss, muscle gain, recovery, or motivation. I'll give you real, actionable advice.</p>
+      <div class="cap-grid">
+        <div class="cap-card" onclick="sendQuick('Create a personalised 4-week beginner workout plan')">
+          <div class="cap-icon">⚡</div>
+          <div class="cap-title">Workout Plans</div>
+          <div class="cap-desc">Custom routines for any goal or fitness level</div>
+        </div>
+        <div class="cap-card" onclick="sendQuick('Give me a high-protein meal plan for muscle gain')">
+          <div class="cap-icon">🥗</div>
+          <div class="cap-title">Nutrition Advice</div>
+          <div class="cap-desc">Meal plans, macros, Indian diet & recipes</div>
+        </div>
+        <div class="cap-card" onclick="sendQuick('How do I lose fat effectively without losing muscle?')">
+          <div class="cap-icon">🔥</div>
+          <div class="cap-title">Fat Loss</div>
+          <div class="cap-desc">Science-backed cutting & body recomposition</div>
+        </div>
+        <div class="cap-card" onclick="sendQuick('I feel demotivated to workout. How do I stay consistent?')">
+          <div class="cap-icon">🧠</div>
+          <div class="cap-title">Mindset & Habits</div>
+          <div class="cap-desc">Beat burnout and build lasting fitness habits</div>
+        </div>
+        <div class="cap-card" onclick="sendQuick('What should I eat before and after workouts?')">
+          <div class="cap-icon">⏱️</div>
+          <div class="cap-title">Pre/Post Workout</div>
+          <div class="cap-desc">Optimal food timing for performance & recovery</div>
+        </div>
+        <div class="cap-card" onclick="sendQuick('I have knee pain. What exercises can I still do safely?')">
+          <div class="cap-icon">🩹</div>
+          <div class="cap-title">Injury & Recovery</div>
+          <div class="cap-desc">Safe training, rehab exercises & prevention</div>
+        </div>
+        <div class="cap-card" onclick="sendQuick('Calculate my TDEE — I am 25 years old, 70kg, 175cm, moderately active male')">
+          <div class="cap-icon">📊</div>
+          <div class="cap-title">BMI & TDEE</div>
+          <div class="cap-desc">Calculate calories, BMI & body metrics</div>
+        </div>
+        <div class="cap-card" onclick="sendQuick('What are the most effective supplements for muscle growth?')">
+          <div class="cap-icon">💊</div>
+          <div class="cap-title">Supplements</div>
+          <div class="cap-desc">Evidence-based supplement guidance only</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function hideWelcome() {
+  const wb = document.getElementById('welcomeBlock');
+  if (wb) wb.remove();
+  document.getElementById('chipsArea').style.display = 'block';
+}
+
+// ════════════════════════════════════════════════
+// RENDER MESSAGES
+// ════════════════════════════════════════════════
+function appendUser(text, ts) {
+  const el = document.createElement('div');
+  el.className = 'msg-row user';
+  el.innerHTML = `
+    <div class="msg-av-sm usr">👤</div>
+    <div class="bubble-wrap">
+      <div class="bubble">${escHtml(text).replace(/\n/g,'<br>')}</div>
+      <div class="msg-time">${ts}</div>
+    </div>`;
+  document.getElementById('msgs').appendChild(el);
+}
+
+function appendBot(text, ts) {
+  const el = document.createElement('div');
+  el.className = 'msg-row bot';
+  el.innerHTML = `
+    <div class="msg-av-sm bot">AI</div>
+    <div class="bubble-wrap">
+      <div class="bubble">${mdToHtml(text)}</div>
+      <div class="msg-time">${ts}</div>
+    </div>`;
+  document.getElementById('msgs').appendChild(el);
+  scrollDown();
+}
+
+function showTyping() {
+  const el = document.createElement('div');
+  el.className = 'typing-row';
+  el.id = 'typingDots';
+  el.innerHTML = `
+    <div class="msg-av-sm bot">AI</div>
+    <div class="typing-bub">
+      <div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>
+    </div>`;
+  document.getElementById('msgs').appendChild(el);
+  scrollDown();
+}
+
+function removeTyping() {
+  document.getElementById('typingDots')?.remove();
+}
+
+function showErr(msg) {
+  const el = document.createElement('div');
+  el.className = 'err-strip';
+  el.textContent = '⚠️ ' + msg;
+  document.getElementById('msgs').appendChild(el);
+  scrollDown();
+}
+
+// ════════════════════════════════════════════════
+// MARKDOWN → HTML
+// ════════════════════════════════════════════════
+function mdToHtml(t) {
+  return t
+    .replace(/^#{1,3} (.+)$/gm,   '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g,     '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,         '<em>$1</em>')
+    .replace(/`(.+?)`/g,           '<code>$1</code>')
+    .replace(/^---+$/gm,           '<hr>')
+    .replace(/^\d+\.\s+(.+)$/gm,  '<li style="list-style:decimal;margin-left:20px">$1</li>')
+    .replace(/^[-•*]\s+(.+)$/gm,  '<li style="list-style:disc;margin-left:18px">$1</li>')
+    .replace(/(<li[^>]*>[\s\S]*?<\/li>)(\n(<li[^>]*>[\s\S]*?<\/li>))*/g, s => `<ul style="margin:6px 0 10px">${s}</ul>`)
+    .replace(/\n\n+/g, '</p><p>')
+    .replace(/\n/g,    '<br>')
+    .replace(/^(.)/,   '<p>$1')
+    .replace(/(.)$/,   '$1</p>');
+}
+
+function escHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ════════════════════════════════════════════════
+// LOCAL RULE-BASED AI (replaces direct API call — no CORS issues)
+// ════════════════════════════════════════════════
+const RULES = [
+  { kw:['hello','hi','hey','good morning','good evening','good afternoon','sup'],
+    r:'👋 Hey! I\'m your **FitPro AI Coach**. Ask me anything about workouts, nutrition, weight loss, muscle gain, BMI, hydration, posture, or mental wellness. Let\'s crush your goals! 💪' },
+  { kw:['lose weight','weight loss','fat loss','slim','burn fat','cut','shred','get lean','lose fat','fat effectively','how do i lose'],
+    r:'🔥 **Fat Loss Blueprint:**\n\n- Create a **500 calorie deficit** daily → lose ~0.5kg/week\n- **150 min cardio/week** (walking, cycling, HIIT)\n- Strength training **3x/week** to preserve muscle\n- **High protein diet** (1.6–2.2g/kg bodyweight)\n- Sleep 7–9 hours (critical for fat hormones!)\n\n📌 Track your meals in the 🍎 Nutrition section!' },
+  { kw:['muscle','bulk','gain','build','mass','hypertrophy','get bigger','muscle gain'],
+    r:'💪 **Muscle Building Guide:**\n\n- Eat **200–300 calorie surplus** daily\n- **1.6–2.2g protein/kg** bodyweight\n- Train each muscle **2× per week**\n- Focus on **progressive overload** (add weight weekly)\n- Best rep range: **6–12 reps** for hypertrophy\n- Key lifts: Squat, Deadlift, Bench Press, Row, Press\n\nConsistency over intensity — show up every week! 🏆' },
+  { kw:['beginner','start','new to','just started','never worked','first time','start working'],
+    r:'🌟 **Beginner 3-Day Plan:**\n\n📅 **Day 1 – Upper:** Push-ups 3×10 | DB Row 3×10 | Shoulder Press 3×10\n📅 **Day 2 – Rest**\n📅 **Day 3 – Lower:** Squats 3×12 | Lunges 3×10 | Glute Bridge 3×15\n📅 **Day 4 – Rest**\n📅 **Day 5 – Full:** Plank 3×30s | Burpees 3×8 | Mountain Climbers 3×20\n\n💡 **FORM over WEIGHT always!**' },
+  { kw:['protein','how much protein','protein intake','daily protein','protein foods','protein need'],
+    r:'🥩 **Protein Guide:**\n\n- General health: **0.8g/kg**\n- Muscle building: **1.6–2.2g/kg**\n- Weight loss: **1.8–2.4g/kg** (preserve muscle)\n\n📊 75kg person needs **120–165g/day**\n\n🍽️ **Best sources:** Chicken (31g/100g) | Eggs (13g each) | Tuna (28g/100g) | Greek Yogurt (10g/100g) | Lentils (9g/100g) | Paneer (18g/100g)' },
+  { kw:['calorie','calories','how many calories','tdee','bmr','calorie deficit','caloric'],
+    r:'🔢 **Calorie Formula (Mifflin-St Jeor):**\n\nMen: BMR = 10×kg + 6.25×cm − 5×age + 5\nWomen: BMR = 10×kg + 6.25×cm − 5×age − 161\n\nThen × activity factor:\n- Sedentary: ×1.2 | Light: ×1.375\n- Moderate: ×1.55 | Very Active: ×1.725\n\n💡 Use our **TDEE Calculator** on the Dashboard!' },
+  { kw:['water','hydration','drink water','how much water','hydrated'],
+    r:'💧 **Hydration Guide:**\n\n- Daily target: **8–10 glasses (2–2.5L)**\n- Add **500ml per hour of exercise**\n- Drink **500ml immediately on waking**\n- Dark urine = drink more; light yellow = perfect!\n\n⏰ **Schedule:** Wake: 500ml | Pre-meal: 250ml | Pre-workout: 500ml | During: 200ml/15min' },
+  { kw:['bmi','body mass index','overweight','underweight','obese'],
+    r:'📊 **BMI Guide:**\nFormula: weight(kg) ÷ height(m)²\n\n- Under 18.5 → Underweight\n- 18.5–24.9 → ✅ Normal\n- 25–29.9 → Overweight\n- 30+ → Obese\n\n⚠️ Note: BMI doesn\'t account for muscle. Athletes may have high BMI but low body fat!\n\nTry our **BMI Calculator** on the Dashboard.' },
+  { kw:['sleep','recovery','rest day','overtraining','sore','doms','rest','recover'],
+    r:'😴 **Recovery Science:**\n\n- Muscles grow during **REST**, not during workouts\n- Aim for **7–9 hours sleep** every night\n- Have **1–2 rest days/week** minimum\n- DOMS peaks 24–72 hours after training\n\n🛠️ **Recovery tools:** Foam rolling | Stretching | Cold shower | Protein meal post-workout\n\n⚠️ **Overtraining signs:** Persistent soreness, poor sleep, mood swings' },
+  { kw:['smoothie','protein shake','shake','post-workout drink'],
+    r:'🥤 **Top Smoothies:**\n\n💪 **Post-Workout:**\nBanana + milk + 1 scoop protein + peanut butter + ice → ~380 cal, 35g protein\n\n🌿 **Green Energy:**\nBanana + spinach + almond milk + chia seeds → ~220 cal, 8g protein\n\n🍓 **Berry Blast:**\nBerries + Greek yogurt + honey + milk → ~280 cal, 22g protein\n\nBuild your own in the 🥤 Smoothie Builder page!' },
+  { kw:['posture','back pain','slouch','form check','spine','sitting'],
+    r:'🧍 **Posture Fix:**\n\n- Ears over shoulders over hips (neutral spine)\n- Screen at eye level\n- Sit back in chair, feet flat on floor\n- Stand every 30 minutes!\n\n💪 **Best posture exercises:**\nFace pulls | Rows | Reverse flies | Cat-cow | Dead hangs\n\n📹 Try our **Posture Check** page with live camera feedback!' },
+  { kw:['stress','anxiety','mental','depression','overwhelmed','burnout','tired','unmotivated'],
+    r:'🧘 **Exercise & Mental Wellness:**\nExercise releases endorphins, serotonin & dopamine — natural mood boosters!\n\n🌬️ **Quick stress relief:**\n- 4-7-8 breathing: Inhale 4s → Hold 7s → Exhale 8s (4 cycles)\n- 10 min walk outside\n- Box breathing: 4-4-4-4\n\nTry our 🧘 Mental Wellness breathing module now!' },
+  { kw:['motivation','give up','quit','lazy','no energy','can\'t','consistent','consistency','demotivated','unmotivated','feel motivated','stay consistent'],
+    r:'🌟 **Motivation Reset:**\n\n*"Every champion was once a beginner who refused to quit."*\n\n💡 **Proven motivation hacks:**\n- Start with just **5 minutes** — momentum builds\n- Lay out gym clothes the night before\n- Track progress — seeing results IS motivation\n- Find a workout buddy\n- Your **streak is on the line**! Even a 15-min walk counts.' },
+  { kw:['cardio','running','cycling','hiit','aerobic','endurance','swimming'],
+    r:'🏃 **Cardio Guide:**\n\n- For fat loss: **150 min/week moderate** OR 75 min intense\n- HIIT: 20 min = 45 min steady state (more efficient!)\n- Zone 2: Can hold conversation — best for fat burn\n\n📊 **Calories/30min (70kg person):**\nRunning: 350 | HIIT: 400 | Cycling: 290 | Swimming: 280 | Walking: 150' },
+  { kw:['diet','meal plan','what to eat','keto','vegan','vegetarian','food','indian diet','indian food'],
+    r:'🥗 **Diet Approaches:**\n\n🥦 **Balanced (recommended):** 50% carbs + 25% protein + 25% fat\n🥩 **High Protein:** 40% protein + 30% carbs + 30% fat\n🫒 **Keto:** 5% carbs + 25% protein + 70% fat\n🌱 **Vegan Protein:** Lentils, chickpeas, tofu, quinoa, hemp seeds, tempeh\n🇮🇳 **Indian:** Dal, paneer, chicken curry, sprouts, moong, rajma\n\nCheck our 📖 Recipes and 🍎 Nutrition pages!' },
+  { kw:['push up','pushup','chest','press up'],
+    r:'✅ **Perfect Push-Up Form:**\n\n- Hands shoulder-width apart\n- Body straight (no sagging hips!)\n- Elbows at 45° — not flared\n- Lower until chest nearly touches floor\n- Push back up, arms extended\n\n🎯 **Progression:** 3×8 → 3×12 → 3×15 → Weighted → Variations\nVariations: Wide grip (chest) | Diamond (triceps) | Decline (upper chest)' },
+  { kw:['squat','leg day','quads','glutes','legs'],
+    r:'🦵 **Perfect Squat:**\n\n- Feet shoulder-width, toes slightly out\n- Chest up, back straight\n- Knees track over toes — don\'t cave in!\n- Squat to parallel or below\n- Drive through heels to stand\n\n🎯 3–4 sets × 8–12 reps\n⚠️ Common mistakes: Heels lifting, rounding back, shallow depth' },
+  { kw:['supplement','creatine','bcaa','whey','vitamin','protein powder'],
+    r:'💊 **Evidence-Based Supplements:**\n\n✅ **Worth it:**\n- **Creatine monohydrate** — 3–5g/day, most studied supplement, safe + effective\n- **Whey protein** — convenient protein source, use if diet is lacking\n- **Vitamin D** — most Indians are deficient; 1000–2000 IU/day\n- **Omega-3 fish oil** — anti-inflammatory, heart health\n\n⚠️ Skip: Fat burners, "testosterone boosters", most pre-workouts\n\n🥗 Food > supplements always!' },
+  { kw:['before and after workout','pre workout','post workout','before workout','after workout','food timing','what to eat before','what to eat after','pre/post'],
+    r:'⏱️ **Pre & Post Workout Nutrition:**\n\n🔋 **Before Workout (1–2 hrs prior):**\n- Complex carbs + moderate protein\n- Examples: Oats + banana | Rice + chicken | Whole wheat toast + eggs\n- Avoid heavy fats (slow digestion)\n- Hydrate: drink 500ml water\n\n💪 **After Workout (within 30–60 min):**\n- Fast carbs + protein to replenish and repair\n- Examples: Protein shake + banana | Greek yogurt + fruit | Paneer + rice\n- Aim for **20–40g protein** post-workout\n\n⚡ Pre-workout snack if <1hr before: banana, dates, or a small handful of nuts' },
+  { kw:['knee pain','knee','injury','pain','rehab','safe exercises','can i still do','hurt'],
+    r:'🩹 **Knee-Safe Training Guide:**\n\n✅ **Safe exercises with knee pain:**\n- Swimming & water aerobics (zero impact)\n- Seated leg extensions (light weight)\n- Upper body: Bench Press, Rows, Shoulder Press\n- Core: Planks, Dead bugs, Bird-dogs\n- Walking on flat surface\n\n⚠️ **Avoid:** Deep squats, lunges, running, jumping\n\n💊 **Recovery tips:**\n- Ice 15–20 min after exercise\n- Elevate when resting\n- Strengthen glutes & hamstrings (reduce knee load)\n- Consult a physio for persistent pain!\n\n🔑 Train AROUND the injury, not through it!' },
+  { kw:['calculate my tdee','my tdee','25 years','70kg','175cm','moderately active'],
+    r:'📊 **TDEE Calculation:**\n\nFor a **25-year-old, 70kg, 175cm moderately active male:**\n\n🔢 **Step 1 – BMR (Mifflin-St Jeor):**\nBMR = 10×70 + 6.25×175 − 5×25 + 5 = **1,756 cal/day**\n\n⚡ **Step 2 – Activity Multiplier:**\nModerately active × 1.55 = **~2,722 cal/day TDEE**\n\n🎯 **Your daily targets:**\n- Maintain weight: **2,722 cal**\n- Lose fat (deficit): **2,222 cal** (−500)\n- Gain muscle (surplus): **2,922 cal** (+200)\n\n💡 Protein target: **112–154g/day** (1.6–2.2g/kg)' },
+  { kw:['high-protein meal plan','high protein meal','meal plan for muscle','protein meal plan','4-week','personalised','workout plan','create a'],
+    r:'📋 **4-Week Beginner Workout Plan:**\n\n**Weeks 1–2 (Foundation):**\n📅 Mon/Thu – Upper Body: Push-ups 3×10 | DB Row 3×10 | Shoulder Press 3×10 | Bicep Curl 3×12\n📅 Tue/Fri – Lower Body: Squats 3×12 | Lunges 3×10 | Glute Bridge 3×15 | Calf Raises 3×20\n📅 Wed/Sat/Sun – Rest/Walk\n\n**Weeks 3–4 (Progressive):**\nIncrease weights by 5–10% | Add 1–2 reps per set | Reduce rest to 60s\n\n🥗 **Paired High-Protein Meal Plan:**\n- Breakfast: Eggs + oats + banana (450 cal, 30g protein)\n- Lunch: Chicken/Paneer + rice + veggies (550 cal, 40g protein)\n- Snack: Greek yogurt + nuts (250 cal, 20g protein)\n- Dinner: Dal/Fish + roti + salad (500 cal, 35g protein)\n\n🏆 Total: ~1,750 cal | ~125g protein/day' },
+  { kw:['5-day split','5 day split','push pull legs','workout split'],
+    r:'💪 **5-Day Workout Split:**\n\n📅 **Day 1 – Push:** Bench Press, Shoulder Press, Lateral Raises, Tricep Pushdown\n📅 **Day 2 – Pull:** Deadlift, Rows, Pull-ups, Bicep Curl, Face Pulls\n📅 **Day 3 – Legs:** Squats, Romanian DL, Leg Press, Calf Raises\n📅 **Day 4 – Upper:** Incline Press, Seated Row, Arnold Press, Arms\n📅 **Day 5 – Lower:** Hack Squat, Hip Thrust, Leg Curl, Abs\n\n**4 sets × 8–12 reps** | Rest 60–90s | Progressive overload weekly! 🔥' },
+  { kw:['abs','six pack','core','stomach','belly','ab workout'],
+    r:'🔥 **Abs & Core Guide:**\n\n**Truth:** Abs are made in the kitchen — you need low body fat (men <12%, women <18%)\n\n💪 **Best Core Exercises:**\n- Plank: 3×45–60s\n- Hanging Leg Raises: 3×12\n- Cable Crunches: 3×15\n- Ab Wheel Rollouts: 3×10\n- Russian Twists: 3×20\n\n⚡ Train core 3×/week + maintain calorie deficit for visible abs!' },
+  { kw:['intermittent fasting','if','16:8','fasting','fast'],
+    r:'⏰ **Intermittent Fasting Guide:**\n\n**How it works:** Restrict eating to a time window\n\n📊 **Popular protocols:**\n- **16:8** — Fast 16h, eat in 8h window (most popular)\n- **18:6** — More aggressive, good for fat loss\n- **5:2** — Eat normally 5 days, 500 cal on 2 days\n\n✅ **Benefits:** Calorie reduction, insulin sensitivity, simplicity\n⚠️ **Caution:** Not magic — total calories still matter!\n\n💡 Best window: 12pm–8pm (skip breakfast)' },
+  { kw:['help','what can you do','topics','commands','menu','capabilities'],
+    r:'🤖 **I can help with:**\n\n🏋️ Workouts (beginner/advanced, home/gym, splits)\n🍎 Nutrition (calories, macros, meal plans, Indian diet)\n📊 Calculations (BMI, BMR, TDEE, macros)\n💪 Goals (fat loss, muscle gain, recomposition)\n🧠 Mental (stress, motivation, breathing, habits)\n🥤 Smoothies & recipes\n❤️ Recovery, sleep, hydration, supplements, posture\n\nJust type naturally — I understand fitness language!' },
+];
+
+function getLocalReply(message) {
+  const msg = message.toLowerCase().trim();
+  for (const rule of RULES) {
+    if (rule.kw.some(k => msg.includes(k))) return rule.r;
+  }
+  return '🤔 I didn\'t quite catch that!\n\nTry asking about: *workouts, nutrition, weight loss, protein, BMI, calories, sleep, stress, smoothies, supplements, or motivation*.\n\nOr type **"help"** for all topics! 💪';
+}
+
+// ════════════════════════════════════════════════
+// SEND MESSAGE
+// ════════════════════════════════════════════════
+function sendMessage() {
+  if (isLoading) return;
+  const inp  = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+
+  inp.value = ''; inp.style.height = 'auto';
+  hideWelcome();
+
+  const ts = now();
+  appendUser(text, ts);
+  scrollDown();
+
+  chatHistory.push({ role:'user', content:text, ts });
+
+  isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+  inp.disabled = true;
+
+  showTyping();
+
+  // Rule-based reply (instant, no server needed)
+  setTimeout(() => {
+    removeTyping();
+    const reply = getLocalReply(text);
+    const rts = now();
+    chatHistory.push({ role:'assistant', content:reply, ts:rts });
+    appendBot(reply, rts);
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(chatHistory.slice(-50))); } catch(e) {}
+
+    isLoading = false;
+    document.getElementById('sendBtn').disabled = false;
+    inp.disabled = false;
+    inp.focus();
+  }, 600);
+}
+
+// ════════════════════════════════════════════════
+// QUICK SEND
+// ════════════════════════════════════════════════
+function sendQuick(text) {
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+// ════════════════════════════════════════════════
+// CLEAR
+// ════════════════════════════════════════════════
+function clearChat() {
+  if (!confirm('Clear all chat history? This cannot be undone.')) return;
+  chatHistory = [];
+  localStorage.removeItem(SAVE_KEY);
+  document.getElementById('chipsArea').style.display = 'none';
+  showWelcome();
+}
+
+// ════════════════════════════════════════════════
+// EXPORT
+// ════════════════════════════════════════════════
+function exportChat() {
+  if (!chatHistory.length) { alert('No messages to export yet!'); return; }
+  const txt = chatHistory.map(m => {
+    const who = m.role === 'user' ? 'You' : 'FitPro AI Coach';
+    return `[${m.ts || ''}] ${who}:\n${m.content}`;
+  }).join('\n\n─────────────────\n\n');
+  const a = document.createElement('a');
+  a.href     = URL.createObjectURL(new Blob([txt], { type:'text/plain' }));
+  a.download = `fitpro-chat-${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+}
+
+// ════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+}
+function scrollDown() {
+  const m = document.getElementById('msgs');
+  m.scrollTop = m.scrollHeight;
+}
+function now() {
+  return new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+}
+function buildThemeBtn() {
+  const btn = document.createElement('button');
+  btn.id = 'themeToggleBtn';
+  const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+  btn.innerHTML = theme === 'dark' ? '☀️' : '🌙';
+  btn.onclick = () => {
+    const cur  = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('fitpro_theme', next);
+    btn.innerHTML = next === 'dark' ? '☀️' : '🌙';
+  };
+  document.body.appendChild(btn);
+}
+</script>
+</body>
+</html>

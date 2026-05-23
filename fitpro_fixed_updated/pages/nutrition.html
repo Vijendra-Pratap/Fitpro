@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FitPro – Calorie Counter</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+    :root{
+      --bg:#080808;--surface:#111;--card:#171717;--card2:#1d1d1d;
+      --border:#252525;--border2:#2e2e2e;--accent:#c6f135;--accent-glow:rgba(198,241,53,.15);
+      --text:#efefef;--muted:#666;--danger:#f87171;--success:#4ade80;--info:#60a5fa;--warn:#fbbf24;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;}
+
+    /* Sidebar */
+    .sidebar{width:240px;height:100vh;overflow-y:auto;background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;}
+    .logo-wrap{padding:24px 20px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+    .logo-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+    .logo-text{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;}
+    .logo-text span{color:var(--accent);}
+    .nav-group{padding:18px 12px 6px;font-size:.62rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600;}
+    .nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:var(--muted);text-decoration:none;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;}
+    .nav-a:hover{color:var(--text);background:var(--card2);}
+    .nav-a.active{color:var(--accent);background:var(--accent-glow);}
+    .nav-a i{width:16px;}
+    .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+    .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border-radius:10px;}
+    .user-av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+
+    /* Main */
+    .main{margin-left:240px;flex:1;padding:32px;}
+
+    /* Page header */
+    .page-header{margin-bottom:28px;}
+    .page-title{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:4px;}
+    .page-title span{color:var(--accent);}
+    .page-sub{color:var(--muted);font-size:.88rem;}
+
+    /* Summary ring cards */
+    .summary-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:28px;}
+    .scard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;transition:.2s;}
+    .scard:hover{border-color:var(--border2);}
+    .scard-icon{font-size:1.6rem;margin-bottom:6px;}
+    .scard-val{font-family:'DM Sans',sans-serif;font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;}
+    .scard-lbl{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:2px;}
+    .scard-sub{font-size:.72rem;color:var(--muted);margin-top:4px;}
+
+    /* Progress ring (CSS only) */
+    .ring-wrap{position:relative;width:80px;height:80px;margin:0 auto 8px;}
+    .ring-wrap svg{transform:rotate(-90deg);}
+    .ring-bg{fill:none;stroke:var(--border2);stroke-width:6;}
+    .ring-fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .6s ease;}
+    .ring-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Syne',sans-serif;font-size:.9rem;font-weight:800;text-align:center;line-height:1;}
+    .ring-num small{display:block;font-size:.55rem;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;margin-top:1px;}
+
+    /* Macro bars */
+    .macro-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+    .macro-bar-bg{flex:1;height:8px;background:var(--border2);border-radius:4px;overflow:hidden;}
+    .macro-bar-fill{height:100%;border-radius:4px;transition:width .5s ease;}
+    .macro-label{width:70px;font-size:.78rem;color:var(--muted);}
+    .macro-val{width:60px;font-size:.78rem;text-align:right;}
+
+    /* Section labels */
+    .section-label{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+
+    /* Add food panel */
+    .add-panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px;}
+    .meal-tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--surface);border-radius:10px;padding:4px;}
+    .meal-tab{flex:1;background:none;border:none;color:var(--muted);border-radius:7px;padding:7px 6px;font-size:.78rem;cursor:pointer;transition:.18s;font-family:'DM Sans',sans-serif;}
+    .meal-tab.active{background:var(--accent);color:#000;font-weight:700;}
+    .food-search{position:relative;margin-bottom:12px;}
+    .food-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);}
+    .food-search input{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:10px 12px 10px 36px;color:var(--text);font-size:.86rem;font-family:'DM Sans',sans-serif;outline:none;transition:.2s;}
+    .food-search input:focus{border-color:var(--accent);}
+    .food-search input::placeholder{color:var(--muted);}
+    .food-results{max-height:260px;overflow-y:auto;background:var(--surface);border:1px solid var(--border2);border-radius:10px;display:none;}
+    .food-result-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;transition:.15s;border-bottom:1px solid var(--border);}
+    .food-result-item:last-child{border:none;}
+    .food-result-item:hover{background:var(--card);}
+    .fri-name{font-size:.86rem;font-weight:600;}
+    .fri-detail{font-size:.74rem;color:var(--muted);margin-top:2px;}
+    .fri-cal{font-size:.86rem;font-weight:700;color:var(--accent);}
+    .qty-row{display:flex;gap:10px;align-items:center;margin-top:10px;}
+    .qty-input{background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;color:var(--text);font-size:.86rem;width:90px;outline:none;font-family:'DM Sans',sans-serif;}
+    .qty-unit{background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;color:var(--muted);font-size:.82rem;outline:none;cursor:pointer;font-family:'DM Sans',sans-serif;}
+    .btn-add-food{background:var(--accent);border:none;border-radius:8px;padding:8px 20px;color:#000;font-weight:700;font-size:.84rem;cursor:pointer;transition:.2s;font-family:'DM Sans',sans-serif;}
+    .btn-add-food:hover{background:var(--accent-glow);background:var(--accent);filter:brightness(1.1);}
+
+    /* Logged meals */
+    .meal-section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;}
+    .meal-section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+    .meal-section-name{font-weight:700;font-size:.92rem;display:flex;align-items:center;gap:8px;}
+    .meal-total-cal{font-size:.82rem;color:var(--muted);}
+    .logged-item{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);}
+    .logged-item:last-child{border:none;}
+    .li-name{font-size:.86rem;font-weight:500;}
+    .li-detail{font-size:.74rem;color:var(--muted);margin-top:1px;}
+    .li-right{display:flex;align-items:center;gap:12px;}
+    .li-cal{font-size:.86rem;font-weight:700;color:var(--accent);}
+    .li-delete{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem;transition:.15s;padding:2px 5px;border-radius:4px;}
+    .li-delete:hover{color:var(--danger);background:rgba(248,113,113,.1);}
+
+    /* BMI calculator */
+    .bmi-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;}
+    .bmi-input{background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-size:.86rem;width:100%;outline:none;font-family:'DM Sans',sans-serif;margin-bottom:10px;}
+    .bmi-result{text-align:center;padding:16px;background:var(--surface);border-radius:12px;margin-top:12px;display:none;}
+    .bmi-num{font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;margin-bottom:4px;}
+    .bmi-cat{font-size:.9rem;font-weight:600;margin-bottom:6px;}
+    .bmi-range{font-size:.78rem;color:var(--muted);}
+    .bmi-scale{display:flex;border-radius:8px;overflow:hidden;height:10px;margin-top:10px;}
+    .bmi-scale div{flex:1;}
+
+    /* Water tracker */
+    .water-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;}
+    .glass-grid{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
+    .glass{width:38px;height:44px;border-radius:0 0 8px 8px;border:2px solid #2563eb;background:transparent;cursor:pointer;transition:.2s;position:relative;overflow:hidden;}
+    .glass.filled{background:linear-gradient(180deg,#3b82f6 0%,#1d4ed8 100%);}
+    .glass::after{content:'💧';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.75rem;opacity:0;}
+    .glass.filled::after{opacity:1;}
+
+    /* Tips box */
+    .tip-box{background:var(--accent-glow);border:1px solid rgba(198,241,53,.2);border-radius:12px;padding:14px 16px;font-size:.83rem;display:flex;gap:10px;margin-top:14px;}
+    .tip-box i{color:var(--accent);font-size:1rem;flex-shrink:0;margin-top:1px;}
+
+    /* Calorie explanation */
+    .explain-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:16px;}
+    .explain-step{display:flex;gap:14px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+    .explain-step:last-child{border:none;margin:0;padding:0;}
+    .explain-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+    .explain-title{font-weight:700;font-size:.9rem;margin-bottom:3px;}
+    .explain-body{font-size:.82rem;color:var(--muted);line-height:1.55;}
+
+    ::-webkit-scrollbar{width:4px;}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo-wrap"><div class="logo-box">⚡</div><div class="logo-txt">Fit<span>Pro</span></div></div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a active" href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a " href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div><div style="font-size:.82rem;font-weight:600;" id="userName">User</div><div style="font-size:.7rem;color:var(--muted);">Member</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+
+  <div class="page-header">
+    <div class="page-title">🔥 Calorie <span>Counter</span></div>
+    <div class="page-sub" id="dateLabel">Track your daily nutrition intake — every meal, every macro</div>
+  </div>
+
+  <!-- Summary Bar -->
+  <div class="summary-bar">
+    <!-- Calories ring -->
+    <div class="scard" style="grid-column:span 1;">
+      <div class="ring-wrap">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle class="ring-bg" cx="40" cy="40" r="32"/>
+          <circle class="ring-fill" id="calRing" cx="40" cy="40" r="32" stroke="#c6f135"
+            stroke-dasharray="201" stroke-dashoffset="201"/>
+        </svg>
+        <div class="ring-num"><span id="calConsumed">0</span><small>kcal</small></div>
+      </div>
+      <div class="scard-lbl">Calories</div>
+      <div class="scard-sub" id="calRemain" style="color:var(--accent)">2000 left</div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-icon">💪</div>
+      <div class="scard-val" style="color:#60a5fa;" id="proteinVal">0g</div>
+      <div class="scard-lbl">Protein</div>
+      <div class="scard-sub" id="proteinGoal">Goal: 150g</div>
+    </div>
+    <div class="scard">
+      <div class="scard-icon">⚡</div>
+      <div class="scard-val" style="color:var(--warn);" id="carbsVal">0g</div>
+      <div class="scard-lbl">Carbs</div>
+      <div class="scard-sub" id="carbsGoal">Goal: 200g</div>
+    </div>
+    <div class="scard">
+      <div class="scard-icon">🥑</div>
+      <div class="scard-val" style="color:#c084fc;" id="fatVal">0g</div>
+      <div class="scard-lbl">Fat</div>
+      <div class="scard-sub" id="fatGoal">Goal: 65g</div>
+    </div>
+    <div class="scard">
+      <div class="scard-icon">💧</div>
+      <div class="scard-val" style="color:#38bdf8;" id="waterVal">0</div>
+      <div class="scard-lbl">Water (glasses)</div>
+      <div class="scard-sub">Goal: 8 glasses</div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- LEFT COLUMN -->
+    <div class="col-lg-7">
+
+      <!-- Add Food Panel -->
+      <div class="add-panel">
+        <div class="section-label"><i class="bi bi-plus-circle-fill" style="color:var(--accent)"></i> Add Food</div>
+
+        <!-- Meal tabs -->
+        <div class="meal-tabs">
+          <button class="meal-tab active" onclick="setMeal('Breakfast',this)">🌅 Breakfast</button>
+          <button class="meal-tab" onclick="setMeal('Lunch',this)">☀️ Lunch</button>
+          <button class="meal-tab" onclick="setMeal('Dinner',this)">🌙 Dinner</button>
+          <button class="meal-tab" onclick="setMeal('Snack',this)">🍎 Snack</button>
+        </div>
+
+        <!-- Search -->
+        <div class="food-search">
+          <i class="bi bi-search"></i>
+          <input id="foodSearchInput" placeholder="Search food (e.g. rice, chicken, banana)…" oninput="searchFood()" autocomplete="off"/>
+          <div class="food-results" id="foodResults"></div>
+        </div>
+
+        <!-- Selected food preview -->
+        <div id="selectedPreview" style="display:none;background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:12px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <div style="font-weight:700;font-size:.9rem;" id="selFoodName">—</div>
+              <div style="font-size:.76rem;color:var(--muted);" id="selFoodMacros">—</div>
+            </div>
+            <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--accent);" id="selFoodCal">0 kcal</div>
+          </div>
+          <div class="qty-row">
+            <input class="qty-input" id="qtyInput" type="number" value="100" min="1" oninput="updateSelPreview()">
+            <select class="qty-unit" id="unitSelect" onchange="updateSelPreview()">
+              <option value="g">g</option>
+              <option value="ml">ml</option>
+              <option value="piece">piece</option>
+              <option value="cup">cup</option>
+              <option value="tbsp">tbsp</option>
+            </select>
+            <button class="btn-add-food" onclick="addFoodToLog()">+ Add to Log</button>
+          </div>
+        </div>
+
+        <div class="tip-box"><i class="bi bi-lightbulb-fill"></i><span>Tip: We have <strong style="color:var(--accent)">100+ foods</strong> in our database. Search by food name, ingredient, or dish.</span></div>
+      </div>
+
+      <!-- Logged Meals -->
+      <div id="mealsContainer"></div>
+
+      <!-- Water Tracker -->
+      <div class="water-card">
+        <div class="section-label"><i class="bi bi-droplet-fill" style="color:#38bdf8"></i> Water Intake</div>
+        <p style="font-size:.82rem;color:var(--muted);margin-bottom:4px;">Click each glass to track your daily water intake. Goal: 8 glasses (2 litres)</p>
+        <div class="glass-grid" id="glassGrid"></div>
+        <div style="font-size:.82rem;color:var(--muted);">
+          <span id="waterText" style="color:#38bdf8;font-weight:700;">0 glasses</span> of 8 consumed
+          <span id="waterML" style="color:var(--muted);margin-left:8px;">(0 ml)</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col-lg-5">
+
+      <!-- Macro breakdown -->
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;">
+        <div class="section-label"><i class="bi bi-pie-chart-fill" style="color:var(--accent)"></i> Macro Breakdown</div>
+        <div class="macro-row">
+          <span class="macro-label" style="color:#60a5fa">💪 Protein</span>
+          <div class="macro-bar-bg"><div class="macro-bar-fill" id="proteinBar" style="background:#60a5fa;width:0%"></div></div>
+          <span class="macro-val" id="proteinPct" style="color:#60a5fa">0%</span>
+        </div>
+        <div class="macro-row">
+          <span class="macro-label" style="color:var(--warn)">⚡ Carbs</span>
+          <div class="macro-bar-bg"><div class="macro-bar-fill" id="carbsBar" style="background:var(--warn);width:0%"></div></div>
+          <span class="macro-val" id="carbsPct" style="color:var(--warn)">0%</span>
+        </div>
+        <div class="macro-row">
+          <span class="macro-label" style="color:#c084fc">🥑 Fat</span>
+          <div class="macro-bar-bg"><div class="macro-bar-fill" id="fatBar" style="background:#c084fc;width:0%"></div></div>
+          <span class="macro-val" id="fatPct" style="color:#c084fc">0%</span>
+        </div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <div style="font-size:.78rem;color:var(--muted);margin-bottom:6px;">Calories burned estimate (BMR)</div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--danger)" id="bmrDisplay">—</div>
+          <div style="font-size:.75rem;color:var(--muted)" id="netCalDisplay">Net calories: —</div>
+        </div>
+      </div>
+
+      <!-- BMI Calculator -->
+      <div class="bmi-card" style="margin-bottom:16px;">
+        <div class="section-label"><i class="bi bi-calculator-fill" style="color:var(--accent)"></i> BMI & BMR Calculator</div>
+        <div class="row g-2">
+          <div class="col-6"><input class="bmi-input" id="bmiHeight" type="number" placeholder="Height (cm)" oninput="calcBMI()"></div>
+          <div class="col-6"><input class="bmi-input" id="bmiWeight" type="number" placeholder="Weight (kg)" oninput="calcBMI()"></div>
+          <div class="col-6"><input class="bmi-input" id="bmiAge"    type="number" placeholder="Age" oninput="calcBMI()"></div>
+          <div class="col-6">
+            <select class="bmi-input" id="bmiGender" onchange="calcBMI()" style="cursor:pointer;">
+              <option value="">Gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+        </div>
+        <div class="bmi-result" id="bmiResult">
+          <div class="bmi-num" id="bmiNum">—</div>
+          <div class="bmi-cat" id="bmiCat">—</div>
+          <div class="bmi-range" id="bmiRange">—</div>
+          <div class="bmi-scale" style="margin-top:12px;">
+            <div style="background:#60a5fa;"></div>
+            <div style="background:#4ade80;"></div>
+            <div style="background:#fbbf24;"></div>
+            <div style="background:#f87171;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:4px;">
+            <span>Underweight</span><span>Normal</span><span>Overweight</span><span>Obese</span>
+          </div>
+          <div style="margin-top:12px;padding:10px;background:var(--card);border-radius:8px;font-size:.82rem;">
+            <div style="color:var(--accent);font-weight:700;margin-bottom:3px;">Daily Calorie Need (BMR)</div>
+            <div id="bmrCalc" style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;">— kcal/day</div>
+            <div id="tdeeCalc" style="font-size:.75rem;color:var(--muted);margin-top:3px;">TDEE (moderately active): — kcal</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How Calorie Count Works -->
+      <div class="explain-card">
+        <div class="section-label"><i class="bi bi-info-circle-fill" style="color:var(--accent)"></i> How Calorie Counting Works</div>
+
+        <div class="explain-step">
+          <div class="explain-icon" style="background:rgba(198,241,53,.1);">🔥</div>
+          <div>
+            <div class="explain-title">What is a Calorie?</div>
+            <div class="explain-body">A calorie is a unit of energy. Your body needs calories to perform every function — breathing, walking, thinking. Food gives you calories; your body burns them.</div>
+          </div>
+        </div>
+
+        <div class="explain-step">
+          <div class="explain-icon" style="background:rgba(96,165,250,.1);">⚖️</div>
+          <div>
+            <div class="explain-title">Calorie Deficit = Weight Loss</div>
+            <div class="explain-body">If you eat <strong style="color:#60a5fa">fewer calories</strong> than you burn, your body burns stored fat for energy. A deficit of 500 kcal/day = ~0.5 kg fat loss per week.</div>
+          </div>
+        </div>
+
+        <div class="explain-step">
+          <div class="explain-icon" style="background:rgba(74,222,128,.1);">💪</div>
+          <div>
+            <div class="explain-title">Calorie Surplus = Muscle Gain</div>
+            <div class="explain-body">If you eat <strong style="color:#4ade80">more calories</strong> than you burn (with strength training), your body builds muscle. A surplus of 250-300 kcal/day is ideal for lean bulk.</div>
+          </div>
+        </div>
+
+        <div class="explain-step">
+          <div class="explain-icon" style="background:rgba(251,113,133,.1);">📊</div>
+          <div>
+            <div class="explain-title">What are Macros?</div>
+            <div class="explain-body">
+              <strong style="color:#60a5fa">Protein: 4 kcal/g</strong> — builds muscle, keeps you full.<br>
+              <strong style="color:var(--warn)">Carbs: 4 kcal/g</strong> — primary energy source.<br>
+              <strong style="color:#c084fc">Fat: 9 kcal/g</strong> — hormones, brain, vitamin absorption.
+            </div>
+          </div>
+        </div>
+
+        <div class="explain-step">
+          <div class="explain-icon" style="background:rgba(251,191,36,.1);">🧮</div>
+          <div>
+            <div class="explain-title">BMR vs TDEE</div>
+            <div class="explain-body"><strong style="color:var(--warn)">BMR</strong> (Basal Metabolic Rate) = calories your body burns at complete rest. <strong style="color:var(--warn)">TDEE</strong> = BMR × activity level = your total daily calorie need.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// FOOD DATABASE — 100+ Foods
+// ═══════════════════════════════════════════════
+const FOOD_DB = [
+  // Grains & Carbs
+  {name:'White Rice (cooked)',      cal:130, protein:2.7, carbs:28,  fat:0.3, per:100, unit:'g'},
+  {name:'Brown Rice (cooked)',      cal:112, protein:2.6, carbs:24,  fat:0.9, per:100, unit:'g'},
+  {name:'Roti (wheat)',             cal:120, protein:3.5, carbs:22,  fat:2.5, per:1,   unit:'piece'},
+  {name:'White Bread',              cal:79,  protein:2.7, carbs:15,  fat:1.0, per:1,   unit:'slice'},
+  {name:'Multigrain Bread',         cal:69,  protein:3.0, carbs:12,  fat:1.0, per:1,   unit:'slice'},
+  {name:'Oats (dry)',               cal:389, protein:17,  carbs:66,  fat:7.0, per:100, unit:'g'},
+  {name:'Poha (flattened rice)',    cal:76,  protein:1.5, carbs:17,  fat:0.2, per:100, unit:'g'},
+  {name:'Upma',                     cal:180, protein:4.0, carbs:30,  fat:5.0, per:100, unit:'g'},
+  {name:'Paratha (plain)',          cal:300, protein:6.0, carbs:40,  fat:13,  per:1,   unit:'piece'},
+  {name:'Quinoa (cooked)',          cal:120, protein:4.4, carbs:21,  fat:1.9, per:100, unit:'g'},
+  {name:'Corn Tortilla',            cal:52,  protein:1.4, carbs:11,  fat:0.7, per:1,   unit:'piece'},
+  {name:'Pasta (cooked)',           cal:158, protein:5.8, carbs:31,  fat:0.9, per:100, unit:'g'},
+  // Proteins
+  {name:'Chicken Breast (cooked)',  cal:165, protein:31,  carbs:0,   fat:3.6, per:100, unit:'g'},
+  {name:'Chicken Thigh (cooked)',   cal:209, protein:26,  carbs:0,   fat:10.9,per:100, unit:'g'},
+  {name:'Egg (whole)',              cal:78,  protein:6.0, carbs:0.6, fat:5.0, per:1,   unit:'piece'},
+  {name:'Egg White',                cal:17,  protein:3.6, carbs:0.2, fat:0.1, per:1,   unit:'piece'},
+  {name:'Paneer (cottage cheese)',  cal:265, protein:18,  carbs:3.4, fat:20,  per:100, unit:'g'},
+  {name:'Salmon (cooked)',          cal:208, protein:20,  carbs:0,   fat:13,  per:100, unit:'g'},
+  {name:'Tuna (canned in water)',   cal:116, protein:26,  carbs:0,   fat:1.0, per:100, unit:'g'},
+  {name:'Moong Dal (cooked)',       cal:105, protein:7.0, carbs:18,  fat:0.4, per:100, unit:'g'},
+  {name:'Chana Dal (cooked)',       cal:164, protein:9.0, carbs:27,  fat:2.0, per:100, unit:'g'},
+  {name:'Rajma (cooked)',           cal:127, protein:8.7, carbs:22,  fat:0.5, per:100, unit:'g'},
+  {name:'Tofu (firm)',              cal:144, protein:17,  carbs:3.0, fat:8.0, per:100, unit:'g'},
+  {name:'Greek Yogurt (full fat)',  cal:97,  protein:9.0, carbs:3.8, fat:5.0, per:100, unit:'g'},
+  {name:'Curd (dahi)',              cal:61,  protein:3.5, carbs:4.7, fat:3.3, per:100, unit:'g'},
+  {name:'Chicken Mince (cooked)',   cal:172, protein:25,  carbs:0,   fat:8.0, per:100, unit:'g'},
+  {name:'Prawns (cooked)',          cal:99,  protein:18,  carbs:2.0, fat:1.5, per:100, unit:'g'},
+  {name:'Mutton (cooked)',          cal:294, protein:25,  carbs:0,   fat:21,  per:100, unit:'g'},
+  // Vegetables
+  {name:'Spinach (raw)',            cal:23,  protein:2.9, carbs:3.6, fat:0.4, per:100, unit:'g'},
+  {name:'Broccoli',                 cal:34,  protein:2.8, carbs:7.0, fat:0.4, per:100, unit:'g'},
+  {name:'Tomato',                   cal:18,  protein:0.9, carbs:3.9, fat:0.2, per:1,   unit:'medium'},
+  {name:'Onion',                    cal:40,  protein:1.1, carbs:9.3, fat:0.1, per:1,   unit:'medium'},
+  {name:'Bell Pepper',              cal:31,  protein:1.0, carbs:6.0, fat:0.3, per:1,   unit:'medium'},
+  {name:'Potato (boiled)',          cal:87,  protein:1.9, carbs:20,  fat:0.1, per:100, unit:'g'},
+  {name:'Sweet Potato (boiled)',    cal:86,  protein:1.6, carbs:20,  fat:0.1, per:100, unit:'g'},
+  {name:'Carrot',                   cal:41,  protein:0.9, carbs:10,  fat:0.2, per:100, unit:'g'},
+  {name:'Mushroom',                 cal:22,  protein:3.1, carbs:3.3, fat:0.3, per:100, unit:'g'},
+  {name:'Cucumber',                 cal:15,  protein:0.7, carbs:3.6, fat:0.1, per:100, unit:'g'},
+  // Fruits
+  {name:'Banana',                   cal:89,  protein:1.1, carbs:23,  fat:0.3, per:1,   unit:'medium'},
+  {name:'Apple',                    cal:52,  protein:0.3, carbs:14,  fat:0.2, per:1,   unit:'medium'},
+  {name:'Mango',                    cal:60,  protein:0.8, carbs:15,  fat:0.4, per:100, unit:'g'},
+  {name:'Orange',                   cal:47,  protein:0.9, carbs:12,  fat:0.1, per:1,   unit:'medium'},
+  {name:'Blueberries',              cal:57,  protein:0.7, carbs:14,  fat:0.3, per:100, unit:'g'},
+  {name:'Strawberries',             cal:32,  protein:0.7, carbs:7.7, fat:0.3, per:100, unit:'g'},
+  // Dairy & Fats
+  {name:'Milk (full fat)',          cal:61,  protein:3.2, carbs:4.8, fat:3.3, per:100, unit:'ml'},
+  {name:'Milk (skimmed)',           cal:34,  protein:3.4, carbs:5.0, fat:0.2, per:100, unit:'ml'},
+  {name:'Ghee',                     cal:900, protein:0,   carbs:0,   fat:99,  per:100, unit:'g'},
+  {name:'Butter',                   cal:717, protein:0.9, carbs:0.1, fat:81,  per:100, unit:'g'},
+  {name:'Olive Oil',                cal:884, protein:0,   carbs:0,   fat:100, per:100, unit:'ml'},
+  {name:'Coconut Oil',              cal:862, protein:0,   carbs:0,   fat:100, per:100, unit:'ml'},
+  {name:'Almonds',                  cal:579, protein:21,  carbs:22,  fat:50,  per:100, unit:'g'},
+  {name:'Peanuts',                  cal:567, protein:26,  carbs:16,  fat:49,  per:100, unit:'g'},
+  {name:'Peanut Butter',            cal:588, protein:25,  carbs:20,  fat:50,  per:100, unit:'g'},
+  {name:'Avocado',                  cal:160, protein:2.0, carbs:9.0, fat:15,  per:100, unit:'g'},
+  // Snacks & Others
+  {name:'Protein Bar (generic)',    cal:200, protein:20,  carbs:20,  fat:6.0, per:1,   unit:'bar'},
+  {name:'Whey Protein Shake',       cal:120, protein:24,  carbs:3.0, fat:1.5, per:1,   unit:'scoop'},
+  {name:'Idli',                     cal:58,  protein:2.0, carbs:11,  fat:0.4, per:1,   unit:'piece'},
+  {name:'Sambar (100ml)',           cal:40,  protein:2.2, carbs:6.0, fat:0.6, per:100, unit:'ml'},
+  {name:'Coconut Chutney (tbsp)',   cal:45,  protein:0.4, carbs:2.0, fat:4.0, per:1,   unit:'tbsp'},
+  {name:'Honey',                    cal:304, protein:0.3, carbs:82,  fat:0,   per:100, unit:'g'},
+  {name:'Chia Seeds',               cal:486, protein:17,  carbs:42,  fat:31,  per:100, unit:'g'},
+  {name:'Dark Chocolate (70%)',     cal:600, protein:7.8, carbs:46,  fat:43,  per:100, unit:'g'},
+  {name:'Popcorn (air popped)',     cal:375, protein:13,  carbs:78,  fat:4.5, per:100, unit:'g'},
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let selectedFood = null;
+let currentMeal  = 'Breakfast';
+let waterGlasses = 0;
+
+const CALORIE_GOAL = 2000;
+const GOALS = { protein: 150, carbs: 200, fat: 65 };
+
+function getKey() {
+  return 'fitpro_calories_' + new Date().toDateString();
+}
+
+function loadLog() {
+  return JSON.parse(localStorage.getItem(getKey()) || '{"Breakfast":[],"Lunch":[],"Dinner":[],"Snack":[]}');
+}
+
+function saveLog(log) {
+  localStorage.setItem(getKey(), JSON.stringify(log));
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+  if (user.name) {
+    document.getElementById('userName').textContent = user.name;
+    document.getElementById('userAv').textContent   = user.name[0].toUpperCase();
+  }
+  document.getElementById('dateLabel').textContent = 'Today — ' + new Date().toLocaleDateString('en-IN', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  buildWaterTracker();
+  waterGlasses = parseInt(localStorage.getItem('fitpro_water_' + new Date().toDateString()) || '0');
+  updateWaterUI();
+  renderAll();
+});
+
+// ═══════════════════════════════════════════════
+// FOOD SEARCH
+// ═══════════════════════════════════════════════
+function searchFood() {
+  const q = document.getElementById('foodSearchInput').value.toLowerCase().trim();
+  const box = document.getElementById('foodResults');
+  if (!q) { box.style.display = 'none'; return; }
+
+  const matches = FOOD_DB.filter(f => f.name.toLowerCase().includes(q)).slice(0, 10);
+  if (!matches.length) { box.style.display = 'none'; return; }
+
+  box.innerHTML = matches.map(f => `
+    <div class="food-result-item" onclick="selectFood('${f.name.replace(/'/g,"\\'")}')">
+      <div>
+        <div class="fri-name">${f.name}</div>
+        <div class="fri-detail">P:${f.protein}g | C:${f.carbs}g | F:${f.fat}g · per ${f.per} ${f.unit}</div>
+      </div>
+      <div class="fri-cal">${f.cal} kcal</div>
+    </div>`).join('');
+  box.style.display = 'block';
+}
+
+function selectFood(name) {
+  selectedFood = FOOD_DB.find(f => f.name === name);
+  if (!selectedFood) return;
+  document.getElementById('foodResults').style.display = 'none';
+  document.getElementById('foodSearchInput').value = '';
+  document.getElementById('selectedPreview').style.display = 'block';
+  document.getElementById('qtyInput').value = selectedFood.per;
+  updateSelPreview();
+}
+
+function updateSelPreview() {
+  if (!selectedFood) return;
+  const qty = parseFloat(document.getElementById('qtyInput').value) || 0;
+  const scale = qty / selectedFood.per;
+  const cal  = Math.round(selectedFood.cal   * scale);
+  const prot = (selectedFood.protein * scale).toFixed(1);
+  const carb = (selectedFood.carbs   * scale).toFixed(1);
+  const fat  = (selectedFood.fat     * scale).toFixed(1);
+  document.getElementById('selFoodName').textContent   = selectedFood.name;
+  document.getElementById('selFoodMacros').textContent = `P: ${prot}g  C: ${carb}g  F: ${fat}g`;
+  document.getElementById('selFoodCal').textContent    = cal + ' kcal';
+}
+
+function addFoodToLog() {
+  if (!selectedFood) return;
+  const qty   = parseFloat(document.getElementById('qtyInput').value) || selectedFood.per;
+  const scale = qty / selectedFood.per;
+  const log   = loadLog();
+  if (!log[currentMeal]) log[currentMeal] = [];
+  log[currentMeal].push({
+    name:    selectedFood.name,
+    qty:     qty,
+    unit:    document.getElementById('unitSelect').value || selectedFood.unit,
+    cal:     Math.round(selectedFood.cal     * scale),
+    protein: parseFloat((selectedFood.protein * scale).toFixed(1)),
+    carbs:   parseFloat((selectedFood.carbs   * scale).toFixed(1)),
+    fat:     parseFloat((selectedFood.fat     * scale).toFixed(1)),
+    id:      Date.now()
+  });
+  saveLog(log);
+  selectedFood = null;
+  document.getElementById('selectedPreview').style.display = 'none';
+  renderAll();
+  showToast('Added to ' + currentMeal + '!');
+}
+
+function removeFood(meal, id) {
+  const log = loadLog();
+  log[meal] = log[meal].filter(item => item.id !== id);
+  saveLog(log);
+  renderAll();
+}
+
+function setMeal(meal, btn) {
+  currentMeal = meal;
+  document.querySelectorAll('.meal-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════
+function renderAll() {
+  const log = loadLog();
+  let totalCal = 0, totalProt = 0, totalCarbs = 0, totalFat = 0;
+  const colors = { Breakfast:'#fbbf24', Lunch:'#60a5fa', Dinner:'#c084fc', Snack:'#4ade80' };
+  const icons  = { Breakfast:'🌅', Lunch:'☀️', Dinner:'🌙', Snack:'🍎' };
+  let html = '';
+
+  ['Breakfast','Lunch','Dinner','Snack'].forEach(meal => {
+    const items = log[meal] || [];
+    const mealCal = items.reduce((s,i) => s + i.cal, 0);
+    items.forEach(i => { totalCal += i.cal; totalProt += i.protein; totalCarbs += i.carbs; totalFat += i.fat; });
+    if (!items.length) return;
+    html += `
+      <div class="meal-section">
+        <div class="meal-section-header">
+          <div class="meal-section-name" style="color:${colors[meal]}">${icons[meal]} ${meal}</div>
+          <div class="meal-total-cal">${mealCal} kcal</div>
+        </div>
+        ${items.map(item => `
+          <div class="logged-item">
+            <div>
+              <div class="li-name">${item.name}</div>
+              <div class="li-detail">${item.qty} ${item.unit} · P:${item.protein}g C:${item.carbs}g F:${item.fat}g</div>
+            </div>
+            <div class="li-right">
+              <span class="li-cal">${item.cal} kcal</span>
+              <button class="li-delete" onclick="removeFood('${meal}',${item.id})"><i class="bi bi-trash3"></i></button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  });
+
+  document.getElementById('mealsContainer').innerHTML = html || `
+    <div style="text-align:center;padding:30px;color:var(--muted);font-size:.88rem;">
+      <div style="font-size:2rem;margin-bottom:8px">🥗</div>
+      <div>No food logged yet today.</div>
+      <div style="font-size:.78rem;margin-top:4px;">Search for food above to get started.</div>
+    </div>`;
+
+  // Update summary cards
+  document.getElementById('calConsumed').textContent = totalCal;
+  document.getElementById('calRemain').textContent   = Math.max(0, CALORIE_GOAL - totalCal) + ' kcal left';
+  document.getElementById('proteinVal').textContent  = totalProt.toFixed(0) + 'g';
+  document.getElementById('carbsVal').textContent    = totalCarbs.toFixed(0) + 'g';
+  document.getElementById('fatVal').textContent      = totalFat.toFixed(0) + 'g';
+
+  // Ring
+  const pct = Math.min(totalCal / CALORIE_GOAL, 1);
+  const circ = 201;
+  document.getElementById('calRing').style.strokeDashoffset = circ - circ * pct;
+  document.getElementById('calRing').style.stroke = pct > 1 ? 'var(--danger)' : 'var(--accent)';
+
+  // Macro bars
+  const total = (totalProt * 4) + (totalCarbs * 4) + (totalFat * 9) || 1;
+  const pPct  = Math.min(100, Math.round(totalProt  / GOALS.protein  * 100));
+  const cPct  = Math.min(100, Math.round(totalCarbs / GOALS.carbs    * 100));
+  const fPct  = Math.min(100, Math.round(totalFat   / GOALS.fat      * 100));
+  document.getElementById('proteinBar').style.width = pPct + '%';
+  document.getElementById('carbsBar').style.width   = cPct + '%';
+  document.getElementById('fatBar').style.width     = fPct + '%';
+  document.getElementById('proteinPct').textContent = pPct + '%';
+  document.getElementById('carbsPct').textContent   = cPct + '%';
+  document.getElementById('fatPct').textContent     = fPct + '%';
+
+  // Update goals display
+  document.getElementById('proteinGoal').textContent = `${totalProt.toFixed(0)}g / ${GOALS.protein}g`;
+  document.getElementById('carbsGoal').textContent   = `${totalCarbs.toFixed(0)}g / ${GOALS.carbs}g`;
+  document.getElementById('fatGoal').textContent     = `${totalFat.toFixed(0)}g / ${GOALS.fat}g`;
+}
+
+// ═══════════════════════════════════════════════
+// BMI & BMR CALCULATOR
+// ═══════════════════════════════════════════════
+function calcBMI() {
+  const h = parseFloat(document.getElementById('bmiHeight').value);
+  const w = parseFloat(document.getElementById('bmiWeight').value);
+  const a = parseFloat(document.getElementById('bmiAge').value);
+  const g = document.getElementById('bmiGender').value;
+  if (!h || !w) return;
+
+  const hm  = h / 100;
+  const bmi = (w / (hm * hm)).toFixed(1);
+  let cat, color;
+  if (bmi < 18.5)       { cat = 'Underweight'; color = '#60a5fa'; }
+  else if (bmi < 25)    { cat = 'Normal Weight ✅'; color = '#4ade80'; }
+  else if (bmi < 30)    { cat = 'Overweight';   color = '#fbbf24'; }
+  else                  { cat = 'Obese';         color = '#f87171'; }
+
+  document.getElementById('bmiNum').textContent  = bmi;
+  document.getElementById('bmiNum').style.color  = color;
+  document.getElementById('bmiCat').textContent  = cat;
+  document.getElementById('bmiCat').style.color  = color;
+  document.getElementById('bmiRange').textContent = `Healthy BMI range: 18.5 – 24.9`;
+  document.getElementById('bmiResult').style.display = 'block';
+
+  // BMR (Mifflin-St Jeor)
+  if (!a || !g) return;
+  let bmr;
+  if (g === 'male')   bmr = 10 * w + 6.25 * h - 5 * a + 5;
+  else                bmr = 10 * w + 6.25 * h - 5 * a - 161;
+  const tdee = Math.round(bmr * 1.55);
+  document.getElementById('bmrCalc').textContent  = Math.round(bmr) + ' kcal/day';
+  document.getElementById('tdeeCalc').textContent = 'TDEE (moderately active): ' + tdee + ' kcal';
+  document.getElementById('bmrDisplay').textContent = Math.round(bmr) + ' kcal burned';
+}
+
+// ═══════════════════════════════════════════════
+// WATER TRACKER
+// ═══════════════════════════════════════════════
+function buildWaterTracker() {
+  let html = '';
+  for (let i = 0; i < 8; i++) {
+    html += `<div class="glass" id="glass${i}" onclick="toggleGlass(${i})"></div>`;
+  }
+  document.getElementById('glassGrid').innerHTML = html;
+}
+
+function toggleGlass(i) {
+  waterGlasses = (waterGlasses === i + 1) ? i : i + 1;
+  localStorage.setItem('fitpro_water_' + new Date().toDateString(), waterGlasses);
+  updateWaterUI();
+}
+
+function updateWaterUI() {
+  for (let i = 0; i < 8; i++) {
+    const el = document.getElementById('glass' + i);
+    el.classList.toggle('filled', i < waterGlasses);
+  }
+  document.getElementById('waterVal').textContent  = waterGlasses;
+  document.getElementById('waterText').textContent = waterGlasses + ' glasses';
+  document.getElementById('waterML').textContent   = '(' + (waterGlasses * 250) + ' ml)';
+}
+
+// Toast
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id='toast'; t.style.cssText='position:fixed;bottom:24px;right:24px;background:var(--accent);color:#000;padding:10px 20px;border-radius:10px;font-size:.84rem;font-weight:700;z-index:9999;transition:opacity .3s;'; document.body.appendChild(t); }
+  t.textContent = msg; t.style.opacity = '1';
+  setTimeout(() => { t.style.opacity = '0'; }, 2000);
+}
+
+// Close food results on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('.food-search')) {
+    document.getElementById('foodResults').style.display = 'none';
+  }
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/theme.js"></script>
+</body>
+</html>

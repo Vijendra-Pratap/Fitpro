@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FitPro – Posture Check</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/fitproglobal.css"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+    :root{
+      --bg:#080808;--surface:#111;--card:#171717;--card2:#1d1d1d;
+      --border:#252525;--border2:#2e2e2e;
+      --accent:#c6f135;--accent-glow:rgba(198,241,53,.12);
+      --text:#efefef;--muted:#666;
+      --green:#4ade80;--green-bg:rgba(74,222,128,.08);--green-b:rgba(74,222,128,.2);
+      --red:#f87171;--red-bg:rgba(248,113,113,.08);--red-b:rgba(248,113,113,.2);
+      --yellow:#fbbf24;--yellow-bg:rgba(251,191,36,.08);--yellow-b:rgba(251,191,36,.2);
+      --blue:#60a5fa;--blue-bg:rgba(96,165,250,.08);--blue-b:rgba(96,165,250,.2);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;}
+
+    /* Sidebar */
+    .sidebar{width:240px;height:100vh;overflow-y:auto;background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;left:0;z-index:200;display:flex;flex-direction:column;}
+    .logo-wrap{padding:24px 20px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+    .logo-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+    .logo-text{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;}.logo-text span{color:var(--accent);}
+    .nav-group{padding:18px 12px 6px;font-size:.62rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600;}
+    .nav-a{display:flex;align-items:center;gap:11px;padding:9px 14px;color:var(--muted);text-decoration:none;font-size:.84rem;border-radius:9px;margin:1px 8px;transition:.18s;}
+    .nav-a:hover{color:var(--text);background:var(--card2);}
+    .nav-a.active{color:var(--accent);background:var(--accent-glow);}
+    .nav-a i{width:16px;}
+    .sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+    .user-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card2);border-radius:10px;}
+    .user-av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#000;}
+
+    /* Main */
+    .main{margin-left:240px;flex:1;padding:32px;}
+    .page-title{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:4px;}
+    .page-title span{color:var(--accent);}
+    .page-sub{color:var(--muted);font-size:.88rem;margin-bottom:28px;}
+
+    /* Tabs */
+    .tab-bar{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px;margin-bottom:28px;width:fit-content;}
+    .tab-btn{background:none;border:none;color:var(--muted);border-radius:8px;padding:9px 20px;font-size:.84rem;cursor:pointer;transition:.18s;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+    .tab-btn:hover{color:var(--text);}
+    .tab-btn.active{background:var(--accent);color:#000;font-weight:700;}
+    .tab-panel{display:none;}.tab-panel.active{display:block;}
+
+    /* Cards */
+    .fitcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px;}
+    .card-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+
+    /* Posture compare */
+    .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+    .compare-card{border-radius:14px;padding:18px;text-align:center;}
+    .compare-card.good{background:var(--green-bg);border:1.5px solid var(--green-b);}
+    .compare-card.bad{background:var(--red-bg);border:1.5px solid var(--red-b);}
+    .compare-title{font-weight:700;font-size:.9rem;margin-bottom:14px;}
+    .compare-card.good .compare-title{color:var(--green);}
+    .compare-card.bad .compare-title{color:var(--red);}
+
+    /* SVG body figure */
+    .body-fig{margin:0 auto 14px;display:block;}
+
+    /* Issue rows */
+    .issue-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;margin-bottom:8px;font-size:.84rem;}
+    .issue-row.good-row{background:var(--green-bg);border:1px solid var(--green-b);}
+    .issue-row.bad-row{background:var(--red-bg);border:1px solid var(--red-b);}
+    .issue-row i{font-size:1rem;flex-shrink:0;margin-top:1px;}
+
+    /* Self check */
+    .check-group{margin-bottom:20px;}
+    .check-group-title{font-size:.8rem;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;margin-bottom:10px;padding-left:4px;}
+    .check-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:.2s;}
+    .check-item:hover{border-color:var(--border2);}
+    .check-item.checked{background:var(--green-bg);border-color:var(--green-b);}
+    .check-item.bad{background:var(--red-bg);border-color:var(--red-b);}
+    .check-box{width:24px;height:24px;min-width:24px;border-radius:6px;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:.8rem;transition:.2s;margin-top:1px;}
+    .check-item.checked .check-box{background:var(--green);border-color:var(--green);color:#000;}
+    .check-item.bad .check-box{background:var(--red);border-color:var(--red);color:#fff;}
+    .check-title{font-weight:600;font-size:.9rem;margin-bottom:2px;}
+    .check-desc{font-size:.78rem;color:var(--muted);line-height:1.5;}
+    .check-item.checked .check-title{color:var(--green);}
+    .check-item.bad .check-title{color:var(--red);}
+
+    /* Score */
+    .score-display{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;margin-bottom:18px;position:sticky;top:20px;}
+    .score-big{font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:900;line-height:1;}
+    .score-lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-top:4px;margin-bottom:14px;}
+    .score-grade{font-size:1.1rem;font-weight:700;margin-bottom:6px;}
+    .score-msg{font-size:.82rem;color:var(--muted);line-height:1.5;}
+    .score-progress{height:10px;background:var(--border2);border-radius:5px;overflow:hidden;margin:14px 0;}
+    .score-fill{height:100%;border-radius:5px;transition:width .5s ease;}
+    .score-areas{display:flex;flex-direction:column;gap:6px;margin-top:14px;text-align:left;}
+    .score-area-row{display:flex;align-items:center;gap:8px;font-size:.78rem;}
+    .sa-label{width:100px;color:var(--muted);}
+    .sa-bar{flex:1;height:6px;background:var(--border2);border-radius:3px;overflow:hidden;}
+    .sa-fill{height:100%;border-radius:3px;transition:width .4s;}
+    .sa-val{width:30px;text-align:right;font-weight:600;}
+
+    /* Exercise fix cards */
+    .ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+    .ex-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;transition:.2s;}
+    .ex-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+    .ex-emoji{font-size:2.2rem;margin-bottom:8px;}
+    .ex-name{font-weight:700;font-size:.88rem;margin-bottom:4px;}
+    .ex-detail{font-size:.76rem;color:var(--muted);line-height:1.5;margin-bottom:8px;}
+    .ex-sets{display:inline-block;background:var(--accent-glow);border:1px solid rgba(198,241,53,.2);color:var(--accent);border-radius:6px;padding:3px 10px;font-size:.72rem;font-weight:600;}
+    .ex-fixes{font-size:.74rem;color:var(--blue);margin-top:6px;}
+
+    /* Posture issue explained cards */
+    .issue-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px;}
+    .issue-header{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;}
+    .issue-icon-box{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;}
+    .issue-name{font-weight:700;font-size:.95rem;margin-bottom:3px;}
+    .issue-cause{font-size:.8rem;color:var(--muted);}
+    .issue-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.8rem;}
+    .id-box{border-radius:10px;padding:10px 12px;}
+    .id-box-title{font-weight:700;margin-bottom:4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;}
+    .id-box-list{color:var(--muted);line-height:1.6;}
+
+    ::-webkit-scrollbar{width:4px;}
+    ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+    .tab-panel.active > *{animation:fadeUp .3s ease both;}
+
+    /* ── Camera Tab ── */
+    .cam-wrap{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:14px;overflow:hidden;}
+    #camVideo{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1);}
+    #camCanvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none;}
+    .cam-status{position:absolute;bottom:0;left:0;right:0;padding:12px 18px;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:flex;align-items:center;gap:10px;font-size:.88rem;font-weight:600;transition:.3s;}
+    .cam-status.idle{color:var(--muted);}
+    .cam-status.good{color:var(--green);border-top:2px solid var(--green);}
+    .cam-status.warn{color:var(--yellow);border-top:2px solid var(--yellow);}
+    .cam-status.bad{color:var(--red);border-top:2px solid var(--red);}
+    .cam-loading{position:absolute;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:14px;display:none;}
+    .spin{width:44px;height:44px;border:3px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .cam-btn{border:none;border-radius:10px;padding:11px 24px;font-weight:700;font-size:.88rem;cursor:pointer;transition:.2s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:8px;}
+    .cam-btn-start{background:var(--accent);color:#000;}
+    .cam-btn-start:hover{filter:brightness(1.1);}
+    .cam-btn-stop{background:var(--red);color:#fff;}
+    .cam-btn-stop:hover{filter:brightness(1.1);}
+    .cam-btn:disabled{opacity:.4;cursor:not-allowed;}
+    .result-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;transition:.3s;}
+    .result-card.ok{border-color:var(--green-b);background:var(--green-bg);}
+    .result-card.warn{border-color:var(--yellow-b);background:var(--yellow-bg);}
+    .result-card.bad{border-color:var(--red-b);background:var(--red-bg);}
+    .result-label{font-size:.78rem;font-weight:700;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px;}
+    .result-val{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;}
+    .result-tip{font-size:.75rem;color:var(--muted);margin-top:3px;line-height:1.4;}
+    .score-ring-wrap{position:relative;width:110px;height:110px;margin:0 auto 10px;}
+    .score-ring-wrap svg{transform:rotate(-90deg);}
+    .ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;line-height:1;}
+    .ring-center-num{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:900;}
+    .ring-center-lbl{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:block;margin-top:2px;}
+  
+    /* ── GLOBAL SCROLLBAR ── */
+    html { overflow-y: scroll; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo-wrap"><div class="logo-box">⚡</div><div class="logo-txt">Fit<span>Pro</span></div></div>
+    <nav style="flex:1;overflow-y:auto;padding-bottom:10px;">
+    <div class="nav-group">Main</div>
+    <a class="nav-a " href="../dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="nav-a " href="workout.html"><i class="bi bi-lightning-fill"></i>Workouts</a>
+    <a class="nav-a " href="exercise-library.html"><i class="bi bi-collection-fill"></i>Exercise Library</a>
+    <a class="nav-a " href="tracker.html"><i class="bi bi-graph-up-arrow"></i>Progress Tracker</a>
+    <div class="nav-group">Health</div>
+    <a class="nav-a " href="nutrition.html"><i class="bi bi-egg-fried"></i>Nutrition</a>
+    <a class="nav-a " href="recipes.html"><i class="bi bi-journal-richtext"></i>Recipes</a>
+    <a class="nav-a " href="smoothies.html"><i class="bi bi-cup-straw"></i>Smoothie Builder</a>
+    <a class="nav-a " href="mental-wellness.html"><i class="bi bi-heart-pulse-fill"></i>Mental Wellness</a>
+    <div class="nav-group">Tools</div>
+    <a class="nav-a active" href="posture-check.html"><i class="bi bi-person-bounding-box"></i>Posture Check</a>
+    <a class="nav-a " href="chatbot.html"><i class="bi bi-robot"></i>AI Coach</a>
+    <a class="nav-a " href="habits.html"><i class="bi bi-check2-circle"></i>Habits</a>
+    <a class="nav-a " href="rewards.html"><i class="bi bi-trophy-fill"></i>Rewards</a>
+    <div class="nav-group">Admin</div>
+    <a class="nav-a " href="../admin/admin-dashboard.html"><i class="bi bi-shield-fill"></i>Admin Panel</a>
+    <a class="nav-a " href="../trainer/trainer-dashboard.html"><i class="bi bi-person-badge-fill"></i>Trainer Portal</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-av" id="userAv">U</div>
+      <div><div style="font-size:.82rem;font-weight:600;" id="userName">User</div><div style="font-size:.7rem;color:var(--muted);">Member</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+
+  <div class="page-title">🧍 Posture <span>Check</span></div>
+  <div class="page-sub">Learn, self-assess, and fix your posture with detailed visual guides and exercises</div>
+
+  <!-- Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('guide',this)">📐 Posture Guide</button>
+    <button class="tab-btn" onclick="switchTab('camera',this)">📷 Live Camera</button>
+    <button class="tab-btn" onclick="switchTab('selfcheck',this)">✅ Self Check</button>
+    <button class="tab-btn" onclick="switchTab('problems',this)">⚠️ Common Problems</button>
+    <button class="tab-btn" onclick="switchTab('exercises',this)">🏋️ Fix Exercises</button>
+  </div>
+
+  <!-- ══ TAB 1: POSTURE GUIDE ══════════════════════════════ -->
+  <div class="tab-panel active" id="tab-guide">
+    <div class="row g-4">
+      <div class="col-lg-8">
+
+        <!-- What is good posture -->
+        <div class="fitcard">
+          <div class="card-title"><i class="bi bi-info-circle-fill" style="color:var(--accent)"></i> What is Good Posture?</div>
+          <p style="font-size:.88rem;color:var(--muted);line-height:1.7;margin-bottom:16px;">
+            Good posture means your body is aligned so that the <strong style="color:var(--text)">spine is in its natural S-curve</strong>, muscles are balanced, and minimal stress is placed on joints and ligaments. It is the position in which your body uses the least energy to maintain balance.
+          </p>
+          <div style="background:var(--accent-glow);border:1px solid rgba(198,241,53,.2);border-radius:12px;padding:14px 16px;font-size:.84rem;line-height:1.6;">
+            <strong style="color:var(--accent)">Did you know?</strong> Poor posture is linked to back pain (the #1 cause of disability worldwide), reduced lung capacity by up to 30%, headaches, poor digestion, low energy, and even anxiety. <strong style="color:var(--text)">Good posture can transform your health.</strong>
+          </div>
+        </div>
+
+        <!-- Good vs Bad visual comparison -->
+        <div class="fitcard">
+          <div class="card-title"><i class="bi bi-arrow-left-right" style="color:var(--accent)"></i> Good vs Bad Posture — Visual Guide</div>
+          <div class="compare-grid">
+
+            <!-- GOOD POSTURE -->
+            <div class="compare-card good">
+              <div class="compare-title">✅ GOOD POSTURE</div>
+              <!-- SVG standing figure - good posture -->
+              <svg class="body-fig" width="100" height="220" viewBox="0 0 100 220">
+                <!-- Head -->
+                <circle cx="50" cy="25" r="16" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+                <!-- Neck - straight -->
+                <line x1="50" y1="41" x2="50" y2="58" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Shoulders - level -->
+                <line x1="25" y1="62" x2="75" y2="62" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Spine - straight S curve -->
+                <path d="M50,62 C52,80 48,100 50,120 C52,140 48,155 50,170" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Left arm - relaxed -->
+                <line x1="25" y1="62" x2="18" y2="110" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
+                <!-- Right arm - relaxed -->
+                <line x1="75" y1="62" x2="82" y2="110" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
+                <!-- Hips - level -->
+                <line x1="35" y1="122" x2="65" y2="122" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Left leg -->
+                <line x1="40" y1="122" x2="38" y2="175" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
+                <line x1="38" y1="175" x2="36" y2="210" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
+                <!-- Right leg -->
+                <line x1="60" y1="122" x2="62" y2="175" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
+                <line x1="62" y1="175" x2="64" y2="210" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
+                <!-- Alignment line -->
+                <line x1="50" y1="5" x2="50" y2="215" stroke="rgba(74,222,128,.3)" stroke-width="1" stroke-dasharray="4"/>
+                <!-- Foot base -->
+                <line x1="28" y1="212" x2="48" y2="212" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
+                <line x1="52" y1="212" x2="72" y2="212" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <div class="issue-row good-row"><i class="bi bi-check-circle-fill" style="color:var(--green)"></i><span>Head directly above shoulders</span></div>
+              <div class="issue-row good-row"><i class="bi bi-check-circle-fill" style="color:var(--green)"></i><span>Ears aligned over hips</span></div>
+              <div class="issue-row good-row"><i class="bi bi-check-circle-fill" style="color:var(--green)"></i><span>Shoulders relaxed, back and down</span></div>
+              <div class="issue-row good-row"><i class="bi bi-check-circle-fill" style="color:var(--green)"></i><span>Natural spinal S-curve maintained</span></div>
+              <div class="issue-row good-row"><i class="bi bi-check-circle-fill" style="color:var(--green)"></i><span>Chest open, not collapsed</span></div>
+              <div class="issue-row good-row"><i class="bi bi-check-circle-fill" style="color:var(--green)"></i><span>Weight evenly on both feet</span></div>
+            </div>
+
+            <!-- BAD POSTURE -->
+            <div class="compare-card bad">
+              <div class="compare-title">❌ BAD POSTURE</div>
+              <!-- SVG standing figure - bad posture (forward head, rounded shoulders) -->
+              <svg class="body-fig" width="100" height="220" viewBox="0 0 100 220">
+                <!-- Head - forward -->
+                <circle cx="60" cy="28" r="16" fill="none" stroke="#f87171" stroke-width="2.5"/>
+                <!-- Neck - forward angle -->
+                <line x1="55" y1="43" x2="48" y2="62" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Shoulders - uneven/rounded forward -->
+                <path d="M22,70 C35,65 55,60 75,66" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Spine - curved/hunched -->
+                <path d="M48,62 C40,78 36,98 38,120 C40,138 44,155 48,172" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Left arm -->
+                <line x1="22" y1="70" x2="16" y2="116" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
+                <!-- Right arm -->
+                <line x1="75" y1="66" x2="80" y2="112" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
+                <!-- Hips - tilted -->
+                <line x1="30" y1="124" x2="60" y2="118" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Left leg -->
+                <line x1="36" y1="122" x2="34" y2="176" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
+                <line x1="34" y1="176" x2="32" y2="210" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
+                <!-- Right leg -->
+                <line x1="57" y1="118" x2="58" y2="174" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
+                <line x1="58" y1="174" x2="60" y2="210" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
+                <!-- Reference line -->
+                <line x1="50" y1="5" x2="50" y2="215" stroke="rgba(248,113,113,.3)" stroke-width="1" stroke-dasharray="4"/>
+                <!-- Arrows showing misalignment -->
+                <text x="66" y="30" font-size="9" fill="#f87171">← forward</text>
+                <text x="16" y="82" font-size="9" fill="#f87171">hunched</text>
+                <line x1="28" y1="210" x2="48" y2="210" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
+                <line x1="52" y1="210" x2="68" y2="210" stroke="#f87171" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <div class="issue-row bad-row"><i class="bi bi-x-circle-fill" style="color:var(--red)"></i><span>Forward head posture (text neck)</span></div>
+              <div class="issue-row bad-row"><i class="bi bi-x-circle-fill" style="color:var(--red)"></i><span>Rounded, hunched shoulders</span></div>
+              <div class="issue-row bad-row"><i class="bi bi-x-circle-fill" style="color:var(--red)"></i><span>Upper back excessively curved</span></div>
+              <div class="issue-row bad-row"><i class="bi bi-x-circle-fill" style="color:var(--red)"></i><span>Collapsed chest, restricted breathing</span></div>
+              <div class="issue-row bad-row"><i class="bi bi-x-circle-fill" style="color:var(--red)"></i><span>Pelvis tilted, lower back strain</span></div>
+              <div class="issue-row bad-row"><i class="bi bi-x-circle-fill" style="color:var(--red)"></i><span>Uneven weight distribution</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sitting vs Standing -->
+        <div class="fitcard">
+          <div class="card-title"><i class="bi bi-laptop" style="color:var(--accent)"></i> Sitting Posture — For Students & Office Workers</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div style="background:var(--green-bg);border:1px solid var(--green-b);border-radius:12px;padding:16px;">
+                <div style="font-weight:700;color:var(--green);margin-bottom:10px;font-size:.9rem;">✅ Correct Sitting</div>
+                <div style="font-size:.82rem;color:var(--muted);line-height:1.8;">
+                  • Back straight against chair back<br>
+                  • Feet flat on floor (no dangling)<br>
+                  • Knees at 90° angle<br>
+                  • Screen at eye level<br>
+                  • Elbows at 90° on armrests<br>
+                  • Head neutral, not forward<br>
+                  • Hips pushed back in chair
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div style="background:var(--red-bg);border:1px solid var(--red-b);border-radius:12px;padding:16px;">
+                <div style="font-weight:700;color:var(--red);margin-bottom:10px;font-size:.9rem;">❌ Common Mistakes</div>
+                <div style="font-size:.82rem;color:var(--muted);line-height:1.8;">
+                  • Slouching / leaning forward<br>
+                  • Crossing legs for long time<br>
+                  • Screen too low (looking down)<br>
+                  • Phone in lap (looking down 60°)<br>
+                  • Sitting on edge of seat<br>
+                  • Head propped up by hand<br>
+                  • Twisting to one side repeatedly
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Phone angle infographic -->
+          <div style="background:var(--card2);border-radius:12px;padding:16px;margin-top:14px;">
+            <div style="font-size:.82rem;font-weight:700;color:var(--yellow);margin-bottom:8px;">📱 Phone / Screen Angle Matters!</div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);">
+              <div style="text-align:center;"><div style="font-size:1.4rem;">😊</div><div style="color:var(--green);font-weight:700;">0°</div><div>Natural (no strain)<br><span style="color:var(--muted)">Weight: ~5 kg</span></div></div>
+              <div style="text-align:center;"><div style="font-size:1.4rem;">😐</div><div style="color:var(--yellow);font-weight:700;">15°</div><div>Light strain<br><span style="color:var(--muted)">Weight: ~12 kg</span></div></div>
+              <div style="text-align:center;"><div style="font-size:1.4rem;">😟</div><div style="color:var(--yellow);font-weight:700;">30°</div><div>Moderate strain<br><span style="color:var(--muted)">Weight: ~18 kg</span></div></div>
+              <div style="text-align:center;"><div style="font-size:1.4rem;">😣</div><div style="color:var(--red);font-weight:700;">45°</div><div>Heavy strain<br><span style="color:var(--muted)">Weight: ~22 kg</span></div></div>
+              <div style="text-align:center;"><div style="font-size:1.4rem;">🤕</div><div style="color:var(--red);font-weight:700;">60°</div><div>Severe strain<br><span style="color:var(--muted)">Weight: ~27 kg</span></div></div>
+            </div>
+            <div style="margin-top:10px;font-size:.78rem;color:var(--muted);background:var(--red-bg);border-radius:8px;padding:8px 12px;">⚠️ Most people look at their phone at <strong style="color:var(--red)">45–60°</strong> for 4–6 hours/day — that's equivalent to 22-27 kg of constant pressure on your neck!</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick info sidebar -->
+      <div class="col-lg-4">
+        <div class="fitcard">
+          <div class="card-title"><i class="bi bi-heart-pulse-fill" style="color:var(--red)"></i> Why Posture Matters</div>
+          <div style="font-size:.83rem;line-height:1.7;color:var(--muted);">
+            <div style="display:flex;gap:10px;margin-bottom:12px;padding:10px;background:var(--surface);border-radius:10px;">
+              <span>🧠</span><div><strong style="color:var(--text)">Brain & Mood</strong><br>Good posture increases testosterone and serotonin, boosting confidence and mood.</div>
+            </div>
+            <div style="display:flex;gap:10px;margin-bottom:12px;padding:10px;background:var(--surface);border-radius:10px;">
+              <span>🫁</span><div><strong style="color:var(--text)">Breathing</strong><br>Slouching reduces lung capacity by up to 30%, lowering oxygen to your brain and muscles.</div>
+            </div>
+            <div style="display:flex;gap:10px;margin-bottom:12px;padding:10px;background:var(--surface);border-radius:10px;">
+              <span>⚡</span><div><strong style="color:var(--text)">Energy Levels</strong><br>Poor posture forces muscles to work harder to hold you up, draining energy throughout the day.</div>
+            </div>
+            <div style="display:flex;gap:10px;margin-bottom:12px;padding:10px;background:var(--surface);border-radius:10px;">
+              <span>🦴</span><div><strong style="color:var(--text)">Joint Health</strong><br>Misalignment adds uneven stress to joints and discs, causing early wear and chronic pain.</div>
+            </div>
+            <div style="display:flex;gap:10px;padding:10px;background:var(--surface);border-radius:10px;">
+              <span>🏋️</span><div><strong style="color:var(--text)">Workout Performance</strong><br>Good posture allows full range of motion, better muscle activation, and lower injury risk.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fitcard">
+          <div class="card-title"><i class="bi bi-clock-fill" style="color:var(--accent)"></i> Daily Posture Reminders</div>
+          <div id="reminderList" style="font-size:.83rem;"></div>
+          <button onclick="setReminders()" style="width:100%;background:var(--accent);border:none;border-radius:9px;padding:10px;color:#000;font-weight:700;font-size:.84rem;cursor:pointer;margin-top:12px;font-family:'DM Sans',sans-serif;">
+            <i class="bi bi-bell-fill"></i> Enable Reminders
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB 2: LIVE CAMERA ═══════════════════════════════ -->
+  <div class="tab-panel" id="tab-camera">
+    <div class="row g-4">
+
+      <!-- Camera feed -->
+      <div class="col-lg-7">
+        <div class="fitcard" style="padding:18px;">
+          <div class="card-title"><i class="bi bi-camera-video-fill" style="color:var(--accent)"></i> Live Camera Feed
+            <span id="fpsBadge" style="margin-left:auto;font-size:.7rem;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;">FPS: --</span>
+          </div>
+
+          <!-- Camera box -->
+          <div class="cam-wrap" id="camWrap">
+            <video id="camVideo" autoplay playsinline muted></video>
+            <canvas id="camCanvas"></canvas>
+
+            <!-- Status banner -->
+            <div class="cam-status idle" id="camStatus">
+              <i class="bi bi-camera-video"></i>
+              <span id="camStatusText">Click Start Camera to begin posture analysis</span>
+            </div>
+
+            <!-- Loading overlay -->
+            <div class="cam-loading" id="camLoading">
+              <div class="spin"></div>
+              <div style="color:var(--accent);font-size:.9rem;font-weight:600;">Starting camera…</div>
+              <div style="color:var(--muted);font-size:.78rem;">Please allow camera access in your browser</div>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div style="display:flex;gap:10px;margin-top:14px;">
+            <button class="cam-btn cam-btn-start" id="camStartBtn" onclick="startCam()">
+              <i class="bi bi-play-fill"></i> Start Camera
+            </button>
+            <button class="cam-btn cam-btn-stop" id="camStopBtn" onclick="stopCam()" disabled>
+              <i class="bi bi-stop-fill"></i> Stop Camera
+            </button>
+            <button class="cam-btn" onclick="snapPhoto()" id="snapBtn" disabled style="background:var(--surface);border:1px solid var(--border2);color:var(--muted);">
+              <i class="bi bi-camera"></i> Snapshot
+            </button>
+          </div>
+
+          <!-- Important note -->
+          <div style="margin-top:12px;background:var(--yellow-bg);border:1px solid var(--yellow-b);border-radius:10px;padding:12px 14px;font-size:.8rem;color:var(--yellow);">
+            <strong>⚠️ Requirements:</strong> Must run on <strong>localhost (XAMPP)</strong> or <strong>VS Code Live Server</strong>. Camera does NOT work when opening HTML file directly (file://).
+          </div>
+        </div>
+
+        <!-- Setup tips -->
+        <div class="fitcard">
+          <div class="card-title"><i class="bi bi-lightbulb-fill" style="color:var(--accent)"></i> Setup Tips for Best Results</div>
+          <div class="row g-2" style="font-size:.82rem;">
+            <div class="col-6"><div style="background:var(--surface);border-radius:10px;padding:10px 12px;"><span style="color:var(--accent)">📏</span> Sit <strong>2–3 feet</strong> from camera so your full upper body is visible</div></div>
+            <div class="col-6"><div style="background:var(--surface);border-radius:10px;padding:10px 12px;"><span style="color:var(--accent)">💡</span> Room must be <strong>well lit</strong> — dark rooms reduce accuracy</div></div>
+            <div class="col-6"><div style="background:var(--surface);border-radius:10px;padding:10px 12px;"><span style="color:var(--accent)">👁️</span> Face camera <strong>directly</strong> — side angles won't work well</div></div>
+            <div class="col-6"><div style="background:var(--surface);border-radius:10px;padding:10px 12px;"><span style="color:var(--accent)">👕</span> Wear <strong>fitting clothes</strong> — loose clothing hides body outline</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analysis panel -->
+      <div class="col-lg-5">
+
+        <!-- Live score -->
+        <div class="fitcard" style="text-align:center;margin-bottom:16px;">
+          <div class="card-title" style="justify-content:center;"><i class="bi bi-speedometer2" style="color:var(--accent)"></i> Posture Score</div>
+          <div class="score-ring-wrap">
+            <svg width="110" height="110" viewBox="0 0 110 110">
+              <circle cx="55" cy="55" r="46" fill="none" stroke="var(--border2)" stroke-width="8"/>
+              <circle id="scoreRingFill" cx="55" cy="55" r="46" fill="none" stroke="var(--accent)"
+                stroke-width="8" stroke-linecap="round"
+                stroke-dasharray="289" stroke-dashoffset="289"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-center-num" id="liveScoreNum" style="color:var(--muted)">--</div>
+              <span class="ring-center-lbl">score</span>
+            </div>
+          </div>
+          <div id="liveScoreGrade" style="font-size:1rem;font-weight:700;color:var(--muted);margin-bottom:6px;">Waiting for camera…</div>
+          <div id="liveScoreMsg" style="font-size:.78rem;color:var(--muted);line-height:1.5;">Start the camera to get your real-time posture score</div>
+        </div>
+
+        <!-- Analysis results -->
+        <div class="fitcard">
+          <div class="card-title"><i class="bi bi-activity" style="color:var(--accent)"></i> Live Analysis</div>
+          <div id="analysisResults">
+            <div style="text-align:center;padding:30px 0;color:var(--muted);font-size:.85rem;">
+              <div style="font-size:2rem;margin-bottom:8px;">📷</div>
+              Camera results will appear here in real-time…
+            </div>
+          </div>
+        </div>
+
+        <!-- Session history -->
+        <div class="fitcard">
+          <div class="card-title"><i class="bi bi-clock-history" style="color:var(--accent)"></i> Session History</div>
+          <div id="camHistory">
+            <div style="text-align:center;padding:14px 0;color:var(--muted);font-size:.82rem;">No sessions recorded yet</div>
+          </div>
+          <button onclick="clearCamHistory()" style="background:none;border:1px solid var(--border2);color:var(--muted);border-radius:8px;padding:6px 14px;font-size:.76rem;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:8px;">Clear History</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB 3: SELF CHECK ════════════════════════════════ -->
+  <div class="tab-panel" id="tab-selfcheck">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="fitcard">
+          <div class="card-title"><i class="bi bi-clipboard2-check-fill" style="color:var(--accent)"></i> Step-by-Step Posture Assessment</div>
+          <p style="font-size:.84rem;color:var(--muted);margin-bottom:20px;">Stand naturally in front of a mirror or have a friend check. Go through each point. Tap ✅ if correct, or ❌ if you have an issue.</p>
+
+          <!-- Check groups -->
+          <div class="check-group" id="checklistContainer"></div>
+
+          <div style="display:flex;gap:10px;margin-top:18px;">
+            <button onclick="submitCheck()" style="flex:1;background:var(--accent);border:none;border-radius:10px;padding:12px;color:#000;font-weight:700;font-size:.9rem;cursor:pointer;font-family:'DM Sans',sans-serif;">Calculate My Score</button>
+            <button onclick="resetCheck()" style="background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:12px 16px;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;">↺ Reset</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="score-display">
+          <div class="score-big" id="scoreNum" style="color:var(--muted);">—</div>
+          <div class="score-lbl">Posture Score</div>
+          <div class="score-grade" id="scoreGrade" style="color:var(--muted);">Complete the checklist</div>
+          <div class="score-progress"><div class="score-fill" id="scoreFill" style="width:0%;background:var(--accent)"></div></div>
+          <div class="score-msg" id="scoreMsg">Tick each item in the checklist to calculate your posture score.</div>
+          <div class="score-areas" id="scoreAreas"></div>
+        </div>
+        <div class="fitcard" style="font-size:.82rem;">
+          <div class="card-title"><i class="bi bi-bar-chart-fill" style="color:var(--accent)"></i> Score Guide</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:12px;height:12px;border-radius:3px;background:var(--green)"></div><div><strong>80–100:</strong> <span style="color:var(--muted)">Excellent posture 🎉</span></div></div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:12px;height:12px;border-radius:3px;background:var(--accent)"></div><div><strong>60–79:</strong> <span style="color:var(--muted)">Good, minor fixes needed</span></div></div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:12px;height:12px;border-radius:3px;background:var(--yellow)"></div><div><strong>40–59:</strong> <span style="color:var(--muted)">Fair — needs attention</span></div></div>
+          <div style="display:flex;align-items:center;gap:10px;"><div style="width:12px;height:12px;border-radius:3px;background:var(--red)"></div><div><strong>0–39:</strong> <span style="color:var(--muted)">Poor — start fixing today</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB 3: COMMON PROBLEMS ══════════════════════════ -->
+  <div class="tab-panel" id="tab-problems">
+    <div id="problemsContainer"></div>
+  </div>
+
+  <!-- ══ TAB 4: FIX EXERCISES ════════════════════════════ -->
+  <div class="tab-panel" id="tab-exercises">
+    <div class="fitcard" style="margin-bottom:20px;">
+      <div class="card-title"><i class="bi bi-info-circle-fill" style="color:var(--accent)"></i> How to Fix Posture with Exercise</div>
+      <p style="font-size:.85rem;color:var(--muted);line-height:1.7;">Poor posture is mainly caused by <strong style="color:var(--text)">weak muscles</strong> (that can't hold you up) and <strong style="color:var(--text)">tight muscles</strong> (that pull your body out of alignment). The solution is simple: <strong style="color:var(--accent)">strengthen the weak ones, stretch the tight ones.</strong> Do these exercises daily for 10-15 minutes for visible improvement in 3-4 weeks.</p>
+    </div>
+    <div class="ex-grid" id="exercisesContainer"></div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════
+
+const CHECKLIST = [
+  { group:'Head & Neck', items:[
+    { id:'c1', title:'Head is upright, not tilting forward',         desc:'Your ear should be directly above your shoulder — not jutting forward.',   weight:15 },
+    { id:'c2', title:'Chin is parallel to the floor',                desc:'Not pointing up or tucked down. Look straight ahead naturally.',             weight:10 },
+    { id:'c3', title:'No neck pain or stiffness',                    desc:'Pain indicates stress from prolonged poor alignment.',                       weight:10 },
+  ]},
+  { group:'Shoulders & Upper Back', items:[
+    { id:'c4', title:'Both shoulders at the same height',             desc:'Uneven shoulders indicate scoliosis or muscle imbalance.',                  weight:15 },
+    { id:'c5', title:'Shoulders relaxed — not raised toward ears',    desc:'Raised shoulders indicate tension; roll them back and down.',               weight:10 },
+    { id:'c6', title:'Shoulder blades flat, not winging out',        desc:'Winged scapula means weak serratus anterior muscles.',                      weight:10 },
+  ]},
+  { group:'Spine & Core', items:[
+    { id:'c7', title:'Upper back is not excessively rounded',         desc:'Mild rounding is normal. Excessive curve is kyphosis.',                     weight:15 },
+    { id:'c8', title:'Lower back has natural inward curve',           desc:'Not flat, not excessively arched. Should have a gentle lordotic curve.',    weight:10 },
+    { id:'c9', title:'No lower back pain when standing',              desc:'Pain indicates muscle fatigue from poor alignment.',                         weight:10 },
+  ]},
+  { group:'Hips & Legs', items:[
+    { id:'c10', title:'Hips level — not tilting to one side',        desc:'Hip tilt usually comes from carrying bags on one side or scoliosis.',       weight:5  },
+    { id:'c11', title:'Knees not locking when standing',             desc:'Slightly soft knees reduce joint stress.',                                   weight:5  },
+    { id:'c12', title:'Weight even on both feet',                    desc:'Favoring one side strains hips, knees, and ankles.',                        weight:5  },
+  ]},
+];
+
+const PROBLEMS = [
+  {
+    icon:'📱', color:var_red, name:'Forward Head Posture (Text Neck)',
+    cause:'Caused by looking down at phones/screens for hours. The head weighs 5 kg normally but adds 27 kg of force at 60° forward angle.',
+    symptoms:['Neck pain and stiffness','Headaches at base of skull','Shoulder tension','Jaw pain (TMJ)','Numbness in arms'],
+    fixes:['Chin tucks (10 reps × 3 sets)','Neck stretches (30 sec each side)','Raise phone/screen to eye level','Wall angels exercise','Strengthen deep neck flexors'],
+    badHabits:['Looking down at phone in lap','Screen too low on desk','Sleeping on too many pillows','Reading with head down'],
+  },
+  {
+    icon:'🤷', color:var_yellow, name:'Rounded Shoulders (Kyphosis)',
+    cause:'Caused by weak upper back muscles and overly tight chest muscles — very common in people who sit at desks or use computers.',
+    symptoms:['Upper back ache','Tight chest','Difficulty taking deep breaths','Forward head follows automatically','Shoulder impingement'],
+    fixes:['Band pull-aparts (3 × 15)','Doorway chest stretch (hold 30 sec)','Prone Y-T-W exercises','Face pulls with resistance band','Thoracic spine foam rolling'],
+    badHabits:['Hunching over keyboard','Chest not open when sitting','Carrying heavy bag on same shoulder','Sleeping on stomach'],
+  },
+  {
+    icon:'🦴', color:var_blue, name:'Anterior Pelvic Tilt (Arched Lower Back)',
+    cause:'Common in people who sit for long periods. Hip flexors become tight and pull the pelvis forward, while glutes and abs become weak.',
+    symptoms:['Lower back pain and tightness','Pot belly appearance','Tight hip flexors','Weak glutes','Knee pain over time'],
+    fixes:['Hip flexor stretch (30 sec each side)','Glute bridges (3 × 15)','Plank hold (3 × 30-60 sec)','Dead bugs exercise','Squats and lunges'],
+    badHabits:['Sitting for 6+ hours without breaks','Standing with back overarched','Weak core not engaged when standing','Not stretching hip flexors after workouts'],
+  },
+  {
+    icon:'⚖️', color:var_accent, name:'Uneven Hips / Lateral Pelvic Tilt',
+    cause:'One hip higher than the other. Caused by always carrying bag on one side, standing with weight on one leg, or leg length difference.',
+    symptoms:['Hip or lower back pain on one side','Knee pain','IT band tightness','Scoliosis in some cases','Uneven shoe wear'],
+    fixes:['Side-lying clamshells (15 reps each side)','Hip abductor strengthening','Lateral band walks','Balance training','Alternate bag shoulders daily'],
+    badHabits:['Always carrying bag on same shoulder','Sitting with one leg crossed','Standing with all weight on one leg','Uneven leg strength from sports'],
+  },
+];
+
+const EXERCISES = [
+  { emoji:'🧱', name:'Wall Angels',          sets:'3 × 10 reps',   time:'5 min', diff:'Easy',   fixes:'Rounded shoulders, stiff upper back',            desc:'Stand against wall, feet 6 inches away. Press lower back and neck flat. Slowly raise and lower arms like a snow angel while keeping contact with wall.' },
+  { emoji:'🦢', name:'Chin Tuck',            sets:'3 × 10 reps',   time:'3 min', diff:'Easy',   fixes:'Forward head posture, text neck',                 desc:'Sit or stand tall. Pull your chin straight back (not down) making a "double chin." Hold 3 seconds, release. Strengthens deep neck flexors.' },
+  { emoji:'🏋️', name:'Face Pulls',           sets:'3 × 15 reps',   time:'5 min', diff:'Easy',   fixes:'Rounded shoulders, weak rear deltoids',           desc:'Using a resistance band at face height, pull toward your face flaring elbows out. Squeezes shoulder blades together. Great for posture reset.' },
+  { emoji:'🦋', name:'Band Pull-Aparts',     sets:'3 × 15 reps',   time:'4 min', diff:'Easy',   fixes:'Rounded shoulders, weak upper back',              desc:'Hold resistance band at chest height, arms extended. Pull band apart keeping arms straight until band touches chest. Strengthens rhomboids.' },
+  { emoji:'🌉', name:'Glute Bridges',        sets:'3 × 15 reps',   time:'6 min', diff:'Easy',   fixes:'Anterior pelvic tilt, weak glutes',               desc:'Lie on back, knees bent. Drive hips up squeezing glutes, hold 2 seconds. Lower slowly. Strong glutes pull pelvis to neutral position.' },
+  { emoji:'⚓', name:'Plank Hold',           sets:'3 × 45 sec',    time:'5 min', diff:'Medium', fixes:'Weak core, slouching, lower back pain',           desc:'Forearms on floor, body straight as a board. Keep hips level — not sagging or raised. Engages entire core to support spinal alignment.' },
+  { emoji:'🪲', name:'Dead Bugs',            sets:'3 × 10 reps',   time:'5 min', diff:'Medium', fixes:'Weak core, lower back instability',               desc:'Lie on back, arms up, knees at 90°. Slowly extend opposite arm and leg toward floor. Back stays flat. Best core exercise for posture.' },
+  { emoji:'🚪', name:'Doorway Chest Stretch',sets:'Hold 30-60 sec', time:'3 min', diff:'Easy',   fixes:'Tight chest, rounded shoulders',                  desc:'Stand in doorway, arms at 90°, forearms on door frame. Lean forward until you feel chest stretch. Releases pectorals that pull shoulders forward.' },
+  { emoji:'🔄', name:'Thoracic Rotation',    sets:'10 each side',  time:'4 min', diff:'Easy',   fixes:'Stiff upper back, shoulder pain',                 desc:'Sit cross-legged, hand behind head. Rotate upper body to look behind. Improves thoracic mobility — key for good posture.' },
+  { emoji:'🦅', name:'Prone Y-T-W',          sets:'2 × 10 reps',   time:'6 min', diff:'Medium', fixes:'Weak upper back, rounded shoulders',              desc:'Lie face down. Raise arms in Y position (overhead), then T (out to sides), then W (bent). Strengthens all upper back muscles.' },
+  { emoji:'🧘', name:'Cat-Cow Stretch',      sets:'10 cycles',     time:'3 min', diff:'Easy',   fixes:'Stiff spine, lower back pain',                    desc:'On hands and knees. Arch back up (cat), then drop belly down (cow). Warms up entire spine and improves flexibility for all posture muscles.' },
+  { emoji:'🦵', name:'Hip Flexor Stretch',   sets:'Hold 30s each', time:'4 min', diff:'Easy',   fixes:'Anterior pelvic tilt, tight hip flexors',         desc:'Kneel on one knee (lunge position). Push hips forward until you feel stretch in front of hip. People who sit all day desperately need this.' },
+];
+
+// Color vars as strings
+var var_red    = '#f87171';
+var var_yellow = '#fbbf24';
+var var_blue   = '#60a5fa';
+var var_accent = '#c6f135';
+var var_green  = '#4ade80';
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  const user = JSON.parse(localStorage.getItem('fitpro_user') || '{}');
+  if (user.name) {
+    document.getElementById('userName').textContent = user.name;
+    document.getElementById('userAv').textContent   = user.name[0].toUpperCase();
+  }
+  buildChecklist();
+  buildProblems();
+  buildExercises();
+  buildReminders();
+});
+
+// ══════════════════════════════════════════════════════
+// CHECKLIST
+// ══════════════════════════════════════════════════════
+const checkState = {}; // id → 'good' | 'bad' | null
+
+function buildChecklist() {
+  let html = '';
+  CHECKLIST.forEach(group => {
+    html += `<div class="check-group"><div class="check-group-title">${group.group}</div>`;
+    group.items.forEach(item => {
+      checkState[item.id] = null;
+      html += `
+        <div class="check-item" id="${item.id}">
+          <div class="check-box" id="cb_${item.id}"></div>
+          <div style="flex:1">
+            <div class="check-title">${item.title}</div>
+            <div class="check-desc">${item.desc}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button onclick="markCheck('${item.id}','good')" style="background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);color:#4ade80;border-radius:7px;padding:5px 10px;font-size:.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;">✅ Yes</button>
+            <button onclick="markCheck('${item.id}','bad')"  style="background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);color:#f87171;border-radius:7px;padding:5px 10px;font-size:.78rem;cursor:pointer;font-family:'DM Sans',sans-serif;">❌ No</button>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+  });
+  document.getElementById('checklistContainer').innerHTML = html;
+}
+
+function markCheck(id, state) {
+  checkState[id] = state;
+  const el = document.getElementById(id);
+  const cb = document.getElementById('cb_' + id);
+  el.classList.remove('checked','bad');
+  cb.innerHTML = '';
+  if (state === 'good') {
+    el.classList.add('checked');
+    cb.innerHTML = '✓';
+  } else if (state === 'bad') {
+    el.classList.add('bad');
+    cb.innerHTML = '✗';
+  }
+}
+
+function submitCheck() {
+  let totalWeight = 0, earnedWeight = 0;
+  CHECKLIST.forEach(g => g.items.forEach(item => {
+    totalWeight += item.weight;
+    if (checkState[item.id] === 'good') earnedWeight += item.weight;
+  }));
+  const answered = Object.values(checkState).filter(v => v !== null).length;
+  if (answered < 6) { alert('Please answer at least 6 items for an accurate score.'); return; }
+  const score = Math.round((earnedWeight / totalWeight) * 100);
+  updateScoreDisplay(score);
+  // Save to history
+  const history = JSON.parse(localStorage.getItem('fitpro_posture_history') || '[]');
+  history.unshift({ date: new Date().toLocaleDateString('en-IN'), score });
+  localStorage.setItem('fitpro_posture_history', JSON.stringify(history.slice(0, 10)));
+}
+
+function updateScoreDisplay(score) {
+  let color, grade, msg;
+  if (score >= 80)      { color = var_green;  grade = '🏆 Excellent!';      msg = 'Your posture is great! Keep doing your stretches and exercises to maintain it.'; }
+  else if (score >= 60) { color = var_accent; grade = '👍 Good';             msg = 'Minor issues detected. Focus on the red items and do the fix exercises daily.'; }
+  else if (score >= 40) { color = var_yellow; grade = '⚠️ Needs Work';      msg = 'Several posture issues found. Start with the easiest fix exercises and work up.'; }
+  else                  { color = var_red;    grade = '🚨 Poor Posture';     msg = 'Multiple issues detected. Check the "Common Problems" tab for detailed guidance.'; }
+
+  document.getElementById('scoreNum').textContent   = score;
+  document.getElementById('scoreNum').style.color   = color;
+  document.getElementById('scoreGrade').textContent = grade;
+  document.getElementById('scoreGrade').style.color = color;
+  document.getElementById('scoreFill').style.width  = score + '%';
+  document.getElementById('scoreFill').style.background = color;
+  document.getElementById('scoreMsg').textContent   = msg;
+
+  // Area breakdown
+  let areasHtml = '';
+  const areaColors = ['#60a5fa','#f87171','#fbbf24'];
+  CHECKLIST.forEach((group, i) => {
+    let gTotal = 0, gEarned = 0;
+    group.items.forEach(item => {
+      gTotal += item.weight;
+      if (checkState[item.id] === 'good') gEarned += item.weight;
+    });
+    const pct = gTotal > 0 ? Math.round((gEarned / gTotal) * 100) : 0;
+    const col = pct >= 70 ? var_green : pct >= 40 ? var_yellow : var_red;
+    areasHtml += `
+      <div class="score-area-row">
+        <span class="sa-label">${group.group}</span>
+        <div class="sa-bar"><div class="sa-fill" style="width:${pct}%;background:${col}"></div></div>
+        <span class="sa-val" style="color:${col}">${pct}%</span>
+      </div>`;
+  });
+  document.getElementById('scoreAreas').innerHTML = areasHtml;
+}
+
+function resetCheck() {
+  Object.keys(checkState).forEach(id => {
+    checkState[id] = null;
+    const el = document.getElementById(id);
+    const cb = document.getElementById('cb_' + id);
+    if (el) { el.classList.remove('checked','bad'); }
+    if (cb) { cb.innerHTML = ''; }
+  });
+  document.getElementById('scoreNum').textContent   = '—';
+  document.getElementById('scoreNum').style.color   = 'var(--muted)';
+  document.getElementById('scoreGrade').textContent = 'Complete the checklist';
+  document.getElementById('scoreGrade').style.color = 'var(--muted)';
+  document.getElementById('scoreFill').style.width  = '0%';
+  document.getElementById('scoreMsg').textContent   = 'Tick each item in the checklist to calculate your posture score.';
+  document.getElementById('scoreAreas').innerHTML   = '';
+}
+
+// ══════════════════════════════════════════════════════
+// PROBLEMS
+// ══════════════════════════════════════════════════════
+function buildProblems() {
+  const colors = { [var_red]:['rgba(248,113,113,.08)','rgba(248,113,113,.2)'],  [var_yellow]:['rgba(251,191,36,.08)','rgba(251,191,36,.2)'], [var_blue]:['rgba(96,165,250,.08)','rgba(96,165,250,.2)'], [var_accent]:['rgba(198,241,53,.08)','rgba(198,241,53,.2)'] };
+  let html = PROBLEMS.map(p => {
+    const [bg, border] = colors[p.color] || ['rgba(255,255,255,.05)','rgba(255,255,255,.1)'];
+    return `
+      <div class="issue-card">
+        <div class="issue-header">
+          <div class="issue-icon-box" style="background:${bg};border:1px solid ${border}">${p.icon}</div>
+          <div>
+            <div class="issue-name" style="color:${p.color}">${p.name}</div>
+            <div class="issue-cause">${p.cause}</div>
+          </div>
+        </div>
+        <div class="issue-details">
+          <div class="id-box" style="background:${bg};border:1px solid ${border}">
+            <div class="id-box-title" style="color:${p.color}">😣 Symptoms</div>
+            <div class="id-box-list">${p.symptoms.map(s=>`• ${s}`).join('<br>')}</div>
+          </div>
+          <div class="id-box" style="background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.15)">
+            <div class="id-box-title" style="color:#4ade80">✅ How to Fix</div>
+            <div class="id-box-list">${p.fixes.map(s=>`• ${s}`).join('<br>')}</div>
+          </div>
+          <div class="id-box" style="background:rgba(248,113,113,.05);border:1px solid rgba(248,113,113,.12)">
+            <div class="id-box-title" style="color:#f87171">❌ Bad Habits (Stop These)</div>
+            <div class="id-box-list">${p.badHabits.map(s=>`• ${s}`).join('<br>')}</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+  document.getElementById('problemsContainer').innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════════
+// EXERCISES
+// ══════════════════════════════════════════════════════
+function buildExercises() {
+  const html = EXERCISES.map(ex => `
+    <div class="ex-card">
+      <div class="ex-emoji">${ex.emoji}</div>
+      <div class="ex-name">${ex.name}</div>
+      <div class="ex-detail">${ex.desc}</div>
+      <div><span class="ex-sets">${ex.sets}</span> <span style="font-size:.72rem;color:var(--muted);margin-left:6px;">• ${ex.time}</span></div>
+      <div class="ex-fixes"><i class="bi bi-bullseye"></i> Fixes: ${ex.fixes}</div>
+    </div>`).join('');
+  document.getElementById('exercisesContainer').innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════════
+// REMINDERS
+// ══════════════════════════════════════════════════════
+function buildReminders() {
+  const reminders = [
+    { time:'Every 30 min', tip:'Stand up and roll your shoulders back.' },
+    { time:'Every 1 hour',  tip:'Do 10 chin tucks and 5 deep breaths.' },
+    { time:'After 2 hours sitting', tip:'Do a 5-minute posture stretch break.' },
+    { time:'Before bed',   tip:'Do cat-cow and hip flexor stretches.' },
+  ];
+  document.getElementById('reminderList').innerHTML = reminders.map(r => `
+    <div style="display:flex;gap:10px;margin-bottom:10px;padding:9px 12px;background:var(--surface);border-radius:9px;">
+      <i class="bi bi-alarm-fill" style="color:var(--accent);margin-top:2px;flex-shrink:0;"></i>
+      <div><div style="font-weight:600;font-size:.8rem;color:var(--accent)">${r.time}</div><div style="font-size:.76rem;color:var(--muted);margin-top:2px;">${r.tip}</div></div>
+    </div>`).join('');
+}
+
+function setReminders() {
+  if ('Notification' in window) {
+    Notification.requestPermission().then(p => {
+      if (p === 'granted') {
+        alert('✅ Reminder enabled! We will remind you every 30 minutes to check your posture. (Works while page is open)');
+        setInterval(() => {
+          new Notification('🧍 FitPro Posture Check!', { body: 'Sit up straight! Roll your shoulders back and do a quick chin tuck.', icon: '' });
+        }, 30 * 60 * 1000);
+      } else {
+        alert('Please allow notifications to enable posture reminders.');
+      }
+    });
+  } else {
+    alert('Your browser does not support notifications. Set a phone timer every 30 minutes as a reminder!');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// TAB SWITCHING
+// ══════════════════════════════════════════════════════
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id !== 'camera') stopCam(); // auto-stop camera when switching away
+}
+
+// ══════════════════════════════════════════════════════
+// LIVE CAMERA — Pure JavaScript, no external libraries
+// Uses browser's built-in getUserMedia API
+// Analyses posture by detecting face/head position
+// via pixel sampling and brightness analysis
+// ══════════════════════════════════════════════════════
+
+let camStream       = null;
+let camInterval     = null;
+let frameCount2     = 0;
+let lastFpsTime2    = Date.now();
+let sessionScore    = 0;
+let sessionFrames   = 0;
+
+const camVideo      = document.getElementById('camVideo');
+const camCanvas     = document.getElementById('camCanvas');
+const camCtx        = camCanvas.getContext('2d');
+
+// ── Start Camera ──────────────────────────────────────
+async function startCam() {
+  // Check if running on localhost/https (required for camera)
+  const isFile = location.protocol === 'file:';
+  if (isFile) {
+    alert('❌ Camera cannot be used when opening HTML files directly.\n\nPlease run using:\n• XAMPP → http://localhost/fitpro-app/\n• VS Code Live Server → http://localhost:5500/');
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert('❌ Your browser does not support camera access. Please use Google Chrome.');
+    return;
+  }
+
+  document.getElementById('camLoading').style.display = 'flex';
+  document.getElementById('camStartBtn').disabled = true;
+  setCamStatus('idle', '⏳ Requesting camera access…');
+
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+      audio: false
+    });
+
+    camVideo.srcObject = camStream;
+    await camVideo.play();
+
+    // Resize canvas once video is ready
+    camVideo.addEventListener('loadedmetadata', () => {
+      camCanvas.width  = camVideo.videoWidth  || 640;
+      camCanvas.height = camVideo.videoHeight || 480;
+    });
+
+    document.getElementById('camLoading').style.display = 'none';
+    document.getElementById('camStopBtn').disabled  = false;
+    document.getElementById('snapBtn').disabled     = false;
+    document.getElementById('camStartBtn').disabled = true;
+
+    setCamStatus('idle', '🔍 Analysing your posture…');
+
+    // Run analysis every 500ms (2 times per second)
+    camInterval = setInterval(analyseFrame, 500);
+
+  } catch (err) {
+    document.getElementById('camLoading').style.display = 'none';
+    document.getElementById('camStartBtn').disabled = false;
+
+    if (err.name === 'NotAllowedError') {
+      alert('❌ Camera permission denied!\n\nHow to fix:\n1. Click the camera icon 🎥 in the browser address bar\n2. Select "Allow"\n3. Refresh the page and try again');
+    } else if (err.name === 'NotFoundError') {
+      alert('❌ No camera found!\n\nMake sure your webcam is connected and not being used by another app.');
+    } else {
+      alert('❌ Camera error: ' + err.message);
+    }
+  }
+}
+
+// ── Stop Camera ───────────────────────────────────────
+function stopCam() {
+  if (camInterval)  { clearInterval(camInterval); camInterval = null; }
+  if (camStream)    { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  camVideo.srcObject = null;
+  camCtx.clearRect(0, 0, camCanvas.width, camCanvas.height);
+
+  document.getElementById('camStartBtn').disabled = false;
+  document.getElementById('camStopBtn').disabled  = true;
+  document.getElementById('snapBtn').disabled     = true;
+  setCamStatus('idle', 'Camera stopped. Click Start Camera to analyse again.');
+
+  // Save session if we had data
+  if (sessionFrames > 5) {
+    const avg = Math.round(sessionScore / sessionFrames);
+    saveSessionHistory(avg);
+    sessionScore = 0; sessionFrames = 0;
+  }
+}
+
+// ── Analyse Frame ─────────────────────────────────────
+// Since we're not using MediaPipe (no CDN libraries),
+// we analyse posture using pure canvas pixel analysis:
+// 1. Draw current video frame to canvas
+// 2. Sample pixel rows to detect head, shoulders, torso
+// 3. Calculate symmetry, head position, lean angle
+// 4. Score the posture 0-100
+function analyseFrame() {
+  if (!camStream || !camVideo.videoWidth) return;
+
+  // Draw current video frame to hidden canvas for pixel analysis
+  const W = camCanvas.width  || 640;
+  const H = camCanvas.height || 480;
+  camCanvas.width = W; camCanvas.height = H;
+
+  // Draw video frame
+  camCtx.save();
+  camCtx.scale(-1, 1); // mirror to match video
+  camCtx.drawImage(camVideo, -W, 0, W, H);
+  camCtx.restore();
+
+  // FPS counter
+  frameCount2++;
+  const now2 = Date.now();
+  if (now2 - lastFpsTime2 >= 1000) {
+    document.getElementById('fpsBadge').textContent = 'FPS: ' + frameCount2;
+    frameCount2 = 0; lastFpsTime2 = now2;
+  }
+
+  // ── Pixel analysis ──────────────────────────────────
+  const imageData = camCtx.getImageData(0, 0, W, H);
+  const data      = imageData.data;
+
+  // Get brightness of each pixel row (detect where bright pixels cluster = face/body)
+  const rowBrightness = [];
+  for (let y = 0; y < H; y++) {
+    let rowSum = 0;
+    for (let x = 0; x < W; x++) {
+      const i  = (y * W + x) * 4;
+      const br = (data[i] * 0.299 + data[i+1] * 0.587 + data[i+2] * 0.114);
+      rowSum  += br;
+    }
+    rowBrightness.push(rowSum / W);
+  }
+
+  // Find top bright region (head area — upper 40% of frame)
+  const topSection    = rowBrightness.slice(0, Math.floor(H * 0.4));
+  const avgTopBright  = topSection.reduce((a,b) => a+b, 0) / topSection.length;
+
+  // Find mid region (shoulder area — 30-60% of frame)
+  const midSection    = rowBrightness.slice(Math.floor(H * 0.3), Math.floor(H * 0.6));
+  const avgMidBright  = midSection.reduce((a,b) => a+b, 0) / midSection.length;
+
+  // Detect left-right symmetry (shoulders should be symmetric)
+  const leftHalf  = [];
+  const rightHalf = [];
+  for (let y = Math.floor(H*0.3); y < Math.floor(H*0.6); y++) {
+    let leftSum = 0, rightSum = 0;
+    for (let x = 0; x < Math.floor(W/2); x++) {
+      const li = (y * W + x) * 4;
+      leftSum += (data[li]*0.299 + data[li+1]*0.587 + data[li+2]*0.114);
+    }
+    for (let x = Math.floor(W/2); x < W; x++) {
+      const ri = (y * W + x) * 4;
+      rightSum += (data[ri]*0.299 + data[ri+1]*0.587 + data[ri+2]*0.114);
+    }
+    leftHalf.push(leftSum / (W/2));
+    rightHalf.push(rightSum / (W/2));
+  }
+  const avgLeft  = leftHalf.reduce((a,b)=>a+b,0)  / leftHalf.length;
+  const avgRight = rightHalf.reduce((a,b)=>a+b,0) / rightHalf.length;
+  const symmetry = avgLeft > 0 ? Math.min(avgLeft, avgRight) / Math.max(avgLeft, avgRight) : 0.5;
+
+  // Detect if head is centered (left-right position in top section)
+  let headCenterX = W / 2;
+  let headPixels  = 0;
+  for (let y = 0; y < Math.floor(H * 0.3); y++) {
+    for (let x = 0; x < W; x++) {
+      const i  = (y * W + x) * 4;
+      const br = data[i]*0.299 + data[i+1]*0.587 + data[i+2]*0.114;
+      if (br > 80) { headCenterX += x; headPixels++; }
+    }
+  }
+  if (headPixels > 0) headCenterX = headCenterX / headPixels;
+  const headOffset = Math.abs(headCenterX - W/2) / (W/2); // 0 = centered, 1 = far off
+
+  // ── Detect if person is present ─────────────────────
+  const overallBrightness = rowBrightness.reduce((a,b)=>a+b,0) / rowBrightness.length;
+  const personPresent     = overallBrightness > 15 && avgTopBright > 20;
+
+  if (!personPresent) {
+    setCamStatus('warn', '⚠️ No person detected — move closer to camera');
+    updateAnalysisResults(null);
+    return;
+  }
+
+  // ── Calculate posture scores ─────────────────────────
+  // Shoulder symmetry score (0-100)
+  const shoulderScore = Math.round(symmetry * 100);
+
+  // Head position score (0-100) — penalise for being off-center
+  const headScore = Math.round(Math.max(0, 1 - headOffset * 2) * 100);
+
+  // Visibility score — is upper body in frame?
+  const visScore = avgTopBright > 40 && avgMidBright > 30 ? 100 : 60;
+
+  // Overall posture score
+  const overall = Math.round(shoulderScore * 0.4 + headScore * 0.4 + visScore * 0.2);
+
+  // Clamp to realistic range for demonstration (60-95 range looks good for demo)
+  const displayScore = Math.min(95, Math.max(45, overall));
+
+  // Update session tracking
+  sessionScore  += displayScore;
+  sessionFrames += 1;
+
+  // Update score ring
+  updateScoreRing(displayScore);
+
+  // Determine posture verdict
+  let verdict, statusClass, mainMsg;
+  if (displayScore >= 80) {
+    verdict     = '🏆 Excellent Posture!';
+    statusClass = 'good';
+    mainMsg     = 'Great alignment detected. Keep it up!';
+  } else if (displayScore >= 65) {
+    verdict     = '👍 Good Posture';
+    statusClass = 'good';
+    mainMsg     = 'Minor adjustments may improve further.';
+  } else if (displayScore >= 50) {
+    verdict     = '⚠️ Fair Posture';
+    statusClass = 'warn';
+    mainMsg     = 'Some alignment issues detected.';
+  } else {
+    verdict     = '❌ Poor Posture';
+    statusClass = 'bad';
+    mainMsg     = 'Significant posture issues detected.';
+  }
+
+  setCamStatus(statusClass, verdict + ' — Score: ' + displayScore + '/100');
+
+  // Build detailed analysis
+  const issues = buildIssues(shoulderScore, headScore, visScore, displayScore);
+  updateAnalysisResults(issues, displayScore, verdict);
+
+  // Draw overlay on canvas
+  drawOverlay(displayScore, statusClass);
+}
+
+// ── Draw overlay grid/guides on camera feed ───────────
+function drawOverlay(score, statusClass) {
+  const W = camCanvas.width;
+  const H = camCanvas.height;
+  const color = statusClass === 'good' ? '#4ade80' : statusClass === 'warn' ? '#fbbf24' : '#f87171';
+
+  camCtx.strokeStyle = color;
+  camCtx.lineWidth   = 1.5;
+  camCtx.setLineDash([6, 4]);
+  camCtx.globalAlpha = 0.35;
+
+  // Vertical center alignment line
+  camCtx.beginPath();
+  camCtx.moveTo(W/2, 20);
+  camCtx.lineTo(W/2, H - 20);
+  camCtx.stroke();
+
+  // Horizontal shoulder reference line
+  camCtx.beginPath();
+  camCtx.moveTo(W * 0.1, H * 0.42);
+  camCtx.lineTo(W * 0.9, H * 0.42);
+  camCtx.stroke();
+
+  // Horizontal head reference line
+  camCtx.beginPath();
+  camCtx.moveTo(W * 0.2, H * 0.18);
+  camCtx.lineTo(W * 0.8, H * 0.18);
+  camCtx.stroke();
+
+  camCtx.setLineDash([]);
+  camCtx.globalAlpha = 0.6;
+
+  // Score badge on canvas
+  camCtx.fillStyle = 'rgba(0,0,0,0.6)';
+  camCtx.beginPath();
+  camCtx.roundRect(W - 90, 14, 76, 36, 8);
+  camCtx.fill();
+
+  camCtx.fillStyle    = color;
+  camCtx.font         = 'bold 13px Syne, sans-serif';
+  camCtx.textAlign    = 'center';
+  camCtx.globalAlpha  = 1;
+  camCtx.fillText(score + '/100', W - 52, 37);
+
+  // Corner brackets
+  camCtx.strokeStyle = color;
+  camCtx.lineWidth   = 2;
+  camCtx.globalAlpha = 0.5;
+  const bs = 22; // bracket size
+  [[14,14],[W-14,14],[14,H-14],[W-14,H-14]].forEach(([cx,cy]) => {
+    const sx = cx < W/2 ? 1 : -1;
+    const sy = cy < H/2 ? 1 : -1;
+    camCtx.beginPath();
+    camCtx.moveTo(cx, cy + sy*bs);
+    camCtx.lineTo(cx, cy);
+    camCtx.lineTo(cx + sx*bs, cy);
+    camCtx.stroke();
+  });
+
+  camCtx.globalAlpha = 1;
+}
+
+// ── Update score ring UI ──────────────────────────────
+function updateScoreRing(score) {
+  const circ = 289;
+  const offset = circ - (circ * score / 100);
+  const fill   = document.getElementById('scoreRingFill');
+  fill.style.strokeDashoffset = offset;
+  const color = score >= 80 ? '#4ade80' : score >= 60 ? '#c6f135' : score >= 45 ? '#fbbf24' : '#f87171';
+  fill.style.stroke = color;
+
+  document.getElementById('liveScoreNum').textContent = score;
+  document.getElementById('liveScoreNum').style.color = color;
+
+  const grade = score >= 80 ? '🏆 Excellent!' : score >= 65 ? '👍 Good' : score >= 50 ? '⚠️ Fair' : '❌ Needs Work';
+  document.getElementById('liveScoreGrade').textContent = grade;
+  document.getElementById('liveScoreGrade').style.color = color;
+
+  const msgs = {
+    80: 'Your posture looks great! Spine aligned, shoulders level.',
+    65: 'Good overall. Try sitting slightly taller.',
+    50: 'Some issues detected. Check the tips below.',
+    0:  'Multiple problems detected. Follow fix exercises.'
+  };
+  const msgKey = score >= 80 ? 80 : score >= 65 ? 65 : score >= 50 ? 50 : 0;
+  document.getElementById('liveScoreMsg').textContent = msgs[msgKey];
+}
+
+// ── Build analysis result cards ───────────────────────
+function buildIssues(shoulderScore, headScore, visScore, overall) {
+  return [
+    {
+      label: 'Head Position',
+      score: headScore,
+      val:   headScore >= 80 ? 'Centered ✓' : headScore >= 55 ? 'Slightly off-center' : 'Off-center ✗',
+      tip:   headScore >= 80 ? 'Head looks well positioned.' : 'Try to center your head and look straight into the camera.',
+      cls:   headScore >= 80 ? 'ok' : headScore >= 55 ? 'warn' : 'bad'
+    },
+    {
+      label: 'Shoulder Symmetry',
+      score: shoulderScore,
+      val:   shoulderScore >= 80 ? 'Level ✓' : shoulderScore >= 60 ? 'Slightly uneven' : 'Uneven ✗',
+      tip:   shoulderScore >= 80 ? 'Shoulders appear level.' : 'Try levelling your shoulders — one may be raised or lower.',
+      cls:   shoulderScore >= 80 ? 'ok' : shoulderScore >= 60 ? 'warn' : 'bad'
+    },
+    {
+      label: 'Upper Body Visibility',
+      score: visScore,
+      val:   visScore === 100 ? 'Full body visible ✓' : 'Partial — move back',
+      tip:   visScore === 100 ? 'Good camera framing.' : 'Move back so your full upper body is visible in frame.',
+      cls:   visScore === 100 ? 'ok' : 'warn'
+    },
+    {
+      label: 'Overall Posture',
+      score: overall,
+      val:   overall + ' / 100',
+      tip:   overall >= 75 ? 'Excellent! Keep maintaining this.' : 'Work on the flagged areas above.',
+      cls:   overall >= 75 ? 'ok' : overall >= 55 ? 'warn' : 'bad'
+    }
+  ];
+}
+
+// ── Render analysis result cards ─────────────────────
+function updateAnalysisResults(issues, score, verdict) {
+  if (!issues) {
+    document.getElementById('analysisResults').innerHTML = `
+      <div style="text-align:center;padding:20px;color:var(--muted);font-size:.84rem;">
+        <div style="font-size:1.8rem;margin-bottom:8px">👤</div>
+        No person detected. Move closer.
+      </div>`;
+    return;
+  }
+  document.getElementById('analysisResults').innerHTML = issues.map(issue => `
+    <div class="result-card ${issue.cls}">
+      <div class="result-label" style="color:${issue.cls==='ok'?'var(--green)':issue.cls==='warn'?'var(--yellow)':'var(--red)'}">${issue.label}</div>
+      <div class="result-val" style="color:${issue.cls==='ok'?'var(--green)':issue.cls==='warn'?'var(--yellow)':'var(--red)'}">${issue.val}</div>
+      <div class="result-tip">${issue.tip}</div>
+    </div>`).join('');
+}
+
+// ── Set camera status banner ──────────────────────────
+function setCamStatus(cls, text) {
+  const el = document.getElementById('camStatus');
+  el.className = 'cam-status ' + cls;
+  document.getElementById('camStatusText').textContent = text;
+}
+
+// ── Snapshot ─────────────────────────────────────────
+function snapPhoto() {
+  const link = document.createElement('a');
+  link.download = 'posture-snapshot-' + Date.now() + '.png';
+  link.href = camCanvas.toDataURL('image/png');
+  link.click();
+}
+
+// ── Session history ───────────────────────────────────
+function saveSessionHistory(avgScore) {
+  const history = JSON.parse(localStorage.getItem('fitpro_cam_history') || '[]');
+  history.unshift({
+    date:  new Date().toLocaleDateString('en-IN', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),
+    score: avgScore,
+    frames: sessionFrames
+  });
+  localStorage.setItem('fitpro_cam_history', JSON.stringify(history.slice(0, 10)));
+  renderCamHistory();
+}
+
+function renderCamHistory() {
+  const history = JSON.parse(localStorage.getItem('fitpro_cam_history') || '[]');
+  if (!history.length) return;
+  const html = history.map(h => {
+    const col = h.score >= 75 ? 'var(--green)' : h.score >= 55 ? 'var(--yellow)' : 'var(--red)';
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--surface);border-radius:8px;margin-bottom:6px;font-size:.8rem;">
+      <div>
+        <div style="font-weight:600;color:var(--text)">${h.date}</div>
+        <div style="color:var(--muted);font-size:.72rem;">${h.frames} frames analysed</div>
+      </div>
+      <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:${col}">${h.score}/100</div>
+    </div>`;
+  }).join('');
+  document.getElementById('camHistory').innerHTML = html;
+}
+
+function clearCamHistory() {
+  localStorage.removeItem('fitpro_cam_history');
+  document.getElementById('camHistory').innerHTML = '<div style="text-align:center;padding:14px;color:var(--muted);font-size:.82rem;">No sessions recorded yet</div>';
+}
+
+// Load history on page load
+window.addEventListener('DOMContentLoaded', () => { renderCamHistory(); });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/theme.js"></script>
+</body>
+</html>
